@@ -166,15 +166,11 @@
     }
 
     /* Header y footer del entreno: fijos por flex (no se encogen, no scrollean). */
-    #screen-warmup.screen.active .hbar,
     #screen-workout.screen.active .ses-head,
-    #screen-cooldown.screen.active .hbar,
     #screen-cardio-protocol.screen.active .hbar,
     #screen-day.screen.active .hbar,
     #screen-config.screen.active .hbar,
-    #screen-warmup.screen.active .sf,
     #screen-workout.screen.active .sf,
-    #screen-cooldown.screen.active .sf,
     #screen-cardio-protocol.screen.active .sf,
     #screen-day.screen.active .sf,
     #screen-config.screen.active .sf,
@@ -202,53 +198,6 @@
       padding: 4px 6px 4px 0;
       font-size: 22px;
       line-height: 1;
-    }
-
-    /* CAMBIO: Chip de 'saltar paso / saltar ejercicio' en cabecera de warmup/workout/cooldown.
-       Outline pequeño, alineado a la derecha lejos de los botones ‹ ✕. */
-    .skip-chip {
-      background: transparent;
-      border: 1px solid var(--bd);
-      color: var(--t3);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      font-family: inherit;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .skip-chip:active {
-      background: var(--s2);
-    }
-
-    .prog-wrap {
-      flex: 1;
-    }
-
-    .prog-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 5px;
-    }
-
-    .prog-row span {
-      font-size: 11px;
-      color: var(--t3);
-    }
-
-    .prog-track {
-      height: 4px;
-      background: var(--bd);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .prog-fill {
-      height: 100%;
-      border-radius: 4px;
-      transition: width .4s ease;
     }
 
     /* CAMBIO v18: el SVG de un ícono del HTML fijo no agrega el alto de una línea de texto. */
@@ -291,8 +240,8 @@
       color: #000;
     }
 
-    /* CAMBIO v18: encabezado de 2 filas del entreno. Fila 1: salir, día y reloj. Fila 2: anterior,
-       un segmento por ejercicio con su leyenda y «Saltar». Las demás pantallas siguen con .hbar. */
+    /* CAMBIO v18: encabezado de 2 filas del entreno. Fila 1: salir, día y reloj. Fila 2: anterior, un segmento por
+       ejercicio con su leyenda y «Saltar». CAMBIO v21: también en calentamiento y enfriamiento (un segmento por paso). */
     .ses-head {
       flex-shrink: 0;
       padding: 2px 4px 6px;
@@ -395,15 +344,6 @@
       padding: 16px;
     }
 
-    .tag {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .5px;
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
     .btn {
       width: 100%;
       border: none;
@@ -481,6 +421,13 @@
       color: var(--t2);
     }
 
+    /* CAMBIO v21: botón de abajo del calentamiento y del enfriamiento mientras corre o falta el timer. */
+    .btn-pri:disabled {
+      background: var(--s2);
+      color: var(--t3);
+      cursor: not-allowed;
+    }
+
     /* Texto del botón en una línea: si no cabe, termina en «…» y el ícono se queda. */
     .btn-txt {
       min-width: 0;
@@ -503,8 +450,10 @@
       overscroll-behavior: contain;
     }
 
-    /* CAMBIO v18: 12 px entre el encabezado nuevo y el contenido del entreno (sistema.md §5). */
-    #screen-workout .ss {
+    /* CAMBIO v18: 12 px entre el encabezado de 2 filas y el contenido (sistema.md §5). */
+    #screen-warmup .ss,
+    #screen-workout .ss,
+    #screen-cooldown .ss {
       padding-top: 12px;
     }
 
@@ -660,33 +609,18 @@
       display: none;
     }
 
-    /* Set rows (used by warmup/cooldown hold tracker) */
-    .set-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      background: var(--s2);
-      padding: 11px 14px;
-      border-radius: 10px;
-    }
-
-    .set-check {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 12px;
-    }
-
     /* CAMBIO v17 (rediseño paso 2a, skill gym-diseno): tarjeta chica del sistema. */
     .card-sm {
       background: var(--s1);
       border-radius: 12px;
       padding: 10px 12px;
+    }
+
+    /* CAMBIO v21: tarjeta grande del sistema. */
+    .card-lg {
+      background: var(--s1);
+      border-radius: 16px;
+      padding: 14px;
     }
 
     /* CAMBIO v17: chip del sistema (radio 999, 13/18); .chip-acc = de acento. */
@@ -746,12 +680,20 @@
       letter-spacing: -0.01em;
     }
 
+    /* CAMBIO v21: con timer, la indicación de ejecución va al lado (.par-ind). */
     .ex-nombre-en {
       display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 10px;
       margin-top: 2px;
       font-size: 13px;
       line-height: 18px;
       color: var(--t3);
+    }
+
+    .ex-nombre-en .par-ind {
+      font-weight: 600;
     }
 
     /* Los márgenes compensan el aire del botón: el lápiz queda a la altura de la primera línea y en el margen,
@@ -973,7 +915,8 @@
       inset: -2px 0;
     }
 
-    .nota svg {
+    .nota svg,
+    .paso-banda svg {
       flex-shrink: 0;
       margin-top: 1px;
       color: var(--t3);
@@ -1070,11 +1013,360 @@
 
     @media (prefers-reduced-motion: reduce) {
       #rest-arc,
+      .timer-arco,
       .forma-chev,
       .btn-pri,
       .btn-sec {
         transition: none;
       }
+    }
+
+    /* CAMBIO v21 (rediseño paso 4): timer grande del sistema (_timerHtml), el mismo en la plancha, la caminata, el
+       calentamiento y el enfriamiento. #wo-hold-wrap: renderWorkout lo muestra con display block. */
+    #wo-hold-wrap {
+      display: none;
+    }
+
+    .timer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding-top: 6px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .timer-tit {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    .timer-aro {
+      position: relative;
+      width: 184px;
+      height: 184px;
+    }
+
+    .timer-aro > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke-width: 10;
+      transform: rotate(-90deg);
+    }
+
+    .timer-pista {
+      stroke: var(--track);
+    }
+
+    .timer-arco {
+      stroke: var(--acc);
+      stroke-linecap: round;
+      transition: stroke-dashoffset .2s linear;
+    }
+
+    .timer-centro {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--acc);
+    }
+
+    .timer-num {
+      font-family: var(--font-num);
+      font-size: 56px;
+      line-height: 60px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--t1);
+    }
+
+    .timer-sub,
+    .timer-ayuda {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+    }
+
+    .timer-ajuste {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .timer-ajuste .btn-sec {
+      min-height: 48px;
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    .timer-btn {
+      min-height: 56px;
+      border-radius: 14px;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 700;
+    }
+
+    /* Pantalla baja: el aro baja a 152 y −15 s y +15 s suben a sus lados, para que «Iniciar» quede cerca aunque esté el banner
+       de descanso. */
+    @media (max-height: 699px) {
+      .timer {
+        display: grid;
+        grid-template-columns: 1fr 152px 1fr;
+        justify-items: center;
+      }
+
+      .timer > * {
+        grid-column: 1 / -1;
+      }
+
+      .timer > .timer-aro {
+        grid-area: 2 / 2;
+        width: 152px;
+        height: 152px;
+      }
+
+      .timer > .timer-tit {
+        grid-row: 1;
+      }
+
+      .timer-ajuste {
+        display: contents;
+      }
+
+      .timer-ajuste .btn-sec {
+        grid-area: 2 / 1;
+      }
+
+      .timer-ajuste .btn-sec + .btn-sec {
+        grid-area: 2 / 3;
+      }
+
+      /* Sin línea de arriba (bicicleta, respiración), el aro va en la primera fila. */
+      .timer > .timer-aro:first-child,
+      .timer-aro:first-child + .timer-ajuste .btn-sec {
+        grid-row: 1;
+      }
+
+      .timer-num + .timer-sub {
+        margin-top: -6px;
+      }
+    }
+
+    /* Series del timer (_seriesTimerHtml): una columna por serie y, con lados, una fila por lado. */
+    .series {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-template-rows: auto 34px;
+      gap: 4px 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .series-lados {
+      grid-template-columns: 76px;
+      grid-template-rows: auto 34px 34px;
+    }
+
+    .serie-tit,
+    .serie-lado {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    .serie-tit {
+      font-weight: 600;
+      color: var(--t3);
+      text-align: center;
+    }
+
+    .serie-celda {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--t3);
+    }
+
+    .serie-hecha {
+      background: var(--s2);
+      font-family: var(--font-num);
+      font-weight: 800;
+      color: var(--t1);
+    }
+
+    .serie-hecha svg {
+      flex-shrink: 0;
+      color: var(--acc);
+    }
+
+    .serie-ahora {
+      background: var(--acc-tint);
+      box-shadow: inset 0 0 0 2px var(--acc);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--acc);
+    }
+
+    /* Peso más tiempo (caminata de granjero): series hechas con «Deshacer», y los campos de la que toca. */
+    .taw-serie {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px;
+    }
+
+    .taw-serie + .timer {
+      padding-top: 16px;
+    }
+
+    .taw-serie:last-child {
+      margin-bottom: 10px;
+    }
+
+    .taw-serie .st-hecho {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .taw-serie .btn-sec {
+      width: auto;
+      padding: 0 14px;
+    }
+
+    .taw-campos {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .taw-campo span {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+    }
+
+    /* CAMBIO v21 (rediseño paso 4): cuerpo de calentamiento y enfriamiento (_pintarPaso). La instrucción se lee primero;
+       el dato curioso, más abajo y más tenue. */
+    .paso-iso,
+    .paso-nota,
+    .paso-dato,
+    .paso-banda,
+    .paso-reps {
+      margin-bottom: 10px;
+    }
+
+    .paso-nota,
+    .paso-banda {
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    .paso-nota:empty {
+      display: none;
+    }
+
+    .paso-dato {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+    }
+
+    /* La instrucción y su dato se leen juntos. */
+    .paso-nota:not(:empty) + .paso-dato {
+      margin-top: -6px;
+    }
+
+    .paso-banda {
+      display: flex;
+      gap: 10px;
+    }
+
+    .paso-banda strong,
+    .paso-vacio-tit {
+      font-weight: 600;
+    }
+
+    .paso-reps {
+      text-align: center;
+    }
+
+    .paso-reps-num {
+      font-family: var(--font-num);
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .paso-reps-txt,
+    .paso-vacio {
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t2);
+    }
+
+    .paso-vacio-tit {
+      margin-bottom: 4px;
+      font-size: 17px;
+      line-height: 22px;
+      color: var(--t1);
+    }
+
+    /* CAMBIO v21: cuenta regresiva 3-2-1 (#countdown-overlay; el JS la muestra con display flex). El número mide 160, fuera
+       de la escala a propósito: se lee de lejos, con el peso ya en las manos. */
+    .cuenta {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .cuenta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg);
+      opacity: .97;
+    }
+
+    .cuenta-tit {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--t2);
+    }
+
+    .cuenta-num {
+      font-family: var(--font-num);
+      font-size: 160px;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .cuenta-num.cuenta-ya {
+      color: var(--acc);
     }
 
     /* CAMBIO v17: tabla de series. El encabezado (.st-head) y las filas (.st-row) comparten cuadrícula;
@@ -1379,6 +1671,10 @@
         padding: 3px 4px;
       }
 
+      :root[data-letra="large"] .cifra {
+        padding: 8px;
+      }
+
       /* Y con letra grande, aún más juntas y «Anterior» a 13 en las dos: si no, «47.5 × 10» se corta. */
       :root[data-letra="large"] .st-prev {
         font-size: 13px;
@@ -1563,78 +1859,6 @@
       color: var(--t3);
     }
 
-    /* Phase step timer (warmup/cooldown) */
-    .phase-timer {
-      background: var(--s1);
-      border: 1.5px solid var(--bd);
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .pt-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      margin-bottom: 10px;
-    }
-
-    .pt-num {
-      font-size: 60px;
-      font-weight: 800;
-      margin-bottom: 16px;
-      line-height: 1;
-    }
-
-    .pt-side {
-      font-size: 13px;
-      color: var(--t2);
-      margin-bottom: 16px;
-    }
-
-    .pt-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 28px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* Hold tracker (warmup ISO) */
-    .hold-tracker {
-      background: var(--s1);
-      border: 1.5px solid var(--bd);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .hold-sets-done {
-      margin-bottom: 12px;
-    }
-
-    .hold-current {
-      text-align: center;
-      padding: 16px 0;
-    }
-
-    .hold-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--warm);
-      margin-bottom: 8px;
-    }
-
-    .hold-num {
-      font-size: 52px;
-      font-weight: 800;
-      margin-bottom: 16px;
-    }
-
     /* Stats strip */
     .stats {
       display: flex;
@@ -1816,7 +2040,7 @@
 
     .btn:active,
     .btn-outline:active,
-    .btn-pri:not([aria-disabled="true"]):active,
+    .btn-pri:not([aria-disabled="true"]):not(:disabled):active,
     .btn-sec:not(:disabled):active {
       transform: scale(0.97);
     }
@@ -2552,54 +2776,56 @@
   </div>
 
   <!-- WARMUP -->
+  <!-- CAMBIO v21 (rediseño paso 4): encabezado de 2 filas del entreno y cuerpo en el orden en que se usa: qué es, qué hacer,
+       el timer o las reps y, abajo, la consulta. Lo llenan _pintarPaso y renderWarmup. Mismos onclick. -->
   <div id="screen-warmup" class="screen">
-    <div class="hbar">
-      <button class="back-btn" onclick="wuBack()" title="Anterior">‹</button>
-      <button class="back-btn" onclick="confirmCancel()" style="font-size:16px;margin-right:4px;">✕</button>
-      <div class="prog-wrap">
-        <div class="prog-row"><span id="wu-lbl" style="color:var(--warm);">⚡ CALENTAMIENTO</span><span
-            id="wu-cnt"></span></div>
-        <div style="font-size:10px;color:var(--t3);" id="wu-day-lbl"></div>
-        <div class="prog-track">
-          <div id="wu-prog" class="prog-fill" style="background:var(--warm);width:0%;"></div>
+    <div class="ses-head">
+      <div class="ses-fila">
+        <button class="ic-btn" onclick="confirmCancel()" aria-label="Salir del entreno" data-icon="salir" data-px="22"></button>
+        <div class="ses-dia">
+          <span id="wu-disc" class="day-disc" aria-hidden="true"></span>
+          <span id="wu-lbl" class="ses-nombre"></span>
         </div>
+        <div class="ses-reloj"><span data-icon="reloj" data-px="14" data-trazo="2.4"></span><span id="wu-timer"></span></div>
       </div>
-      <!-- CAMBIO: chip 'saltar' con el timer debajo, ambos alineados a la derecha -->
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
-        <button class="skip-chip" onclick="wuSkip()">saltar →</button>
-        <span id="wu-timer" style="font-size:10px;color:var(--t3);font-weight:600;"></span>
+      <div class="ses-fila">
+        <button class="ic-btn" onclick="wuBack()" aria-label="Paso anterior" data-icon="anterior" data-px="22"></button>
+        <div class="ses-prog">
+          <div id="wu-prog" class="ses-segs" aria-hidden="true"></div>
+          <div id="wu-cnt" class="ses-leyenda"></div>
+        </div>
+        <button class="ses-saltar" onclick="wuSkip()">Saltar<span data-icon="siguiente" data-px="18"></span></button>
       </div>
     </div>
     <div class="ss">
-      <div id="wu-iso-tag" style="margin-bottom:12px;display:none;"><span class="tag"
-          style="background:#f59e0b22;color:#f59e0b;">ISOMÉTRICO — Activación Articular</span></div>
-      <!-- CAMBIO P3A-2: header tappeable. El wrapper captura el tap; #wu-name conserva sus call sites de textContent. -->
-      <div onclick="openExerciseEditSheetForWarmup()" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;cursor:pointer;">
-        <div id="wu-name" style="font-size:20px;font-weight:800;line-height:1.25;flex:1;min-width:0;"></div>
-        <span style="font-size:14px;opacity:0.4;flex-shrink:0;margin-top:4px;">✏️</span>
-      </div>
-      <div style="font-size:12px;color:var(--t3);margin-bottom:4px;" id="wu-muscles"></div>
-      <!-- CAMBIO P2-1: dato curioso (benefits) del catálogo. Solo se muestra en warmup si existe. -->
-      <div id="wu-benefits" style="display:none;font-size:12px;color:var(--t3);font-style:italic;margin-bottom:8px;line-height:1.4;"></div>
-      <div id="wu-note" style="font-size:14px;color:var(--t2);margin-bottom:14px;line-height:1.5;"></div>
-      <div id="wu-band-sub"
-        style="display:none;font-size:12px;color:#f59e0b;background:#f59e0b12;border:1px solid #f59e0b33;border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.4;">
-      </div>
-      <!-- CAMBIO P3A-4: bloque amarillo de nota personal. Solo visible si hay nota guardada. -->
-      <!-- CAMBIO v16: colores fijos ámbar → tokens (fondo --s1, borde --bd2, etiqueta y lápiz --t3, texto --t1) -->
-      <div id="wu-notes-block" onclick="openExerciseEditSheetForWarmup()"
-        style="display:none;background:var(--s1);border-left:3px solid var(--bd2);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:12px;cursor:pointer;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--t3);">📝 MI NOTA</div>
-          <div style="font-size:11px;color:var(--t3);opacity:0.7;">✏️</div>
+      <!-- CAMBIO P3A-2: todo el título abre la hoja de la nota; #wu-name solo recibe texto. -->
+      <div id="wu-title" class="ex-titulo" onclick="openExerciseEditSheetForWarmup()">
+        <div class="ex-titulo-txt">
+          <div id="wu-name" class="ex-nombre"></div>
         </div>
-        <div id="wu-notes-text" style="font-size:12px;color:var(--t1);line-height:1.5;"></div>
+        <button class="ic-btn ex-editar" aria-label="Agregar o editar tu nota" data-icon="editar" data-px="20"></button>
       </div>
-      <div id="wu-form-acc"></div>
+      <div id="wu-iso-tag" class="paso-iso"><span class="chip chip-neu"><span data-icon="AGU" data-px="16" data-trazo="2.5"></span>Isométrico, activación articular</span></div>
+      <div id="wu-note" class="paso-nota"></div>
+      <!-- CAMBIO P2-1: dato curioso (benefits) del catálogo, si lo hay. Solo en calentamiento. -->
+      <div id="wu-benefits" class="paso-dato"></div>
       <div id="wu-action"></div>
+      <div id="wu-band-sub" class="card-sm paso-banda">
+        <span data-icon="cambiar" data-px="18"></span>
+        <div><strong>Sin banda:</strong> <span id="wu-band-txt"></span></div>
+      </div>
+      <div id="wu-muscles" class="ex-musculos"></div>
+      <div id="wu-notes-block" class="card-sm nota" onclick="openExerciseEditSheetForWarmup()">
+        <span data-icon="nota" data-px="18"></span>
+        <div id="wu-notes-text" class="nota-txt"></div>
+      </div>
+      <details id="wu-details" class="card-sm forma" open>
+        <summary><span data-icon="forma" data-px="18"></span>Forma y errores<span class="forma-chev" data-icon="siguiente" data-px="18"></span></summary>
+        <div id="wu-form-acc" class="forma-cont"></div>
+      </details>
     </div>
-    <div class="sf">
-      <button id="wu-next" onclick="wuAdvance()" class="btn-outline">SIGUIENTE →</button>
+    <div class="wo-sticky">
+      <button id="wu-next" onclick="wuAdvance()" class="btn-pri"></button>
     </div>
   </div>
 
@@ -2670,8 +2896,8 @@
       </div>
       <!-- CAMBIO v19 (rediseño paso 2c): discos de un lado, en tarjeta chica (los pinta _renderPlateCalcFor) -->
       <div id="wo-plates" class="card-sm discos"></div>
-      <!-- HOLD TIMER (for time-based exercises like Plank) -->
-      <div id="wo-hold-wrap" style="display:none;margin:10px 0;"></div>
+      <!-- CAMBIO v21 (rediseño paso 4): series y timer de la plancha (renderWorkoutHold) o de la caminata (renderTimeAndWeightTable) -->
+      <div id="wo-hold-wrap"></div>
       <!-- CAMBIO v19: indicación de ejecución en un chip y, al lado, los músculos (renderWorkout) -->
       <div id="wo-muscles" class="ex-musculos"></div>
       <!-- CAMBIO v19: nota personal, solo si hay (_refreshNoteBlock). Tocarla abre la hoja de edición. -->
@@ -2693,13 +2919,11 @@
           style="display:block;margin:10px auto 0;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 24px;font-size:13px;font-weight:700;color:#fff;font-family:inherit;cursor:pointer;">OK</button>
       </div>
     </div>
-    <!-- CAMBIO 2026-04-29 G3: Overlay reutilizable de cuenta regresiva 3-2-1-¡YA!.
-         Posicionado fixed encima de todo. Lo usa _startCountdownThen() para preparar al usuario antes
-         de iniciar timers que requieren posición/agarre (ej: Caminata Granjero).
-         Diseñado para reutilizarse en otros ejercicios futuros. -->
-    <div id="countdown-overlay" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.85);align-items:center;justify-content:center;flex-direction:column;backdrop-filter:blur(6px);">
-      <div id="countdown-label" style="font-size:13px;font-weight:700;letter-spacing:2px;color:#fff;margin-bottom:18px;opacity:.7;">PREPÁRATE</div>
-      <div id="countdown-num" style="font-size:160px;font-weight:900;color:#fff;line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.5);">3</div>
+    <!-- CAMBIO 2026-04-29 G3: cuenta regresiva 3-2-1-¡Ya!, encima de todo, para ponerse en posición antes de un timer (hoy, la
+         caminata de granjero). La usa _startCountdownThen. CAMBIO v21: colores del tema y del acento, en clases. -->
+    <div id="countdown-overlay" class="cuenta">
+      <div class="cuenta-tit">Prepárate</div>
+      <div id="countdown-num" class="cuenta-num">3</div>
     </div>
     <!-- CAMBIO P3B.2-TOAST: toast inline arriba para feedback de swap aplicado.
          Necesario porque en warmup/cooldown el nombre del main no se ve, y al aplicar un
@@ -2744,57 +2968,58 @@
   </div>
 
   <!-- COOLDOWN -->
+  <!-- CAMBIO v21 (rediseño paso 4): igual que el calentamiento. Lo llenan _pintarPaso y renderCooldown. -->
   <div id="screen-cooldown" class="screen">
-    <div class="hbar">
-      <button class="back-btn" onclick="cdBack()" title="Anterior">‹</button>
-      <button class="back-btn" onclick="confirmCancel()" style="font-size:16px;margin-right:4px;">✕</button>
-      <div class="prog-wrap">
-        <div class="prog-row"><span style="color:var(--cool);">❄️ ENFRIAMIENTO</span><span id="cd-cnt"></span></div>
-        <div style="font-size:10px;color:var(--t3);" id="cd-day-lbl"></div>
-        <div class="prog-track">
-          <div id="cd-prog" class="prog-fill" style="background:var(--cool);width:0%;"></div>
+    <div class="ses-head">
+      <div class="ses-fila">
+        <button class="ic-btn" onclick="confirmCancel()" aria-label="Salir del entreno" data-icon="salir" data-px="22"></button>
+        <div class="ses-dia">
+          <span id="cd-disc" class="day-disc" aria-hidden="true"></span>
+          <span id="cd-lbl" class="ses-nombre"></span>
         </div>
+        <div class="ses-reloj"><span data-icon="reloj" data-px="14" data-trazo="2.4"></span><span id="cd-timer"></span></div>
       </div>
-      <!-- CAMBIO: chip 'saltar' con el timer debajo, ambos alineados a la derecha -->
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
-        <button class="skip-chip" onclick="cdSkip()">saltar →</button>
-        <span id="cd-timer" style="font-size:10px;color:var(--t3);font-weight:600;"></span>
+      <div class="ses-fila">
+        <button class="ic-btn" onclick="cdBack()" aria-label="Paso anterior" data-icon="anterior" data-px="22"></button>
+        <div class="ses-prog">
+          <div id="cd-prog" class="ses-segs" aria-hidden="true"></div>
+          <div id="cd-cnt" class="ses-leyenda"></div>
+        </div>
+        <button class="ses-saltar" onclick="cdSkip()">Saltar<span data-icon="siguiente" data-px="18"></span></button>
       </div>
     </div>
     <div class="ss">
-      <div id="cd-iso-tag" style="margin-bottom:12px;display:none;"><span class="tag"
-          style="background:#38bdf820;color:#38bdf8;">ISOMÉTRICO — Mantenimiento Tendinoso</span></div>
-      <!-- CAMBIO P3A-5: header tappeable. El wrapper captura el tap; #cd-name conserva sus call sites. -->
-      <!-- CAMBIO P3B.2-3: span #cd-swap-badge inline al lado del nombre. Hoy nunca se llena       -->
-      <!--   (los cooldowns no aceptan swap en 3B.2); queda como hook para Config futura.          -->
-      <div onclick="openExerciseEditSheetForCooldown()" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;cursor:pointer;">
-        <div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <div id="cd-name" style="font-size:20px;font-weight:800;line-height:1.25;"></div>
-          <span id="cd-swap-badge" style="display:none;"></span>
-          <span id="cd-equip-badge" style="display:none;"></span>
+      <!-- CAMBIO P3A-5: todo el título abre la hoja de la nota. Los badges (P3B.2-3) hoy nunca se llenan: el enfriamiento no
+           acepta cambios de ejercicio; quedan listos para cuando los acepte. -->
+      <div id="cd-title" class="ex-titulo" onclick="openExerciseEditSheetForCooldown()">
+        <div class="ex-titulo-txt">
+          <div id="cd-name" class="ex-nombre"></div>
         </div>
-        <span style="font-size:14px;opacity:0.4;flex-shrink:0;margin-top:4px;">✏️</span>
-      </div>
-      <div style="font-size:12px;color:var(--t3);margin-bottom:4px;" id="cd-muscles"></div>
-      <div id="cd-note" style="font-size:14px;color:var(--t2);margin-bottom:14px;line-height:1.5;"></div>
-      <div id="cd-band-sub"
-        style="display:none;font-size:12px;color:#f59e0b;background:#f59e0b12;border:1px solid #f59e0b33;border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.4;">
-      </div>
-      <!-- CAMBIO P3A-6: bloque amarillo de nota personal. Solo visible si hay nota guardada. -->
-      <!-- CAMBIO v16: colores fijos ámbar → tokens (fondo --s1, borde --bd2, etiqueta y lápiz --t3, texto --t1) -->
-      <div id="cd-notes-block" onclick="openExerciseEditSheetForCooldown()"
-        style="display:none;background:var(--s1);border-left:3px solid var(--bd2);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:12px;cursor:pointer;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--t3);">📝 MI NOTA</div>
-          <div style="font-size:11px;color:var(--t3);opacity:0.7;">✏️</div>
+        <button class="ic-btn ex-editar" aria-label="Agregar o editar tu nota" data-icon="editar" data-px="20"></button>
+        <div class="ex-badges">
+          <span id="cd-swap-badge"></span>
+          <span id="cd-equip-badge"></span>
         </div>
-        <div id="cd-notes-text" style="font-size:12px;color:var(--t1);line-height:1.5;"></div>
       </div>
-      <div id="cd-form-acc"></div>
+      <div id="cd-iso-tag" class="paso-iso"><span class="chip chip-neu"><span data-icon="AGU" data-px="16" data-trazo="2.5"></span>Isométrico, mantenimiento tendinoso</span></div>
+      <div id="cd-note" class="paso-nota"></div>
       <div id="cd-action"></div>
+      <div id="cd-band-sub" class="card-sm paso-banda">
+        <span data-icon="cambiar" data-px="18"></span>
+        <div><strong>Sin banda:</strong> <span id="cd-band-txt"></span></div>
+      </div>
+      <div id="cd-muscles" class="ex-musculos"></div>
+      <div id="cd-notes-block" class="card-sm nota" onclick="openExerciseEditSheetForCooldown()">
+        <span data-icon="nota" data-px="18"></span>
+        <div id="cd-notes-text" class="nota-txt"></div>
+      </div>
+      <details id="cd-details" class="card-sm forma" open>
+        <summary><span data-icon="forma" data-px="18"></span>Forma y errores<span class="forma-chev" data-icon="siguiente" data-px="18"></span></summary>
+        <div id="cd-form-acc" class="forma-cont"></div>
+      </details>
     </div>
-    <div class="sf">
-      <button id="cd-next" onclick="cdAdvance()" class="btn-outline">SIGUIENTE →</button>
+    <div class="wo-sticky">
+      <button id="cd-next" onclick="cdAdvance()" class="btn-pri"></button>
     </div>
   </div>
 
@@ -3367,9 +3592,10 @@
       return info ? `<span class="${clase}">${_icon(info.code, px, 2.5)}${_escHtml(info.label)}</span>` : '';
     }
     // CAMBIO v19: músculos como frase: «Deltoides anterior · Deltoides medio · Tríceps» (así están en el catálogo) →
-    //   «Deltoides anterior, deltoides medio y tríceps».
+    //   «Deltoides anterior, deltoides medio y tríceps». CAMBIO v21: lo que ya viene en minúscula aclara lo anterior, no es
+    //   otro músculo: «Tríceps, cabeza larga».
     function _musculosTxt(txt) {
-      const m = String(txt || '').split(/\s*·\s*/).map((x, i) => i && /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
+      const m = String(txt || '').replace(/\s*·\s*(?=[a-záéíóúñ])/g, ', ').split(/\s*·\s*/).map((x, i) => i && /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
       const ultimo = m.length > 1 ? m.pop() : '';
       return m.join(', ') + (ultimo ? (/^h?i(?![aeo])/i.test(ultimo) ? ' e ' : ' y ') + ultimo : '');
     }
@@ -4343,7 +4569,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v20', date: '23 dic 2026 · 11:27' }; // CAMBIO v20: rediseño paso 3 — superset y biserie
+    const APP_BUILD = { version: 'v21', date: '23 dic 2026 · 12:02' }; // CAMBIO v21: rediseño paso 4 — timers, calentamiento y enfriamiento
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -5683,6 +5909,55 @@
       });
     }
 
+    // CAMBIO v21 (rediseño paso 4, sistema.md §8): un solo timer grande para la plancha, la caminata, el calentamiento y el
+    //   enfriamiento. Estas funciones solo pintan: cuándo corre, vence y registra lo decide cada loop, como siempre.
+    // _timerHtml(o): titulo (línea de arriba) · id (el del número, que mueven los loops) · secs (lo que marca) · total (con
+    //   cuánto empezó; solo corriendo: aro en proporción y «de 0:40») · sub (bajo el número, si no corre) · ajuste (delta → la
+    //   llamada de ±15 s) · inicia o reinicia (la llamada del botón) · sigue y ayuda (líneas de abajo) · fin (terminado: ✓).
+    function _timerHtml(o) {
+      const ajuste = (delta, txt, label) => `<button class="btn-sec" onclick="${o.ajuste(delta)}" aria-label="${label}">${txt}</button>`;
+      const linea = (clase, txt) => txt ? `<div class="${clase}">${txt}</div>` : '';
+      return `<section class="timer" aria-label="Timer">
+        ${linea('timer-tit', o.titulo)}
+        <div class="timer-aro">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="timer-pista" cx="100" cy="100" r="92" />
+            <circle class="timer-arco" cx="100" cy="100" r="92" stroke-dasharray="578.05" stroke-dashoffset="${_aroTimer(o.secs, o.total)}" />
+          </svg>
+          <div class="timer-centro">${o.fin ? _icon('hecha', 72, 2.5)
+            : `<div class="timer-num" id="${o.id}">${fmt(o.secs)}</div>${linea('timer-sub', o.total ? 'de ' + fmt(o.total) : o.sub)}`}</div>
+        </div>
+        ${o.ajuste ? `<div class="timer-ajuste">${ajuste(-15, '−15 s', 'Quitar 15 segundos')}${ajuste(15, '+15 s', 'Sumar 15 segundos')}</div>` : ''}
+        ${o.inicia ? `<button class="btn-pri timer-btn" onclick="${o.inicia}">${_icon('iniciar', 20)}Iniciar</button>` : ''}
+        ${o.reinicia ? `<button class="btn-sec timer-btn" onclick="${o.reinicia}">${_icon('reiniciar', 20, 2.4)}Reiniciar</button>` : ''}
+        ${linea('rest-next', o.sigue)}
+        ${linea('timer-ayuda', o.ayuda)}
+      </section>`;
+    }
+    // Lo que falta por pintar del aro (radio 92). Sin total, el timer no ha empezado: aro completo.
+    function _aroTimer(secs, total) { return total > 0 ? 2 * Math.PI * 92 * (1 - Math.min(1, secs / total)) : 0; }
+    // En cada tic y con ±15 s: el número, el aro, «de 0:40» y la celda «ahora» de la cuadrícula. total: solo si está corriendo.
+    function _moverTimer(id, secs, total) {
+      const num = document.getElementById(id), caja = num && num.closest('.timer'); if (!caja) return;
+      num.textContent = fmt(secs);
+      caja.querySelector('.timer-arco').style.strokeDashoffset = _aroTimer(secs, total);
+      if (!total) return;
+      const sub = caja.querySelector('.timer-sub'), ahora = caja.parentElement.querySelector('.serie-ahora');
+      if (sub) sub.textContent = 'de ' + fmt(total);
+      if (ahora) ahora.textContent = fmt(secs);
+    }
+    // Series del timer, arriba del aro: hechas («40 s» y ✓), la que toca («ahora» o su tiempo) y pendientes. hechas: los segundos
+    //   de cada una, en orden. Con lados, una fila por lado; el orden es el de _sideKeyFor: derecho, izquierdo…
+    function _seriesTimerHtml(sets, hechas, ahora, conLados) {
+      const lados = conLados ? ['Derecho', 'Izquierdo'] : [''];
+      const celda = i => i < hechas.length ? `<div class="serie-celda serie-hecha">${hechas[i]} s${_icon('hecha', 14, 3)}</div>`
+        : `<div class="serie-celda${ahora && i === hechas.length ? ' serie-ahora' : ''}">${ahora && i === hechas.length ? ahora : '—'}</div>`;
+      const series = Array.from({ length: sets }, (_, k) => `<div class="serie-tit">Serie ${k + 1}</div>` + lados.map((_l, j) => celda(k * lados.length + j)).join(''));
+      return `<div class="card-sm series${conLados ? ' series-lados' : ''}" role="group" aria-label="${conLados ? 'Series por lado' : 'Series'}">
+        ${conLados ? '<div></div>' + lados.map(l => `<div class="serie-lado">${l}</div>`).join('') : ''}${series.join('')}
+      </div>`;
+    }
+
     // FIX: setFontSize ahora actualiza --fs-zoom en :root para escalar TODO el texto
     // vía zoom en body. Valores válidos: 'small'|'normal'|'large'. Cualquier otro → 'normal'.
     // El cambio es inmediato sin recargar. Al arrancar, loadApariencia() llama a setFontSize()
@@ -7019,9 +7294,9 @@ function exportarProgreso() {
     }
 
     // CAMBIO 2026-04-29 G3: Cuenta regresiva 3s reutilizable.
-    // Muestra overlay full-screen "3 → 2 → 1 → ¡YA!" (1s cada uno), beep en cada cambio,
+    // Muestra overlay full-screen "3 → 2 → 1 → ¡Ya!" (1s cada uno), beep en cada cambio,
     // beep final más fuerte (1320Hz, doble), llama _ensureAudio() al inicio.
-    // Al terminar el "¡YA!" oculta overlay y llama onDone().
+    // Al terminar el "¡Ya!" oculta overlay y llama onDone().
     // Diseñada para reutilizarse en otros ejercicios futuros que requieran preparación.
     let _countdownTimer = null;
     function _playCountdownTick(isFinal) {
@@ -7048,15 +7323,14 @@ function exportarProgreso() {
         }
       } catch (e) { }
     }
-    function _startCountdownThen(secs, onDone, accent) {
+    // CAMBIO v21 (rediseño paso 4): sin `accent`: el color sale del CSS (--t1 y, en «¡Ya!», --acc).
+    function _startCountdownThen(secs, onDone) {
       _ensureAudio(); // armar audio dentro del gesto del usuario
       clearInterval(_countdownTimer);
       const overlay = document.getElementById('countdown-overlay');
       const numEl = document.getElementById('countdown-num');
       if (!overlay || !numEl) { if (onDone) onDone(); return; }
-      const color = accent || '#22c55e';
-      numEl.style.color = color;
-      numEl.style.textShadow = '0 4px 32px ' + color + '88';
+      numEl.classList.remove('cuenta-ya');
       overlay.style.display = 'flex';
       let n = Math.max(1, secs | 0);
       numEl.textContent = String(n);
@@ -7067,17 +7341,13 @@ function exportarProgreso() {
           numEl.textContent = String(n);
           _playCountdownTick(false);
         } else if (n === 0) {
-          numEl.textContent = '¡YA!';
-          numEl.style.color = '#22c55e';
-          numEl.style.textShadow = '0 4px 32px #22c55ecc';
+          numEl.textContent = '¡Ya!';
+          numEl.classList.add('cuenta-ya');
           _playCountdownTick(true);
         } else {
           // n === -1: ocultar overlay y disparar callback
           clearInterval(_countdownTimer); _countdownTimer = null;
           overlay.style.display = 'none';
-          // Reset estilos para próximo uso
-          numEl.style.color = '#fff';
-          numEl.style.textShadow = '0 4px 24px rgba(0,0,0,.5)';
           if (onDone) try { onDone(); } catch (e) { }
         }
       }, 1000);
@@ -7417,7 +7687,7 @@ function exportarProgreso() {
       txt.textContent = note;
       block.style.display = note ? '' : 'none';
     }
-    // CAMBIO P3A-9: _refreshWarmupNoteBlock — bloque amarillo en warmup. Solo visible si hay nota.
+    // CAMBIO P3A-9: nota del paso de calentamiento, solo si hay. CAMBIO v21: misma tarjeta que en el entreno (.nota).
     function _refreshWarmupNoteBlock() {
       const d = day();
       const block = document.getElementById('wu-notes-block');
@@ -7426,14 +7696,10 @@ function exportarProgreso() {
       if (!d || !d.warmup || d.warmup.length === 0) { block.style.display = 'none'; return; }
       const slotId = _wuSlotId(d.id, S.wuStep);
       const note = getNoteForExercise(slotId);
-      if (note) {
-        block.style.display = 'block';
-        txt.textContent = note;
-      } else {
-        block.style.display = 'none';
-      }
+      txt.textContent = note;
+      block.style.display = note ? '' : 'none';
     }
-    // CAMBIO P3A-10: _refreshCooldownNoteBlock — bloque amarillo en cooldown. Solo visible si hay nota.
+    // CAMBIO P3A-10: lo mismo en el enfriamiento.
     function _refreshCooldownNoteBlock() {
       const d = day();
       const block = document.getElementById('cd-notes-block');
@@ -7442,12 +7708,8 @@ function exportarProgreso() {
       if (!d || !d.cooldown || d.cooldown.length === 0) { block.style.display = 'none'; return; }
       const slotId = _cdSlotId(d.id, S.cdStep);
       const note = getNoteForExercise(slotId);
-      if (note) {
-        block.style.display = 'block';
-        txt.textContent = note;
-      } else {
-        block.style.display = 'none';
-      }
+      txt.textContent = note;
+      block.style.display = note ? '' : 'none';
     }
 
 
@@ -8166,35 +8428,62 @@ function _getPrevIdxFrom(d, fromIdx) {
       renderWarmup(); showScreen('warmup'); saveSession('warmup');
     }
 
+    // CAMBIO v21 (rediseño paso 4): lo que comparten calentamiento (pref 'wu') y enfriamiento ('cd'): encabezado, título, chip
+    //   isométrico, instrucción, «Sin banda», músculos y «Forma y errores». p: el paso ya resuelto, o null si el día no trae
+    //   (entonces solo sale el aviso, en tarjeta). El dato curioso, la nota y la acción los pone cada pantalla.
+    function _pintarPaso(pref, d, p, instruccion) {
+      const el = id => document.getElementById(pref + '-' + id), ver = (id, si) => { el(id).style.display = si ? '' : 'none'; };
+      const esWu = pref === 'wu', fase = esWu ? 'calentamiento' : 'enfriamiento', iso = esWu ? '[ISO]' : '[ISO-CD]';
+      const pasos = (d && (esWu ? d.warmup : d.cooldown)) || [], i = esWu ? S.wuStep : S.cdStep;
+      if (d) _pintarEncabezado(pref, d, pasos.map((_, k) => k <= i), p ? `${esWu ? 'Calentamiento' : 'Enfriamiento'}, paso ${i + 1} de ${pasos.length}` : 'Sin ' + fase);
+      const banda = p ? getBandSub(p.name) : null, forma = p ? buildFormInline(p.form, p.errors) : '';
+      ver('title', p); el('name').textContent = p ? p.name.replace(iso + ' ', '') : 'Sin ' + fase;
+      ver('iso-tag', p && p.name.startsWith(iso));
+      el('note').textContent = p ? _fmtNota(instruccion) : '';
+      ver('band-sub', banda); el('band-txt').textContent = _fmtNota(banda);
+      el('muscles').textContent = p ? _musculosTxt(p.muscles) : '';
+      ver('details', forma); el('form-acc').innerHTML = forma;
+      if (!p) el('action').innerHTML = `<div class="card-lg paso-vacio"><div class="paso-vacio-tit">Sin ${fase}</div>Este día no tiene ${fase}. Puedes ${esWu ? 'ir directo al entreno' : 'finalizar la sesión'} o configurarlo más adelante desde Config.</div>`;
+    }
+    // Notas del coach como se leen: «3×30s» → «3×30 s», «20%» → «20 %», «c/lado» → «por lado». Solo al pintar.
+    function _fmtNota(txt) { return _fmtReps(txt).replace(/(\d)%/g, '$1\u00a0%').replace(/c\/lado/g, 'por lado'); }
+
+    // Tarjeta de un paso de repeticiones: «10-12 c/lado» → «10–12» y «reps por lado» · «5 c/dir. c/lado» → «5» y «reps por
+    //   dirección y lado» · «15 pasos c/lado» → «15» y «pasos por lado» · «10+10» → «10 + 10» · «20s» → «20 s» y «por serie».
+    function _repsPasoHtml(val) {
+      const txt = String(val ?? '').trim(), m = txt.match(/^(\d+(?:[-+]\d+)?)(s\b)?(\s+pasos)?/);
+      const num = m ? _fmtReps(m[1]).replace('+', ' + ') + (m[2] ? '\u00a0s' : '') : txt || '—';
+      const cada = [...txt.matchAll(/c\/([a-záéíóúñ]+)/g)].map(x => x[1] === 'dir' ? 'dirección' : x[1]);
+      const uni = m && m[2] ? 'por serie' : (m && m[3] ? 'pasos' : 'reps') + (cada.length ? ' por ' + cada.join(' y ') : '');
+      return `<div class="card-lg paso-reps"><div class="paso-reps-num">${_escHtml(num)}</div><div class="paso-reps-txt">${uni}</div></div>`;
+    }
+
+    // Botón de abajo (#wu-next, #cd-next): su texto según el paso y si ya se puede avanzar. Antes se pintaba con colores en línea
+    //   en unos 10 lugares; cuándo se prende lo sigue decidiendo cada uno, y apagado se ve por CSS (:disabled).
+    function _pintarBotonPaso(pref, listo) {
+      const nb = document.getElementById(pref + '-next'); if (!nb) return;
+      const d = day(), esWu = pref === 'wu', pasos = (d && (esWu ? d.warmup : d.cooldown)) || [];
+      const ultimo = (esWu ? S.wuStep : S.cdStep) >= pasos.length - 1;
+      const txt = !ultimo ? 'Siguiente' : !esWu ? 'Finalizar sesión' : pasos.length ? 'Empezar el entreno' : 'Saltar al entreno';
+      nb.disabled = !listo;
+      nb.innerHTML = ultimo && !esWu ? _icon('hecha', 20, 2.5) + txt : txt + _icon('siguiente', 20, 2.5);
+    }
+    // El timer del paso terminó: ya se puede avanzar.
+    function _pasoListo(isCD) {
+      if (isCD && window._cdUnlock) window._cdUnlock();
+      else _pintarBotonPaso('wu', true);
+    }
+
     function renderWarmup() {
       clearInterval(phaseTimer);
       const d = day();
-      // CAMBIO 2026-04-29 G1: defensa ampliada — warmup vacío muestra UI explícita
-      // ("Sin calentamiento configurado" + botón "Saltar al entreno") en vez de skip silencioso.
-      // Esto evita que el usuario quede confundido al saltar pantallas sin avisar.
+      // CAMBIO 2026-04-29 G1: un día sin calentamiento lo dice en pantalla y el botón lleva al entreno (antes se saltaba sin
+      //   avisar). CAMBIO v21: en una tarjeta.
       if (!d || !d.warmup || d.warmup.length === 0) {
-        document.getElementById('wu-prog').style.width = '100%';
-        document.getElementById('wu-cnt').textContent = '—';
-        document.getElementById('wu-iso-tag').style.display = 'none';
-        document.getElementById('wu-name').textContent = '🚧 Sin calentamiento configurado';
-        document.getElementById('wu-muscles').textContent = '';
-        // CAMBIO P2-4: ocultar benefits en estado vacío
-        const _benEmpty = document.getElementById('wu-benefits');
-        if (_benEmpty) { _benEmpty.style.display = 'none'; _benEmpty.textContent = ''; }
-        document.getElementById('wu-note').textContent = 'Este día no tiene calentamiento. Puedes ir directo al entreno o configurarlo más adelante desde ⚙️ Config.';
-        const _bandEl = document.getElementById('wu-band-sub');
-        if (_bandEl) _bandEl.style.display = 'none';
-        // CAMBIO P3A-11: ocultar bloque amarillo de nota en estado vacío
-        const _wuNoteEmpty = document.getElementById('wu-notes-block');
-        if (_wuNoteEmpty) _wuNoteEmpty.style.display = 'none';
-        document.getElementById('wu-form-acc').innerHTML = '';
-        document.getElementById('wu-action').innerHTML = '';
-        const nb = document.getElementById('wu-next');
-        nb.disabled = false; nb.style.opacity = '1';
-        nb.textContent = 'SALTAR AL ENTRENO →';
-        nb.style.background = (d && d.color) ? d.color : 'var(--s2)';
-        nb.style.color = '#fff';
-        nb.style.border = 'none';
+        _pintarPaso('wu', d, null);
+        document.getElementById('wu-benefits').style.display = 'none';
+        _refreshWarmupNoteBlock();
+        _pintarBotonPaso('wu', true);
         return;
       }
       // Defensa contra wuStep fuera de rango (sesión cacheada con datos viejos)
@@ -8214,85 +8503,48 @@ function _getPrevIdxFrom(d, fromIdx) {
         }
         return;
       }
-      const pct = Math.round((S.wuStep / total) * 100);
-      document.getElementById('wu-prog').style.width = pct + '%';
-      document.getElementById('wu-cnt').textContent = (S.wuStep + 1) + ' / ' + total;
-      // CAMBIO P2-10: isAct ahora incluye warmupStep:'rampup' (paso 4) — necesita el mismo
-      // tratamiento UI que las activaciones (mostrar texto del 50% en wu-note).
-      const iso = w.name.startsWith('[ISO]');
+      // CAMBIO P2-10: isAct incluye warmupStep:'rampup' (paso 4): lleva el peso de hoy en la instrucción.
       const isAct = w.type === 'activation' || w.warmupStep === 'activation' || w.warmupStep === 'rampup';
-      document.getElementById('wu-iso-tag').style.display = iso ? 'block' : 'none';
-      document.getElementById('wu-name').textContent = w.name.replace('[ISO] ', '');
-      document.getElementById('wu-muscles').textContent = '🎯 ' + (w.muscles || '');
-      // CAMBIO P2-7: renderizar benefits del catálogo si existe y es warmup. No aparece en
-      // cooldown ni workout (renderWarmup solo corre en pantalla de warmup).
-      const benEl = document.getElementById('wu-benefits');
-      if (benEl) {
-        if (w.benefits && (w.kind === 'warmup' || w.kind === 'iso')) {
-          benEl.style.display = 'block';
-          benEl.textContent = w.benefits;
-        } else {
-          benEl.style.display = 'none';
-          benEl.textContent = '';
-        }
-      }
-      const actPct2 = w.activationPct || 50;
-      // CAMBIO P2-8 (corregido v2): texto del paso 4 (ramp-up) diferenciado por tipo de
-      // ejercicio del 1er ex del día (_dynFirstExKind):
-      //   - weighted:      "1 × 5 reps · al 50%: 46 kg"
-      //   - bodyweight:    "1 × 5 reps · peso corporal (calentamiento)"
-      //   - timeAndWeight: "1 × 20s · al 50%: 11 kg (suma)"
-      // Activaciones inline legacy (Día 4 Remo Polea Muy Ligero) siguen funcionando con
-      // w.activationFor (string id) → backward-compatible.
-      let noteText;
+      let noteText = w.note || '';
       if (isAct) {
+        // CAMBIO P2-8 (corregido v2): el texto depende de cómo se carga el primer ejercicio del día (_dynFirstExKind). Una
+        //   activación escrita a mano (Día 4, Remo Polea Muy Ligero) trae en w.activationFor el id del ejercicio del que sale el
+        //   peso. FIX v21: en las fichas del catálogo ese campo es una lista de músculos y no hay peso que calcular: 26 pasos
+        //   decían «al 50%: ? (primera sesión)» y tapaban su nota.
+        // CAMBIO v21: en frase, y sin registros dice de dónde sale el peso en vez de «? (primera sesión)».
+        const actPct2 = w.activationPct || 50;
+        const alPct = (exId, sinDato, extra = '') => { const kg = getActKg(exId, actPct2); return ` al ${actPct2}%` + (kg.startsWith('?') ? sinDato : `: ${kg}${extra}`); };
+        const deHoy = ' de tu peso de trabajo de hoy';
         if (w._isDynamic && w._dynActExId) {
           const kind = w._dynFirstExKind || 'weighted';
-          if (kind === 'bodyweight') {
-            noteText = '1 × 5 reps · peso corporal (calentamiento)';
-          } else if (kind === 'timeAndWeight') {
-            // Para Farmer Walk: 50% del peso (SUMA de las dos, FIX mancuernas-suma), tiempo en w.val (ej. "20s")
-            const kg = getActKg(w._dynActExId, actPct2);
-            noteText = '1 × ' + (w.val || '20s') + ' · al ' + actPct2 + '%: ' + kg + ' (suma)';
-          } else {
-            // weighted (default)
-            const kg = getActKg(w._dynActExId, actPct2);
-            noteText = '1 × 5 reps · al ' + actPct2 + '%: ' + kg;
-          }
-        } else if (w.activationFor) {
-          // Activación inline legacy: w.activationFor es string id (ej. "4-1").
-          noteText = 'Serie de activación — al ' + actPct2 + '%: ' + getActKg(w.activationFor, actPct2);
+          if (kind === 'bodyweight') noteText = '1 × 5 reps con tu peso corporal';
+          // Caminata de granjero: 50% del peso (SUMA de las dos, FIX mancuernas-suma) y la mitad del tiempo (w.val, ej. "20s")
+          else if (kind === 'timeAndWeight') noteText = `1 × ${w.val || '20s'}${alPct(w._dynActExId, deHoy, ' en total')}`;
+          else noteText = '1 × 5 reps' + alPct(w._dynActExId, deHoy);
+        } else if (typeof w.activationFor === 'string') {
+          noteText = getActKg(w.activationFor, actPct2).startsWith('?') && w.note ? w.note : 'Serie de activación' + alPct(w.activationFor, deHoy);
         } else {
-          // Activación sin contexto resoluble (no debería pasar tras P2, pero defensivo).
-          noteText = w.note || 'Serie de activación';
+          noteText = w.note || 'Serie de activación'; // sin un peso de dónde calcular
         }
-      } else {
-        noteText = w.note || '';
       }
-      document.getElementById('wu-note').textContent = noteText;
-      const bandSub = getBandSub(w.name);
-      const bandEl = document.getElementById('wu-band-sub');
-      if (bandEl) { if (bandSub) { bandEl.style.display = 'block'; bandEl.innerHTML = '🔄 <strong>Sin banda:</strong> ' + bandSub; } else { bandEl.style.display = 'none'; } }
-      // CAMBIO P3A-12: refrescar bloque amarillo de nota personal del slot del warmup
-      _refreshWarmupNoteBlock();
-      document.getElementById('wu-form-acc').innerHTML = buildFormInline(w.form, w.errors);
+      _pintarPaso('wu', d, w, noteText);
+      // CAMBIO P2-7: dato curioso (benefits) del catálogo, si lo hay
+      const dato = (w.kind === 'warmup' || w.kind === 'iso') && w.benefits ? w.benefits : '', datoEl = document.getElementById('wu-benefits');
+      datoEl.textContent = dato;
+      datoEl.style.display = dato ? '' : 'none';
+      _refreshWarmupNoteBlock(); // CAMBIO P3A-12: nota personal de este paso
       const actionEl = document.getElementById('wu-action');
-      const nb = document.getElementById('wu-next');
-      nb.style.background = 'var(--s2)'; nb.style.color = 'var(--t1)'; nb.style.border = '1px solid var(--bd)';
-      if (w.type === 'reps' || w.type === 'activation') {
-        actionEl.innerHTML = `<div class="phase-timer" style="border-color:${d.color}44;"><div class="pt-label" style="color:${d.color};">REPETICIONES</div><div class="pt-num">${w.val || '—'}</div></div>`;
-        nb.disabled = false; nb.style.opacity = '1';
-      } else if (w.type === 'time' || w.type === 'time_secs' || (w.secs && w.sides === undefined && w.type !== 'hold')) {
-        const secs = w.secs || w.val || 0;
-        renderPhaseTimer(actionEl, secs, 1, 1, d.color, true);
-        nb.disabled = true; nb.style.opacity = '0.4';
+      const esReps = w.type === 'reps' || w.type === 'activation';
+      if (!esReps && (w.type === 'time' || w.type === 'time_secs' || (w.secs && w.sides === undefined && w.type !== 'hold'))) {
+        renderPhaseTimer(actionEl, w.secs || w.val || 0, 1, 1);
+        _pintarBotonPaso('wu', false);
       } else if (w.type === 'hold') {
         _phaseState = { timerSecs: 0, timerRunning: false, timerEndTs: null, side: 1, totalSides: 1, setsDone: 0, setsTarget: w.sets || 1, holdSecs: w.val };
-        renderHoldTracker(actionEl, d.color, 'warm');
-        nb.disabled = true; nb.style.opacity = '0.4';
+        renderHoldTracker(actionEl, 'warm');
+        _pintarBotonPaso('wu', false);
       } else {
-        actionEl.innerHTML = `<div class="phase-timer" style="border-color:${d.color}44;"><div class="pt-label" style="color:${d.color};">REPS</div><div class="pt-num">${w.val || '—'}</div></div>`;
-        nb.disabled = false; nb.style.opacity = '1';
+        actionEl.innerHTML = _repsPasoHtml(w.val);
+        _pintarBotonPaso('wu', true);
       }
     }
 
@@ -8307,8 +8559,9 @@ function _getPrevIdxFrom(d, fromIdx) {
       };
     }
 
-    function renderPhaseTimer(el, totalSecs, side, totalSides, accent, autoStart) {
-      // FIX timer manual: autoStart se ignora — siempre empieza en modo manual con ±15s + Iniciar
+    // CAMBIO v21 (rediseño paso 4): paso con tiempo o estiramiento, con el timer grande. Sin `accent` (ya no pinta; tampoco en sus
+    //   botones ni en los holds) ni `autoStart` (se ignoraba): siempre empieza a mano, con ±15 s e «Iniciar».
+    function renderPhaseTimer(el, totalSecs, side, totalSides) {
       const d = day(); if (!d) { el.innerHTML = ''; return; }
       const { ctx, step } = _wcContext();
       const dayId = d.id;
@@ -8317,43 +8570,21 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (st && st.started && st.endTs && st.endTs <= Date.now()) {
         // Vencido con app cerrada → limpiar y avanzar como si hubiera terminado
         _tbClear(ctx, dayId, step, 'side-' + side);
-        _onPhaseCountdownEnd(el, totalSecs, side, totalSides, accent);
+        _onPhaseCountdownEnd(el, totalSecs, side, totalSides);
         return;
       }
       if (!st) {
         st = { targetSecs: totalSecs, started: false };
         _tbSave(ctx, dayId, step, st, 'side-' + side);
       }
-      const sideLabel = totalSides > 1 ? `<div class="pt-side" id="pt-side">Lado ${side} de ${totalSides}</div>` : '';
-      if (!st.started) {
-        // Estado inicial: ±15s + Iniciar
-        el.innerHTML = `<div class="phase-timer" style="border-color:${accent}44;">
-          <div class="pt-label" style="color:${accent};">TIEMPO</div>
-          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;">
-            <button onclick="adjustPhaseTimer(${side},-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">−15s</button>
-            <div class="pt-num" id="pt-num" style="min-width:80px;">${fmt(st.targetSecs)}</div>
-            <button onclick="adjustPhaseTimer(${side},15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">+15s</button>
-          </div>
-          ${sideLabel}
-          <button class="pt-btn" id="pt-btn" onclick="startPhaseCountdown(${side},${totalSides},'${accent}')" style="background:${accent};color:#fff;">▶ INICIAR</button>
-        </div>`;
-      } else {
-        // Corriendo: countdown + ±15s + Reiniciar
-        const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-        el.innerHTML = `<div class="phase-timer" style="border-color:${accent}44;">
-          <div class="pt-label" style="color:${accent};">TIEMPO</div>
-          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;">
-            <button onclick="adjustPhaseTimer(${side},-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">−15s</button>
-            <div class="pt-num" id="pt-num" style="min-width:80px;">${fmt(rem)}</div>
-            <button onclick="adjustPhaseTimer(${side},15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">+15s</button>
-          </div>
-          ${sideLabel}
-          <button class="pt-btn" id="pt-btn" onclick="resetPhaseTimer(${side},${totalSides},'${accent}')" style="background:var(--s2);color:var(--t1);border:1px solid var(--bd);">⟲ REINICIAR</button>
-          <div style="font-size:12px;color:var(--t3);margin-top:8px;">Presiona SIGUIENTE cuando termines ↓</div>
-        </div>`;
-        // Retomar loop
-        _phaseCountdownLoop(side, totalSides, accent);
-      }
+      el.innerHTML = _timerHtml({
+        id: 'pt-num', titulo: totalSides > 1 ? `Lado ${side} de ${totalSides}` : '',
+        secs: _tbRestan(st), total: st.started ? st.targetSecs : 0,
+        ajuste: x => `adjustPhaseTimer(${side},${x})`,
+        inicia: !st.started && `startPhaseCountdown(${side},${totalSides})`, reinicia: st.started && `resetPhaseTimer(${side},${totalSides})`,
+        ayuda: side < totalSides ? 'Al llegar a cero sigue el otro lado.' : 'Al llegar a cero se activa el botón de abajo.',
+      });
+      if (st.started) _phaseCountdownLoop(side, totalSides); // Retomar loop
     }
 
     // FIX timer manual: ajustar ±15s warmup/cooldown — permitido también durante countdown
@@ -8366,30 +8597,22 @@ function _getPrevIdxFrom(d, fromIdx) {
       st.targetSecs = newTarget;
       if (st.started && st.endTs) st.endTs += actualDelta * 1000;
       _tbSave(ctx, d.id, step, st, 'side-' + side);
-      const el = document.getElementById('pt-num');
-      if (el) {
-        if (st.started) {
-          const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-          el.textContent = fmt(rem);
-        } else {
-          el.textContent = fmt(st.targetSecs);
-        }
-      }
+      _moverTimer('pt-num', _tbRestan(st), st.started && st.targetSecs); // CAMBIO v21
     }
 
     // FIX timer manual: reiniciar warmup/cooldown — borra started, conserva targetSecs
-    function resetPhaseTimer(side, totalSides, accent) {
+    function resetPhaseTimer(side, totalSides) {
       clearInterval(phaseTimer);
       const d = day(); if (!d) return;
       const { ctx, step, actionElId } = _wcContext();
       const st = _tbLoad(ctx, d.id, step, 'side-' + side);
       _tbSave(ctx, d.id, step, { targetSecs: st ? st.targetSecs : 30, started: false }, 'side-' + side);
       const el = document.getElementById(actionElId);
-      if (el) renderPhaseTimer(el, (st ? st.targetSecs : 30), side, totalSides, accent, false);
+      if (el) renderPhaseTimer(el, (st ? st.targetSecs : 30), side, totalSides);
     }
 
     // FIX timer manual: firma nueva (sin totalSecs — lee targetSecs del state persistido)
-    function startPhaseCountdown(side, totalSides, accent) {
+    function startPhaseCountdown(side, totalSides) {
       _ensureAudio(); // FIX audio iOS: desbloquear AudioContext dentro del gesto del usuario
       clearInterval(phaseTimer);
       const d = day(); if (!d) return;
@@ -8400,11 +8623,11 @@ function _getPrevIdxFrom(d, fromIdx) {
       st.started = true;
       _tbSave(ctx, d.id, step, st, 'side-' + side);
       const el = document.getElementById(actionElId);
-      if (el) renderPhaseTimer(el, st.targetSecs, side, totalSides, accent, false);
+      if (el) renderPhaseTimer(el, st.targetSecs, side, totalSides);
     }
 
     // FIX timer persist: loop de countdown para warmup/cooldown (lee endTs del localStorage)
-    function _phaseCountdownLoop(side, totalSides, accent) {
+    function _phaseCountdownLoop(side, totalSides) {
       clearInterval(phaseTimer);
       _armLongTimer(); // CAMBIO G6-13: countdown de warmup/cooldown → audio vivo + wake-lock
       phaseTimer = setInterval(() => {
@@ -8413,34 +8636,40 @@ function _getPrevIdxFrom(d, fromIdx) {
         const st = _tbLoad(ctx, d.id, step, 'side-' + side);
         if (!st || !st.started) { clearInterval(phaseTimer); _audioKeepAliveStop(); return; }
         const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-        const el = document.getElementById('pt-num'); if (el) el.textContent = fmt(rem);
+        _moverTimer('pt-num', rem, st.targetSecs); // CAMBIO v21: número y aro
         if (rem <= 0) {
           clearInterval(phaseTimer);
           _playTimerEndSound(); _audioKeepAliveStop(); // CAMBIO G6-13: fin de paso, espera tap del usuario → soltar
-          if (el) el.textContent = '✓';
           _tbClear(ctx, d.id, step, 'side-' + side);
-          _onPhaseCountdownEnd(document.getElementById(actionElId), st.targetSecs, side, totalSides, accent);
+          _onPhaseCountdownEnd(document.getElementById(actionElId), st.targetSecs, side, totalSides);
         }
       }, 500);
     }
 
     // FIX timer manual: lógica de terminación compartida (vencido real o vencido en background)
-    function _onPhaseCountdownEnd(actionEl, totalSecs, side, totalSides, accent) {
+    function _onPhaseCountdownEnd(actionEl, totalSecs, side, totalSides) {
       if (totalSides > 1 && side < totalSides) {
         // Hay otro lado pendiente — mostrar UI manual del siguiente lado con mismo targetSecs como default
         if (actionEl) {
-          renderPhaseTimer(actionEl, totalSecs, side + 1, totalSides, accent, false);
-          const sideDiv = actionEl.querySelector('.pt-side');
-          if (sideDiv) sideDiv.textContent = '✅ Cambia de lado → Lado ' + (side + 1) + ' de ' + totalSides;
+          renderPhaseTimer(actionEl, totalSecs, side + 1, totalSides);
+          const tit = actionEl.querySelector('.timer-tit');
+          if (tit) tit.textContent = `Cambia de lado: ${side + 1} de ${totalSides}`;
         }
       } else {
-        const isCD = document.getElementById('screen-cooldown').classList.contains('active');
-        if (isCD && window._cdUnlock) { window._cdUnlock(); }
-        else { const nb = document.getElementById('wu-next'); if (nb) { nb.disabled = false; nb.style.opacity = '1'; nb.textContent = 'SIGUIENTE →'; nb.style.background = 'var(--s2)'; nb.style.color = 'var(--t1)'; nb.style.border = '1px solid var(--bd)'; } }
+        // CAMBIO v21: terminado: aro lleno con ✓ (como el descanso) y «Reiniciar», que ya se podía tocar. Los ±15 s aquí no hacían nada.
+        if (actionEl) actionEl.innerHTML = _timerHtml({ fin: true, titulo: 'Tiempo cumplido', reinicia: `resetPhaseTimer(${side},${totalSides})` });
+        _pasoListo(document.getElementById('screen-cooldown').classList.contains('active'));
       }
     }
 
-    function renderHoldTracker(el, accent, mode) {
+    // CAMBIO v21: series de un hold de calentamiento o enfriamiento, en una fila arriba del timer. Las hechas dicen el tiempo del
+    //   plan, como antes (el ajustado con ±15 s no se guarda). Con una sola serie no hace falta.
+    function _seriesHoldHtml(ahora) {
+      const ps = _phaseState;
+      return ps.setsTarget > 1 ? _seriesTimerHtml(ps.setsTarget, Array(ps.setsDone).fill(ps.holdSecs || 30), ahora) : '';
+    }
+
+    function renderHoldTracker(el, mode) {
       // FIX timer manual + persist: holds de warmup/cooldown (Y-T-W, RKC, etc) con ±15s e Iniciar manual
       const ps = _phaseState;
       const d = day(); if (!d) { el.innerHTML = ''; return; }
@@ -8456,11 +8685,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         _tbClear(ctx, d.id, step, 'hold');
         st = null;
         // Si era la última, desbloquear siguiente
-        if (ps.setsDone >= ps.setsTarget) {
-          const isCD = mode === 'cool';
-          if (isCD && window._cdUnlock) { window._cdUnlock(); }
-          else { const nb = document.getElementById('wu-next'); if (nb) { nb.disabled = false; nb.style.opacity = '1'; nb.textContent = 'SIGUIENTE →'; nb.style.background = 'var(--s2)'; nb.style.color = 'var(--t1)'; nb.style.border = '1px solid var(--bd)'; } }
-        }
+        if (ps.setsDone >= ps.setsTarget) _pasoListo(mode === 'cool');
       }
 
       // Si no hay estado persistido, crear uno inicial con targetSecs = ps.holdSecs (default de DAYS)
@@ -8474,51 +8699,23 @@ function _getPrevIdxFrom(d, fromIdx) {
         ps.setsDone = st.setsDone || 0;
       }
 
-      let doneSets = '';
-      for (let i = 0; i < ps.setsDone; i++) {
-        doneSets += `<div class="set-row"><div class="set-check" style="background:${accent};">✓</div><div style="flex:1;font-size:13px;color:var(--t3);">Serie ${i + 1}</div><div style="font-size:14px;font-weight:700;">${ps.holdSecs}s completados</div></div>`;
-      }
-
       if (ps.setsDone >= ps.setsTarget) {
         // Todas las series hechas
-        el.innerHTML = `<div class="hold-tracker" style="border-color:${accent}44;">${doneSets}<div style="text-align:center;padding:12px;font-size:15px;font-weight:700;color:${accent};">¡Todas las series completas!</div></div>`;
+        el.innerHTML = _seriesHoldHtml() + _timerHtml({ fin: true, titulo: 'Series completas' });
         return;
       }
 
-      const setNum = ps.setsDone + 1;
-      const label = ps.setsTarget > 1 ? 'SERIE ' + setNum + ' DE ' + ps.setsTarget : 'HOLD';
-
-      if (!st.started) {
-        // FIX timer manual: ±15s + ▶ Iniciar
-        el.innerHTML = `<div class="hold-tracker" style="border-color:${accent}44;">
-    <div class="hold-sets-done">${doneSets}</div>
-    <div class="hold-current">
-      <div class="hold-label">${label}</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;">
-        <button onclick="adjustHoldTracker('${mode}',-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">−15s</button>
-        <div class="hold-num" id="hold-num">${st.targetSecs}s</div>
-        <button onclick="adjustHoldTracker('${mode}',15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">+15s</button>
-      </div>
-      <button class="pt-btn" id="hold-btn" onclick="startHold('${accent}','${mode}')" style="background:${accent};color:#fff;">▶ INICIAR HOLD</button>
-    </div>
-  </div>`;
-      } else {
-        // FIX timer manual: countdown + ±15s + Reiniciar
-        const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-        el.innerHTML = `<div class="hold-tracker" style="border-color:${accent}44;">
-    <div class="hold-sets-done">${doneSets}</div>
-    <div class="hold-current">
-      <div class="hold-label">${label}</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;">
-        <button onclick="adjustHoldTracker('${mode}',-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">−15s</button>
-        <div class="hold-num" id="hold-num">${rem}s</div>
-        <button onclick="adjustHoldTracker('${mode}',15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">+15s</button>
-      </div>
-      <button class="pt-btn" id="hold-btn" onclick="resetHoldTracker('${accent}','${mode}')" style="background:var(--s2);color:var(--t1);border:1px solid var(--bd);">⟲ REINICIAR</button>
-    </div>
-  </div>`;
-        _holdTrackerLoop(accent, mode);
-      }
+      // CAMBIO v21 (rediseño paso 4): cuadrícula de series y timer grande
+      const secs = _tbRestan(st), ultima = ps.setsDone + 1 >= ps.setsTarget;
+      el.innerHTML = _seriesHoldHtml(st.started ? fmt(secs) : 'ahora') + _timerHtml({
+        id: 'hold-num', titulo: ps.setsTarget > 1 ? `Serie ${ps.setsDone + 1} de ${ps.setsTarget}` : '',
+        secs, total: st.started ? st.targetSecs : 0,
+        ajuste: x => `adjustHoldTracker('${mode}',${x})`,
+        inicia: !st.started && `startHold('${mode}')`, reinicia: st.started && `resetHoldTracker('${mode}')`,
+        ayuda: st.started ? 'Si pierdes la postura antes de tiempo, toca Reiniciar.'
+          : ultima ? 'Al llegar a cero se activa el botón de abajo.' : 'Al llegar a cero empieza un descanso de 30 s.',
+      });
+      if (st.started) _holdTrackerLoop(mode);
     }
 
     // FIX timer manual: ajustar ±15s hold tracker — permitido también durante countdown
@@ -8532,19 +8729,11 @@ function _getPrevIdxFrom(d, fromIdx) {
       st.targetSecs = newTarget;
       if (st.started && st.endTs) st.endTs += actualDelta * 1000;
       _tbSave(ctx, d.id, step, st, 'hold');
-      const el = document.getElementById('hold-num');
-      if (el) {
-        if (st.started) {
-          const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-          el.textContent = rem + 's';
-        } else {
-          el.textContent = st.targetSecs + 's';
-        }
-      }
+      _moverTimer('hold-num', _tbRestan(st), st.started && st.targetSecs); // CAMBIO v21
     }
 
     // FIX timer manual: reiniciar — conserva targetSecs + setsDone, started→false. NO registra serie.
-    function resetHoldTracker(accent, mode) {
+    function resetHoldTracker(mode) {
       clearInterval(phaseTimer);
       const d = day(); if (!d) return;
       const ctx = mode === 'warm' ? 'wu' : 'cd';
@@ -8556,10 +8745,10 @@ function _getPrevIdxFrom(d, fromIdx) {
         setsDone: st ? (st.setsDone || 0) : _phaseState.setsDone
       }, 'hold');
       const actEl = document.getElementById(mode === 'warm' ? 'wu-action' : 'cd-action');
-      if (actEl) renderHoldTracker(actEl, accent, mode);
+      if (actEl) renderHoldTracker(actEl, mode);
     }
 
-    function startHold(accent, mode) {
+    function startHold(mode) {
       _ensureAudio(); // FIX audio iOS: desbloquear AudioContext dentro del gesto del usuario
       // FIX timer manual: inicia countdown leyendo targetSecs persistido (user ya pudo haber ajustado ±15s)
       clearInterval(phaseTimer);
@@ -8571,11 +8760,11 @@ function _getPrevIdxFrom(d, fromIdx) {
       st.started = true;
       _tbSave(ctx, d.id, step, st, 'hold');
       const actEl = document.getElementById(mode === 'warm' ? 'wu-action' : 'cd-action');
-      if (actEl) renderHoldTracker(actEl, accent, mode);
+      if (actEl) renderHoldTracker(actEl, mode);
     }
 
     // FIX timer persist: loop de countdown para hold tracker (lee endTs persistido)
-    function _holdTrackerLoop(accent, mode) {
+    function _holdTrackerLoop(mode) {
       clearInterval(phaseTimer);
       _armLongTimer(); // CAMBIO G6-14: hold de warmup/cooldown → audio vivo + wake-lock
       phaseTimer = setInterval(() => {
@@ -8585,7 +8774,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         const st = _tbLoad(ctx, d.id, step, 'hold');
         if (!st || !st.started) { clearInterval(phaseTimer); _audioKeepAliveStop(); return; }
         const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-        const el = document.getElementById('hold-num'); if (el) el.textContent = rem + 's';
+        _moverTimer('hold-num', rem, st.targetSecs); // CAMBIO v21: número, aro y celda de la serie
         if (rem <= 0) {
           clearInterval(phaseTimer);
           _playTimerEndSound(); // CAMBIO G6-14: sonido unificado del hold
@@ -8593,39 +8782,27 @@ function _getPrevIdxFrom(d, fromIdx) {
           const setsDone = (st.setsDone || 0) + 1;
           _tbClear(ctx, d.id, step, 'hold');
           ps.setsDone = setsDone;
+          const actEl = document.getElementById(mode === 'warm' ? 'wu-action' : 'cd-action');
 
           if (setsDone >= ps.setsTarget) {
             _audioKeepAliveStop(); // CAMBIO G6-14: todas las series hechas, no hay más timer → soltar
             // Todas las series completas — desbloquear siguiente
-            const isCD = mode === 'cool';
-            if (isCD && window._cdUnlock) { window._cdUnlock(); }
-            else { const nb = document.getElementById('wu-next'); if (nb) { nb.disabled = false; nb.style.opacity = '1'; nb.textContent = 'SIGUIENTE →'; nb.style.background = 'var(--s2)'; nb.style.color = 'var(--t1)'; nb.style.border = '1px solid var(--bd)'; } }
-            const actEl = document.getElementById(mode === 'warm' ? 'wu-action' : 'cd-action');
-            if (actEl) {
-              let done = '';
-              for (let i = 0; i < setsDone; i++) { done += `<div class="set-row"><div class="set-check" style="background:${accent};">✓</div><div style="flex:1;font-size:13px;color:var(--t3);">Serie ${i + 1}</div><div style="font-size:14px;font-weight:700;">${ps.holdSecs}s ✓</div></div>`; }
-              actEl.innerHTML = '<div class="hold-tracker" style="border-color:' + accent + '44;">' + done + '<div style="text-align:center;padding:12px;font-size:15px;font-weight:700;color:' + accent + ';">¡Todas las series completas!</div></div>';
-            }
+            _pasoListo(mode === 'cool');
+            if (actEl) actEl.innerHTML = _seriesHoldHtml() + _timerHtml({ fin: true, titulo: 'Series completas' });
           } else {
             // DECISIÓN: descanso entre series sigue automático (30s) — solo el Iniciar del hold es manual
-            const actEl = document.getElementById(mode === 'warm' ? 'wu-action' : 'cd-action');
             if (actEl) {
-              actEl.innerHTML = `<div class="hold-tracker" style="border-color:${accent}44;">
-            <div style="text-align:center;padding:16px;">
-              <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:6px;">DESCANSO ENTRE SERIES</div>
-              <div id="hold-rest-num" style="font-size:40px;font-weight:800;margin-bottom:8px;">30s</div>
-              <div style="font-size:12px;color:var(--t3);">Serie ${setsDone + 1} de ${ps.setsTarget} siguiente</div>
-            </div></div>`;
+              actEl.innerHTML = _seriesHoldHtml() + _timerHtml({ id: 'hold-rest-num', titulo: 'Descanso', secs: 30, total: 30, sigue: `Sigue la serie ${setsDone + 1} de ${ps.setsTarget}` });
               let restEnd = Date.now() + 30000;
               clearInterval(phaseTimer);
               _armLongTimer(); // CAMBIO G6-14: el rest interno entre series también es timer largo (mantener vivo)
               phaseTimer = setInterval(() => {
                 const r = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
-                const rEl = document.getElementById('hold-rest-num'); if (rEl) rEl.textContent = r + 's';
+                _moverTimer('hold-rest-num', r, 30); // CAMBIO v21
                 if (r <= 0) {
                   clearInterval(phaseTimer); _playTimerEndSound(); _audioKeepAliveStop(); // CAMBIO G6-14: fin del rest, espera tap → soltar
                   // Re-render volviendo al estado inicial del hold con ±15s — permite ajustar para la nueva serie
-                  renderHoldTracker(actEl, accent, mode);
+                  renderHoldTracker(actEl, mode);
                 }
               }, 500);
             }
@@ -8923,20 +9100,21 @@ function _getPrevIdxFrom(d, fromIdx) {
       </div>`;
     }
 
-    // CAMBIO v18 (rediseño paso 2b): pinta el encabezado del entreno: disco y nombre del día, un segmento por
-    //   ejercicio (lleno si está en pantalla o ya tiene todas sus series) y la leyenda. `actuales`: índices de lo
-    //   que está en pantalla; en superset, los dos del par, aunque no sean vecinos.
-    function _pintarEncabezado(d, actuales) {
-      const disco = document.getElementById('wo-disc');
+    // CAMBIO v18 (rediseño paso 2b): pinta el encabezado de 2 filas: disco y nombre del día, segmentos y leyenda.
+    //   CAMBIO v21: sirve en las 3 pantallas. pref: 'wu', 'wo' o 'cd' (sus ids) · llenos: un booleano por segmento.
+    function _pintarEncabezado(pref, d, llenos, leyenda) {
+      const disco = document.getElementById(pref + '-disc');
       disco.style.setProperty('--day', d.color);
       disco.textContent = d.id;
-      document.getElementById('wo-lbl').textContent = d.name;
-      document.getElementById('wo-prog').innerHTML = d.exercises.map((ex, i) => {
-        const lleno = actuales.includes(i) || (S.logged[ex.id] || []).length >= _totalSetsFor(ex);
-        return `<span class="ses-seg${lleno ? ' lleno' : ''}"></span>`;
-      }).join('');
-      document.getElementById('wo-cnt').textContent = (actuales.length > 1 ? 'Ejercicios ' : 'Ejercicio ')
-        + actuales.map(i => i + 1).join(' y ') + ' de ' + d.exercises.length;
+      document.getElementById(pref + '-lbl').textContent = d.name;
+      document.getElementById(pref + '-prog').innerHTML = llenos.map(si => `<span class="ses-seg${si ? ' lleno' : ''}"></span>`).join('');
+      document.getElementById(pref + '-cnt').textContent = leyenda;
+    }
+    // El del entreno: un segmento por ejercicio, lleno si está en pantalla o ya tiene todas sus series. `actuales`: índices de
+    //   lo que está en pantalla; en superset, los dos del par, aunque no sean vecinos.
+    function _pintarEncabezadoEntreno(d, actuales) {
+      _pintarEncabezado('wo', d, d.exercises.map((ex, i) => actuales.includes(i) || (S.logged[ex.id] || []).length >= _totalSetsFor(ex)),
+        (actuales.length > 1 ? 'Ejercicios ' : 'Ejercicio ') + actuales.map(i => i + 1).join(' y ') + ' de ' + d.exercises.length);
     }
 
     // CAMBIO v19 (rediseño paso 2c): nombre de un ejercicio del día para textos (sigue swaps).
@@ -8998,17 +9176,16 @@ function _getPrevIdxFrom(d, fromIdx) {
 
       // --- Render normal (sin superset) ---
       _restoreNormalWorkoutUI();
-      _pintarEncabezado(d, [S.exIdx]); // CAMBIO v18: disco, nombre del día, segmentos y leyenda
+      _pintarEncabezadoEntreno(d, [S.exIdx]); // CAMBIO v18: disco, nombre del día, segmentos y leyenda
       // CAMBIO P1-FIX: leer name/nameEn de exR (resolveEx).
       document.getElementById('wo-name').textContent = exR.name.replace('▸ CORE: ', '');
+      // CAMBIO v21 (rediseño paso 4): con timer, la indicación de ejecución va junto al nombre en inglés, como en la maqueta.
+      const timeBased = isTimeBased(e), indicacion = timeBased || e.timeAndWeight ? _execChipHtml(exR, 14, 'par-ind') : '';
       const nameEnEl = document.getElementById('wo-name-en');
       if (nameEnEl) {
-        if (exR.nameEn && exR.nameEn.trim().toLowerCase() !== exR.name.trim().toLowerCase()) {
-          nameEnEl.textContent = exR.nameEn;
-          nameEnEl.style.display = 'block';
-        } else {
-          nameEnEl.style.display = 'none';
-        }
+        const ingles = exR.nameEn && exR.nameEn.trim().toLowerCase() !== exR.name.trim().toLowerCase() ? exR.nameEn : '';
+        nameEnEl.innerHTML = _escHtml(ingles) + indicacion;
+        nameEnEl.style.display = ingles || indicacion ? 'flex' : 'none';
       }
       // CAMBIO P3B.2-4: render del badge inline si hay swap activo en el slot actual.
       //   getSwapBadgeForSlot retorna null si no hay swap → renderSwapBadgeInline oculta el span.
@@ -9025,12 +9202,11 @@ function _getPrevIdxFrom(d, fromIdx) {
 	}
       const phaseReps = getPhaseReps(e.id);
       const displayReps = phaseReps ? phaseReps.str : e.reps;
-      const timeBased = isTimeBased(e);
       // CAMBIO v18 (rediseño paso 2b): series, reps (o tiempo) y descanso en 3 cifras. Solo se pinta: el descanso es
       //   el que de verdad va a correr, con las reglas de startRestInline (en deload no es e.rest).
       const cifras = [
         e.sides >= 2 ? [e.sets + ' × ' + e.sides, 'series y lados'] : [e.sets, 'series'],
-        timeBased ? [_fmtReps(e.reps), 'por serie']
+        timeBased ? [_metaTiempo(e), 'por serie'] // CAMBIO v21: en deload, el tiempo con que arranca el timer
           : e.amrap ? ['Máx.', 'reps'] // AMRAP: sin rango objetivo
           : / ligero$/.test(displayReps) ? [_fmtReps(displayReps.replace(/ ligero$/, '')), 'reps ligeras'] // deload en PHASES
           : [_fmtReps(displayReps), 'reps'],
@@ -9127,7 +9303,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       }
       // CAMBIO P1-FIX: muscles/form/errors viven en exR (catálogo).
       // CAMBIO v19 (rediseño paso 2c): chip con la indicación de ejecución y, al lado, los músculos (sin 🎯).
-      document.getElementById('wo-muscles').innerHTML = _execChipHtml(exR) + (exR.muscles ? `<span>${_escHtml(_musculosTxt(exR.muscles))}</span>` : '');
+      document.getElementById('wo-muscles').innerHTML = (indicacion ? '' : _execChipHtml(exR)) + (exR.muscles ? `<span>${_escHtml(_musculosTxt(exR.muscles))}</span>` : '');
       const prevRecEl = document.getElementById('wo-prev-rec');
       const prevRec = _savedRecs[e.id];
       // FIX peso-fase (síntomas 1 y 3): "Rec. anterior" solo si se computó en la MISMA fase activa y
@@ -9195,13 +9371,18 @@ function _getPrevIdxFrom(d, fromIdx) {
       return { sigueA, ronda: rondas(sigueA ? a : b) + 1, total: Math.max(a.sets || 1, b.sets || 1) };
     }
 
+    // CAMBIO v21 (rediseño paso 4): meta de una serie con tiempo: «30–40 s» y, en deload, el tiempo con que de verdad arranca
+    //   su timer («30 s», el 70 %). La usan las cifras del entreno y el superset.
+    function _metaTiempo(ex) { return _isDeload() ? _deloadTimeVal(_tbDefaultSecs(ex)) + '\u00a0s' : _fmtReps(ex.reps); }
+
     // CAMBIO v20: «4 series de 15–20 reps», «3 series por lado de 30–40 s» o «3 series al máximo» (AMRAP).
     function _seriesTxt(ex) {
       const n = ex.sets || 1, pr = getPhaseReps(ex.id), reps = pr ? pr.str : ex.reps;
       const series = `${n} ${n === 1 ? 'serie' : 'series'}${ex.sides >= 2 ? ' por lado' : ''}`;
       if (ex.amrap) return series + ' al máximo';
+      if (isTimeBased(ex)) return `${series} de ${_escHtml(_metaTiempo(ex))}`;
       return `${series} de ${_escHtml(_fmtReps(reps.replace(/ ligero$/, '')))}`
-        + (isTimeBased(ex) ? '' : / ligero$/.test(reps) ? ' reps ligeras' : ' reps'); // «12-15 ligero»: deload en PHASES
+        + (/ ligero$/.test(reps) ? ' reps ligeras' : ' reps'); // «12-15 ligero»: deload en PHASES
     }
 
     // CAMBIO v20: peso sugerido en una línea. Mismas ramas y datos que las tarjetitas de color que sustituye:
@@ -9224,7 +9405,8 @@ function _getPrevIdxFrom(d, fromIdx) {
     //   nombre, riesgo, series e indicación (tocarlos abre su hoja de edición); peso sugerido; tabla (`filas`, de
     //   buildSSTable); la nota, si hay, y «Forma y errores», con el nombre en inglés y los músculos adentro.
     //   Todo sale del ejercicio resuelto (resolveEx): sigue swaps y equipo.
-    function _ssBloqueHtml(ex, letra, filas) {
+    //   CAMBIO v21: `abierta` = «Forma y errores» estaba abierta antes de repintar (data-ex la identifica).
+    function _ssBloqueHtml(ex, letra, filas, abierta) {
       const exR = resolveEx(ex), nombre = _escHtml(_nombreEx(ex)), nota = _notaTxt(ex);
       const ingles = exR.nameEn && exR.nameEn.trim().toLowerCase() !== exR.name.trim().toLowerCase() ? exR.nameEn : '';
       const ficha = [ingles, _musculosTxt(exR.muscles)].filter(Boolean).map(t => `<div>${_escHtml(t)}</div>`).join('');
@@ -9242,7 +9424,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         ${_ssHeadHtml(ex)}
         <div id="ss-rows-${letra.toLowerCase()}" class="st-compact">${filas}</div>
         ${nota ? `<div class="nota" onclick="openNoteEditorFor('${ex.id}')">${_icon('nota', 16)}<div class="nota-txt">${_escHtml(nota)}</div></div>` : ''}
-        <details class="forma">
+        <details class="forma" data-ex="${ex.id}"${abierta ? ' open' : ''}>
           <summary>${_icon('forma', 18)}Forma y errores<span class="forma-chev">${_icon('siguiente', 18)}</span></summary>
           <div class="forma-cont">
             ${ficha ? `<div class="par-ficha">${ficha}</div>` : ''}
@@ -9257,7 +9439,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (!cfg) cfg = getSupersetConfig(eA) || { with: eB.id, internal: 15, between: 60, type: 'superset' };
       const logA = S.logged[eA.id] || [];
       const logB = S.logged[eB.id] || [];
-      _pintarEncabezado(d, [S.exIdx, d.exercises.findIndex(x => x.id === cfg.with)]); // CAMBIO v18
+      _pintarEncabezadoEntreno(d, [S.exIdx, d.exercises.findIndex(x => x.id === cfg.with)]); // CAMBIO v18
 
       // CAMBIO v18 (rediseño paso 2b): el bloque del título se oculta completo (nombre, inglés, lápiz, badges y PR;
       //   antes quedaba un lápiz huérfano): cada ejercicio del par trae lo suyo y sus hojas se abren con
@@ -9307,7 +9489,7 @@ function _getPrevIdxFrom(d, fromIdx) {
             //   cada uno en su columna. La que toca: el lado (o la meta) y, debajo, −15 s, «Iniciar 0:40» y +15 s. Al
             //   correr, el reloj toma el lugar de «Iniciar» y arriba sale «Reiniciar»: ±15 s no se mueven y un doble
             //   toque en «Iniciar» no cae en otro botón.
-            const metaCell = `<div class="st-prev">${_escHtml(_fmtReps(ex.reps))}</div>`;
+            const metaCell = `<div class="st-prev">${_escHtml(_metaTiempo(ex))}</div>`; // CAMBIO v21: la que aplica en deload
             const filaHecha = secs => `<div class="st-row done" id="${prefix}-row-${i}">
         <div class="st-num">${stNum}</div>
         ${metaCell}
@@ -9402,6 +9584,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       const biserie = cfg.type === 'biserie', ronda = _rondaPar(eA, eB);
       const titulo = (biserie ? 'Biserie' : 'Superset')
         + (ronda ? `, ronda ${ronda.ronda} de ${ronda.total}` : biserie ? ' completa' : ' completo');
+      // CAMBIO v21: marcar una serie o tocar ±15 s repinta el par: «Forma y errores» se queda como estaba.
+      const abiertas = [...document.querySelectorAll('#wo-set-rows .forma[open]')].map(x => x.dataset.ex);
       document.getElementById('wo-set-rows').innerHTML = `<div class="par-cab">
           ${_icon('superset', 20)}
           <div>
@@ -9409,8 +9593,8 @@ function _getPrevIdxFrom(d, fromIdx) {
             <div class="par-regla">${cfg.internal > 0 ? cfg.internal + ' s' : 'Sin descanso'} entre A y B, ${_phaseAdjustedRest(cfg.between, false, true)} s entre rondas</div>
           </div>
         </div>`
-        + _ssBloqueHtml(eA, 'A', buildSSTable(eA, 'ssa', !!ronda && ronda.sigueA))
-        + _ssBloqueHtml(eB, 'B', buildSSTable(eB, 'ssb', !!ronda && !ronda.sigueA));
+        + _ssBloqueHtml(eA, 'A', buildSSTable(eA, 'ssa', !!ronda && ronda.sigueA), abiertas.includes(eA.id))
+        + _ssBloqueHtml(eB, 'B', buildSSTable(eB, 'ssb', !!ronda && !ronda.sigueA), abiertas.includes(eB.id));
 
       // El superset tiene sus propios headers dentro de cada bloque
       const originalHeader = document.getElementById('wo-table-header');
@@ -9667,6 +9851,8 @@ function _getPrevIdxFrom(d, fromIdx) {
         keys.forEach(k => localStorage.removeItem(k));
       } catch { }
     }
+    // CAMBIO v21: segundos que marca un timer: lo que falta si está corriendo o, si no, el tiempo elegido.
+    function _tbRestan(st) { return st.started ? Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000)) : st.targetSecs; }
     // Parsea ex.reps tipo "45-60s" o "40s" → segundos objetivo por defecto (usa el mayor si es rango)
     function _tbDefaultSecs(ex) {
       const m = (ex.reps || '').match(/(\d+)(?:\s*-\s*(\d+))?s/i);
@@ -9719,6 +9905,18 @@ function _getPrevIdxFrom(d, fromIdx) {
       return (idx % 2 === 0) ? 'D' : 'I';
     }
 
+    // CAMBIO v21 (rediseño paso 4): «serie 2 de 3» o, con lados, «serie 3, lado derecho» (el número de la serie, como en la
+    //   cuadrícula del timer, no el de la fila). La usan el título del timer y el banner de descanso.
+    function _serieTimerTxt(ex, idx) {
+      const lado = _sideKeyFor(ex, idx);
+      return lado ? `serie ${Math.floor(idx / ex.sides) + 1}, lado ${lado === 'D' ? 'derecho' : 'izquierdo'}` : `serie ${idx + 1} de ${_totalSetsFor(ex)}`;
+    }
+    // Línea de ayuda del timer del entreno: la última serie no lanza descanso.
+    function _ayudaTimerTxt(corriendo, ultima) {
+      return corriendo ? 'Si pierdes la postura antes de tiempo, toca Reiniciar.'
+        : ultima ? 'Al llegar a cero se anota sola.' : 'Al llegar a cero se anota sola y empieza el descanso.';
+    }
+
     let _woHoldTimer = null;
     // CAMBIO 2026-04-29 G3: timer del modelo timeAndWeight (Caminata Granjero).
     // Declarado aquí cerca de _woHoldTimer para que esté disponible en clearSession/startWorkout
@@ -9730,20 +9928,10 @@ function _getPrevIdxFrom(d, fromIdx) {
       const exLogged = S.logged[e.id] || [];
       // CAMBIO 2026-04-29 G1: total real de filas considera sides (Side Plank → 6 filas para sets:3, sides:2)
       const totalRows = _totalSetsFor(e);
-      let h = '';
-      for (let i = 0; i < exLogged.length; i++) {
-        const sideTag = _sideLabelFor(e, i);
-        h += `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);">
-      <div style="width:32px;height:32px;border-radius:8px;background:${d.color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">✓</div>
-      <div style="flex:1;font-size:13px;color:var(--t3);">Serie ${i + 1}${sideTag ? ' · ' + sideTag : ''}</div>
-      <div style="font-size:14px;font-weight:700;">${exLogged[i].reps}s completados</div>
-    </div>`;
-      }
       const allDone = exLogged.length >= totalRows;
+      let ahora = '', timer = ''; // CAMBIO v21 (rediseño paso 4): cuadrícula de series arriba y timer grande abajo
       if (!allDone) {
-        const setNum = exLogged.length + 1;
         const setIdx = exLogged.length;
-        const sideTagNext = _sideLabelFor(e, setIdx);
         // FIX timer persist: leer estado persistido o crear estado inicial (started:false)
         let st = _tbLoad('wo', e.id, setIdx);
         if (st && st.started && st.endTs && st.endTs <= Date.now()) {
@@ -9765,32 +9953,17 @@ function _getPrevIdxFrom(d, fromIdx) {
           _tbSave('wo', e.id, setIdx, st);
         }
 
-        if (!st.started) {
-          // FIX timer manual: estado inicial — mostrar ±15s + ▶ INICIAR
-          h += `<div style="text-align:center;padding:20px 0;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:${d.color};margin-bottom:6px;">SERIE ${setNum} DE ${totalRows} · ${e.reps}${sideTagNext ? ' · ' + sideTagNext : ''}</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;">
-        <button onclick="adjustWorkoutHold(-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">−15s</button>
-        <div id="wo-hold-num" style="font-size:52px;font-weight:800;min-width:120px;">${st.targetSecs}s</div>
-        <button onclick="adjustWorkoutHold(15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">+15s</button>
-      </div>
-      <button id="wo-hold-btn" onclick="startWorkoutHold()" style="display:inline-flex;align-items:center;gap:6px;border:none;border-radius:12px;padding:13px 28px;font-size:15px;font-weight:800;background:${d.color};color:#fff;cursor:pointer;">▶ INICIAR</button>
-    </div>`;
-        } else {
-          // FIX timer manual: corriendo — countdown + ±15s + ⟲ REINICIAR
-          const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-          h += `<div style="text-align:center;padding:20px 0;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:${d.color};margin-bottom:6px;">SERIE ${setNum} DE ${totalRows} · ${e.reps}${sideTagNext ? ' · ' + sideTagNext : ''}</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;">
-        <button onclick="adjustWorkoutHold(-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">−15s</button>
-        <div id="wo-hold-num" style="font-size:52px;font-weight:800;min-width:120px;">${rem}s</div>
-        <button onclick="adjustWorkoutHold(15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">+15s</button>
-      </div>
-      <button onclick="resetWorkoutHold()" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:12px;padding:13px 28px;font-size:15px;font-weight:800;background:var(--s2);color:var(--t1);cursor:pointer;">⟲ REINICIAR</button>
-    </div>`;
-        }
+        const secs = _tbRestan(st), lado = _sideKeyFor(e, setIdx);
+        ahora = st.started ? fmt(secs) : 'ahora';
+        timer = _timerHtml({
+          id: 'wo-hold-num', titulo: _serieTimerTxt(e, setIdx).replace('serie', 'Serie'),
+          secs, total: st.started ? st.targetSecs : 0, sub: lado ? `lado ${lado === 'D' ? 'derecho' : 'izquierdo'}` : '',
+          ajuste: x => `adjustWorkoutHold(${x})`,
+          inicia: !st.started && 'startWorkoutHold()', reinicia: st.started && 'resetWorkoutHold()',
+          ayuda: _ayudaTimerTxt(st.started, setIdx + 1 >= totalRows),
+        });
       }
-      el.innerHTML = h;
+      el.innerHTML = _seriesTimerHtml(e.sets || 1, exLogged.map(x => x.reps), ahora, e.sides >= 2) + timer;
       const nxWrap = document.getElementById('wo-next-wrap');
       if (nxWrap) {
         if (allDone) {
@@ -9820,15 +9993,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       st.targetSecs = newTarget;
       if (st.started && st.endTs) st.endTs += actualDelta * 1000;
       _tbSave('wo', e.id, setIdx, st);
-      const el = document.getElementById('wo-hold-num');
-      if (el) {
-        if (st.started) {
-          const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-          el.textContent = rem + 's';
-        } else {
-          el.textContent = st.targetSecs + 's';
-        }
-      }
+      _moverTimer('wo-hold-num', _tbRestan(st), st.started && st.targetSecs); // CAMBIO v21
     }
 
     // FIX timer manual: arrancar countdown (sin args — lee targetSecs del state persistido)
@@ -9864,7 +10029,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         const st = _tbLoad('wo', e.id, setIdx);
         if (!st || !st.started) { clearInterval(_woHoldTimer); _audioKeepAliveStop(); return; }
         const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-        const el = document.getElementById('wo-hold-num'); if (el) el.textContent = rem + 's';
+        _moverTimer('wo-hold-num', rem, st.targetSecs); // CAMBIO v21: número, aro y celda de la serie
         if (rem <= 0) {
           clearInterval(_woHoldTimer);
           _playTimerEndSound(); _audioKeepAliveStop(); // CAMBIO G6-16: startRestInline re-arma si encadena descanso
@@ -9923,25 +10088,17 @@ function _getPrevIdxFrom(d, fromIdx) {
         if (pre > 0) defKg = pre;
       }
 
-      let h = '';
-      // Encabezado mini con leyenda
-      h += `<div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:8px;text-align:center;">⚖️ PESO (SUMA) &nbsp;·&nbsp; ⏱ TIEMPO</div>`;
-
-      // Render de filas completadas
-      for (let i = 0; i < exLogged.length; i++) {
-        const lg = exLogged[i];
-        h += `<div style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd);">
-      <div style="width:28px;height:28px;border-radius:8px;background:${d.color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">${i + 1}</div>
-      <div style="flex:1;font-size:14px;font-weight:700;">${lg.reps}s · ${lg.weight} kg</div>
-      <button onclick="undoTAWSet(${i})" style="background:transparent;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-size:11px;color:var(--t3);cursor:pointer;">deshacer</button>
-    </div>`;
-      }
+      // CAMBIO v21 (rediseño paso 4): series hechas, cada una con su «Deshacer»
+      let h = exLogged.map((lg, i) => `<div class="taw-serie">
+        <div class="st-num">${i + 1}</div>
+        <div class="st-hecho">${lg.reps} s · ${lg.weight} kg</div>
+        <button class="btn-sec" onclick="undoTAWSet(${i})" aria-label="Deshacer la serie ${i + 1}">Deshacer</button>
+      </div>`).join('');
 
       // Render de fila activa o "todas hechas"
       const allDone = exLogged.length >= e.sets;
       if (!allDone) {
         const setIdx = exLogged.length;
-        const setNum = setIdx + 1;
         // Estado persistido (si existe)
         let st = _tbLoad('wo', e.id, setIdx);
         // Si el timer venció con la app cerrada → registrar serie automáticamente
@@ -9964,40 +10121,28 @@ function _getPrevIdxFrom(d, fromIdx) {
           _tbSave('wo', e.id, setIdx, st);
         }
 
+        const titulo = _serieTimerTxt(e, setIdx).replace('serie', 'Serie'), ultima = setIdx + 1 >= e.sets;
         if (!st.started) {
-          // Estado inicial: peso editable + tiempo editable + botón ▶ INICIAR
-          h += `<div style="padding:14px 0 4px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:${d.color};margin-bottom:10px;text-align:center;">SERIE ${setNum} DE ${e.sets} · ${e.reps}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
-        <div>
-          <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;margin-bottom:4px;">⚖️ PESO TOTAL (kg, suma)</div>
-          <input type="number" inputmode="decimal" id="taw-w-${setIdx}" value="${st.targetWeight}" step="2.5"
-            onfocus="selInput(this)" onchange="onTAWWeightChange(${setIdx})"
-            class="st-input" style="width:100%;font-size:18px;font-weight:700;text-align:center;">
+          // Estado inicial: peso y tiempo editables + «Iniciar»
+          h += `<section class="timer" aria-label="${titulo}">
+        <div class="timer-tit">${titulo}</div>
+        <div class="taw-campos">
+          <label class="taw-campo"><span>Peso total (kg)</span>
+            <input type="number" inputmode="decimal" id="taw-w-${setIdx}" value="${st.targetWeight}" step="2.5"
+              onfocus="selInput(this)" onchange="onTAWWeightChange(${setIdx})" class="st-input"></label>
+          <label class="taw-campo"><span>Tiempo (s)</span>
+            <input type="number" inputmode="numeric" id="taw-t-${setIdx}" value="${st.targetSecs}" step="5"
+              onfocus="selInput(this)" onchange="onTAWTimeChange(${setIdx})" class="st-input"></label>
         </div>
-        <div>
-          <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;margin-bottom:4px;">⏱ TIEMPO (s)</div>
-          <input type="number" inputmode="numeric" id="taw-t-${setIdx}" value="${st.targetSecs}" step="5"
-            onfocus="selInput(this)" onchange="onTAWTimeChange(${setIdx})"
-            class="st-input" style="width:100%;font-size:18px;font-weight:700;text-align:center;">
-        </div>
-      </div>
-      <div style="text-align:center;">
-        <button onclick="startTAWHold(${setIdx})" style="display:inline-flex;align-items:center;gap:6px;border:none;border-radius:12px;padding:14px 32px;font-size:15px;font-weight:800;background:${d.color};color:#fff;cursor:pointer;">▶ INICIAR (${st.targetSecs}s · ${st.targetWeight} kg)</button>
-      </div>
-    </div>`;
+        <button class="btn-pri timer-btn" onclick="startTAWHold(${setIdx})">${_icon('iniciar', 20)}Iniciar</button>
+        <div class="timer-ayuda">${_ayudaTimerTxt(false, ultima)}</div>
+      </section>`;
         } else {
-          // Corriendo: countdown + ±15s + ⟲ REINICIAR
-          const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-          h += `<div style="text-align:center;padding:18px 0 4px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:${d.color};margin-bottom:6px;">SERIE ${setNum} DE ${e.sets} · ${st.targetWeight} kg</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;">
-        <button onclick="adjustTAWHold(-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">−15s</button>
-        <div id="taw-hold-num" style="font-size:52px;font-weight:800;min-width:120px;">${rem}s</div>
-        <button onclick="adjustTAWHold(15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">+15s</button>
-      </div>
-      <button onclick="resetTAWHold()" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:12px;padding:13px 28px;font-size:15px;font-weight:800;background:var(--s2);color:var(--t1);cursor:pointer;">⟲ REINICIAR</button>
-    </div>`;
+          // Corriendo: el timer grande, con ±15 s y «Reiniciar»
+          h += _timerHtml({
+            id: 'taw-hold-num', titulo: `${titulo}, ${st.targetWeight} kg en total`, secs: _tbRestan(st), total: st.targetSecs,
+            ajuste: x => `adjustTAWHold(${x})`, reinicia: 'resetTAWHold()', ayuda: _ayudaTimerTxt(true, ultima),
+          });
         }
       }
       el.innerHTML = h;
@@ -10021,7 +10166,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       }
     }
 
-    // Handlers de inputs en estado inicial — guardan el cambio sin disparar el timer
+    // Handlers de inputs en estado inicial — guardan el cambio sin disparar el timer. CAMBIO v21: ya no repintan la tabla (era para
+    //   el «40s · 40 kg» del botón): así, tocar «Iniciar» con el campo abierto no pierde el toque.
     function onTAWWeightChange(setIdx) {
       const e = curEx(); if (!e) return;
       const st = _tbLoad('wo', e.id, setIdx); if (!st) return;
@@ -10030,8 +10176,6 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (isNaN(v) || v < 0) return;
       st.targetWeight = v;
       _tbSave('wo', e.id, setIdx, st);
-      // Re-render para actualizar el label del botón "▶ INICIAR (Xs · Y kg)"
-      renderTimeAndWeightTable(day(), e);
     }
     function onTAWTimeChange(setIdx) {
       const e = curEx(); if (!e) return;
@@ -10041,13 +10185,13 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (isNaN(v) || v < 5) return;
       st.targetSecs = _tbClamp(v);
       _tbSave('wo', e.id, setIdx, st);
-      renderTimeAndWeightTable(day(), e);
+      inp.value = st.targetSecs; // por si pasó del tope
     }
 
     // Iniciar serie: cuenta regresiva 3s → arrancar timer principal
     function startTAWHold(setIdx) {
       _ensureAudio();
-      const d = day(), e = curEx(); if (!e) return;
+      const e = curEx(); if (!e) return;
       // Capturar valores actuales de los inputs por si el usuario tipeó sin disparar onchange
       const wInp = document.getElementById('taw-w-' + setIdx);
       const tInp = document.getElementById('taw-t-' + setIdx);
@@ -10065,7 +10209,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         stNow.started = true;
         _tbSave('wo', e2.id, setIdx, stNow);
         renderTimeAndWeightTable(d2, e2);
-      }, d.color);
+      });
     }
 
     function adjustTAWHold(delta) {
@@ -10077,15 +10221,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       st.targetSecs = newTarget;
       if (st.started && st.endTs) st.endTs += actualDelta * 1000;
       _tbSave('wo', e.id, setIdx, st);
-      const el = document.getElementById('taw-hold-num');
-      if (el) {
-        if (st.started) {
-          const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-          el.textContent = rem + 's';
-        } else {
-          el.textContent = st.targetSecs + 's';
-        }
-      }
+      _moverTimer('taw-hold-num', _tbRestan(st), st.started && st.targetSecs); // CAMBIO v21
     }
 
     function resetTAWHold() {
@@ -10126,7 +10262,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         const st = _tbLoad('wo', e.id, setIdx);
         if (!st || !st.started) { clearInterval(_tawTimer); _audioKeepAliveStop(); return; }
         const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
-        const el = document.getElementById('taw-hold-num'); if (el) el.textContent = rem + 's';
+        _moverTimer('taw-hold-num', rem, st.targetSecs); // CAMBIO v21: número y aro
         if (rem <= 0) {
           clearInterval(_tawTimer);
           _playTimerEndSound(); _audioKeepAliveStop(); // CAMBIO G6-17: startRestInline re-arma si encadena descanso
@@ -10429,6 +10565,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       const hechas = x => (S.logged[x.id] || []).length;
       const falta = x => hechas(x) < _totalSetsFor(x);
       const serie = x => { // con lados, el número es el de su fila en la tabla
+        if (!par && isTimeBased(x)) return _serieTimerTxt(x, hechas(x)); // CAMBIO v21: el timer no tiene filas: el de su cuadrícula
         const n = hechas(x), lado = _sideKeyFor(x, n);
         return `serie ${n + 1}` + (lado ? `, lado ${lado === 'D' ? 'derecho' : 'izquierdo'}` : ` de ${_totalSetsFor(x)}`);
       };
@@ -10682,73 +10819,37 @@ function _getPrevIdxFrom(d, fromIdx) {
     function renderCooldown() {
       clearInterval(phaseTimer);
       const d = day();
-      // CAMBIO 2026-04-29 G1: defensa ampliada — cooldown vacío muestra UI explícita
-      // ("Sin enfriamiento configurado" + botón "FINALIZAR") en vez de finishWorkout silencioso.
-      // El usuario ve confirmación antes de cerrar la sesión.
+      // CAMBIO 2026-04-29 G1: un día sin enfriamiento lo dice en pantalla antes de cerrar la sesión (el botón finaliza).
       if (!d || !d.cooldown || d.cooldown.length === 0) {
-        document.getElementById('cd-prog').style.width = '100%';
-        document.getElementById('cd-cnt').textContent = '—';
-        document.getElementById('cd-iso-tag').style.display = 'none';
-        document.getElementById('cd-name').textContent = '🚧 Sin enfriamiento configurado';
-        document.getElementById('cd-muscles').textContent = '';
-        document.getElementById('cd-note').textContent = 'Este día no tiene enfriamiento. Puedes finalizar la sesión o configurarlo más adelante desde ⚙️ Config.';
-        const _bandEl = document.getElementById('cd-band-sub');
-        if (_bandEl) _bandEl.style.display = 'none';
-        // CAMBIO P3A-13: ocultar bloque amarillo de nota en estado vacío
-        const _cdNoteEmpty = document.getElementById('cd-notes-block');
-        if (_cdNoteEmpty) _cdNoteEmpty.style.display = 'none';
-        document.getElementById('cd-form-acc').innerHTML = '';
-        document.getElementById('cd-action').innerHTML = '';
-        const nb = document.getElementById('cd-next');
-        nb.disabled = false; nb.style.opacity = '1';
-        nb.textContent = '🏆 FINALIZAR SESIÓN';
-        nb.style.background = '#22c55e';
-        nb.style.color = '#fff';
-        nb.style.border = '';
+        _pintarPaso('cd', d, null);
+        _refreshCooldownNoteBlock();
+        _pintarBotonPaso('cd', true);
         return;
       }
       if (S.cdStep >= d.cooldown.length) S.cdStep = d.cooldown.length - 1;
-      const c = resolveEx(d.cooldown[S.cdStep]), total = d.cooldown.length;
-      document.getElementById('cd-prog').style.width = Math.round((S.cdStep / total) * 100) + '%';
-      document.getElementById('cd-cnt').textContent = (S.cdStep + 1) + ' / ' + total;
-      const iso = c.name.startsWith('[ISO-CD]');
-      document.getElementById('cd-iso-tag').style.display = iso ? 'block' : 'none';
-      document.getElementById('cd-name').textContent = c.name.replace('[ISO-CD] ', '');
-      document.getElementById('cd-muscles').textContent = '🎯 ' + (c.muscles || '');
+      const c = resolveEx(d.cooldown[S.cdStep]);
+      _pintarPaso('cd', d, c, c.note);
       // CAMBIO P3B.2-6: badge inline en cooldown. Hoy los cooldowns no aceptan swap (la sección
       //   del sheet se oculta para ellos), pero llamamos al setter para limpiar cualquier badge
       //   stale y dejar el hook listo para Config futura.
       try { renderSwapBadgeInline(_cdSlotId(d.id, S.cdStep), 'cooldown'); } catch (err) { }
       try { renderEquipmentBadgeInline(_cdSlotId(d.id, S.cdStep), 'cooldown'); } catch (err) { } // CAMBIO P4.2-5
-      document.getElementById('cd-note').textContent = c.note;
-      const cdBandSub = getBandSub(c.name);
-      const cdBandEl = document.getElementById('cd-band-sub');
-      if (cdBandEl) { if (cdBandSub) { cdBandEl.style.display = 'block'; cdBandEl.innerHTML = '🔄 <strong>Sin banda:</strong> ' + cdBandSub; } else { cdBandEl.style.display = 'none'; } }
-      // CAMBIO P3A-14: refrescar bloque amarillo de nota personal del slot del cooldown
-      _refreshCooldownNoteBlock();
-      document.getElementById('cd-form-acc').innerHTML = buildFormInline(c.form, c.errors);
+      _refreshCooldownNoteBlock(); // CAMBIO P3A-14: nota personal de este paso
       const actionEl = document.getElementById('cd-action');
-      const nb = document.getElementById('cd-next');
-      const hasMore = S.cdStep < total - 1;
-      const nextLabel = hasMore ? 'SIGUIENTE →' : '🏆 FINALIZAR SESIÓN';
-      const nextBg = hasMore ? 'var(--s2)' : '#22c55e';
-      const nextColor = hasMore ? 'var(--t1)' : '#fff';
-      const nextBorder = hasMore ? '1px solid var(--bd)' : '';
-      window._cdUnlock = () => { nb.disabled = false; nb.style.opacity = '1'; nb.textContent = nextLabel; nb.style.background = nextBg; nb.style.color = nextColor; nb.style.border = nextBorder; };
+      window._cdUnlock = () => _pintarBotonPaso('cd', true);
       if (c.type === 'hold') {
         _phaseState = { setsDone: 0, setsTarget: c.sets || 1, holdSecs: c.val };
-        renderHoldTracker(actionEl, '#38bdf8', 'cool');
-        nb.disabled = true; nb.style.opacity = '0.4'; nb.textContent = nextLabel; nb.style.background = nextBg; nb.style.color = nextColor; nb.style.border = nextBorder;
+        renderHoldTracker(actionEl, 'cool');
+        _pintarBotonPaso('cd', false);
       } else if (c.type === 'stretch') {
-        const secs = c.secs || 30; const sides = c.sides || 1;
-        renderPhaseTimer(actionEl, secs, 1, sides, '#38bdf8', false);
-        nb.disabled = true; nb.style.opacity = '0.4'; nb.textContent = nextLabel; nb.style.background = nextBg; nb.style.color = nextColor; nb.style.border = nextBorder;
+        renderPhaseTimer(actionEl, c.secs || 30, 1, c.sides || 1);
+        _pintarBotonPaso('cd', false);
       } else if (c.type === 'time') {
-        renderPhaseTimer(actionEl, c.secs || c.val, 1, 1, '#38bdf8', false);
-        nb.disabled = true; nb.style.opacity = '0.4'; nb.textContent = nextLabel; nb.style.background = nextBg; nb.style.color = nextColor; nb.style.border = nextBorder;
+        renderPhaseTimer(actionEl, c.secs || c.val, 1, 1);
+        _pintarBotonPaso('cd', false);
       } else {
-        actionEl.innerHTML = `<div class="phase-timer" style="border-color:#38bdf844;"><div class="pt-label" style="color:#38bdf8;">REPS</div><div class="pt-num">${c.val || '—'}</div></div>`;
-        nb.disabled = false; nb.style.opacity = '1'; nb.textContent = nextLabel; nb.style.background = nextBg; nb.style.color = nextColor; nb.style.border = nextBorder;
+        actionEl.innerHTML = _repsPasoHtml(c.val);
+        _pintarBotonPaso('cd', true);
       }
     }
 
@@ -11805,31 +11906,16 @@ function _getPrevIdxFrom(d, fromIdx) {
       updateSessionTimers();
     }
     function stopSessionTimer() { clearInterval(_sessionTimerInterval); }
-    function fmtElapsed(ms) {
-      const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
-      return m + 'm ' + String(s).padStart(2, '0') + 's';
-    }
     // CAMBIO v18 (rediseño paso 2b): reloj del entreno: «12:41» y, desde una hora, «1:02:41».
     function _fmtReloj(ms) {
       const s = Math.floor(ms / 1000), h = Math.floor(s / 3600);
       return h ? h + ':' + fmt(s % 3600).padStart(5, '0') : fmt(s);
     }
+    // CAMBIO v21: el mismo formato en calentamiento, entreno y enfriamiento (el nombre del día lo pone _pintarEncabezado).
     function updateSessionTimers() {
       if (!S.wStart) return;
-      const ms = Date.now() - S.wStart;
-      const el = fmtElapsed(ms);
-      const d = day();
-      const label = d ? (d.num + ' — ' + d.label) : '';
-      ['wu-timer', 'cd-timer'].forEach(id => {
-        const el2 = document.getElementById(id);
-        if (el2) el2.textContent = '⏱ ' + el;
-      });
-      const woT = document.getElementById('wo-timer');
-      if (woT) woT.textContent = _fmtReloj(ms); // CAMBIO v18: sin emoji (el ícono va en el HTML)
-      ['wu-day-lbl', 'cd-day-lbl'].forEach(id => {
-        const el2 = document.getElementById(id);
-        if (el2) el2.textContent = label;
-      });
+      const reloj = _fmtReloj(Date.now() - S.wStart);
+      ['wu-timer', 'wo-timer', 'cd-timer'].forEach(id => { document.getElementById(id).textContent = reloj; });
     }
     // ═══ END SESSION TIMER ═══════════════════════════════════════════════════════
 
