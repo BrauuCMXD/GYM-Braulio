@@ -240,6 +240,20 @@
       color: #000;
     }
 
+    /* CAMBIO v23: tamaños del disco en el Inicio: 24 en «Esta semana» y 44 en «Siguiente». */
+    .day-disc-md {
+      width: 24px;
+      height: 24px;
+      font-size: 13px;
+    }
+
+    .day-disc-lg {
+      width: 44px;
+      height: 44px;
+      box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .22);
+      font-size: 20px;
+    }
+
     /* CAMBIO v18: encabezado de 2 filas del entreno. Fila 1: salir, día y reloj. Fila 2: anterior, un segmento por
        ejercicio con su leyenda y «Saltar». CAMBIO v21: también en calentamiento y enfriamiento (un segmento por paso). */
     .ses-head {
@@ -621,6 +635,54 @@
       background: var(--s1);
       border-radius: 16px;
       padding: 14px;
+    }
+
+    /* CAMBIO v23 (rediseño paso 5): lo que va dentro de una tarjeta grande: columna a 12 px, y sus textos por papel
+       (etiqueta, dato, nota, título y texto). .tarj-fila: etiqueta a la izquierda y dato a la derecha. */
+    .tarj {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tarj:empty {
+      display: none;
+    }
+
+    .tarj-fila {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tarj-etq,
+    .tarj-dato,
+    .tarj-nota {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+    }
+
+    .tarj-etq {
+      font-weight: 600;
+    }
+
+    .tarj-dato {
+      color: var(--t2);
+    }
+
+    .tarj-tit {
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .tarj-txt {
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t2);
     }
 
     /* CAMBIO v17: chip del sistema (radio 999, 13/18); .chip-acc = de acento. */
@@ -1016,7 +1078,8 @@
       .timer-arco,
       .forma-chev,
       .btn-pri,
-      .btn-sec {
+      .btn-sec,
+      .sem-dia {
         transition: none;
       }
     }
@@ -1933,84 +1996,234 @@
       color: var(--t3);
     }
 
-    /* Stats strip */
-    .stats {
-      display: flex;
-      margin: 12px 16px;
-      background: var(--s1);
-      border: 1px solid var(--bd);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .si {
-      flex: 1;
-      text-align: center;
-      padding: 14px 8px;
-    }
-
-    .si+.si {
-      border-left: 1px solid var(--bd);
-    }
-
-    .sv {
-      font-size: 22px;
-      font-weight: 700;
-    }
-
     .slb {
       font-size: 10px;
       color: var(--t3);
       margin-top: 2px;
     }
 
-    /* Day grid */
-    .day-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding: 0 16px;
+    /* CAMBIO v23 (rediseño paso 5): Inicio. Encabezado, tarjeta del ciclo (#prog-banner), «Siguiente» (#today-banner) y
+       «Esta semana» (#day-grid), a 14 px. El hueco de la barra inferior lo pone .hueco-nav. */
+    .ini {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 12px 16px;
     }
 
-    .day-card {
+    .ini-cab {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ini-cab .ic-btn {
       background: var(--s1);
-      border-radius: 16px;
-      padding: 16px;
+    }
+
+    .ini-quien {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-top: 8px;
+    }
+
+    .ini-nombre {
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+
+    /* Mide 44 de alto; los márgenes le quitan ese aire al encabezado, sin llegar a la tarjeta del ciclo. */
+    .ini-version {
+      align-self: flex-start;
+      min-height: 44px;
+      margin: -8px 0 -12px -8px;
+      padding: 0 8px;
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+    }
+
+    .ciclo-fase {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 10px;
+    }
+
+    /* Las 7 semanas, un tramo por fase (--semanas) y un segmento por semana (--lleno). Ningún tramo es más angosto que su nombre. */
+    .ciclo-barra {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ciclo-tramo {
+      flex: var(--semanas) 1 0%;
+      min-width: max-content;
+      font-size: 11px;
+      line-height: 14px;
+      color: var(--t3);
+    }
+
+    .ciclo-tramo.actual {
+      font-weight: 700;
+      color: var(--t1);
+    }
+
+    .ciclo-segs {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .ciclo-seg {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(var(--acc), var(--acc)) no-repeat 0 0 / var(--lleno) 100% var(--track);
+    }
+
+    .ciclo-pie {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ciclo-pie .tarj-nota {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* La segunda frase baja completa si no cabe en la línea. */
+    .ciclo-pie .tarj-nota span {
+      display: inline-block;
+    }
+
+    .ciclo-reinicio {
+      flex-shrink: 0;
+      min-height: 44px;
+      margin: -4px -8px -4px 0;
+      padding: 0 8px;
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--t2);
+    }
+
+    .sig-cab {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sig-txt {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .hecho-ico {
+      flex-shrink: 0;
+      color: var(--acc);
+    }
+
+    .hecho-ico > svg {
+      display: block;
+    }
+
+    .sem {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Dos columnas; con letra grande o 320 px no caben los nombres con su ✓ y pasa a una. */
+    .sem-dias {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+      gap: 10px;
+    }
+
+    .sem-dia {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      min-height: 72px;
+      padding: 12px;
+      background: var(--s1);
+      border: none;
+      border-radius: 14px;
       text-align: left;
-      border: 1.5px solid var(--bd);
-      position: relative;
-      overflow: hidden;
       transition: transform .1s ease;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    .day-card:active {
-      transform: scale(0.97);
+    .sem-dia.sigue {
+      box-shadow: inset 0 0 0 2px var(--acc);
     }
 
-    .day-card.done {
-      opacity: .62;
+    /* Fuera de los días activos o sin ejercicios: apagado y sin toque. */
+    .sem-dia:disabled {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px var(--bd);
+      color: var(--t3);
+      cursor: default;
     }
 
-    .day-card.today-card {
-      box-shadow: 0 0 0 1.5px var(--acc) inset;
+    .sem-dia:disabled .day-disc {
+      opacity: .5;
     }
 
-    /* Día desactivado por el usuario en configuración de días/semana */
-    .day-card.inactive {
-      opacity: .3;
-      pointer-events: none;
+    .sem-dia:disabled .tarj-dato {
+      color: var(--t3);
     }
 
-    .dca {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 60px;
-      height: 60px;
-      border-radius: 0 16px 0 60px;
-      opacity: .12;
-      pointer-events: none;
+    .sem-cab {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* Un nombre que no cabe baja a otro renglón en vez de cortarse. */
+    .sem-nombre {
+      flex: 1;
+      min-width: 0;
+      margin: 1px 0;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    /* Con nombres largos («Cuádriceps y Glúteo»), a 17 la palabra no cabe junto al ✓: toda la cuadrícula va a 15. */
+    .nombres-largos .sem-nombre {
+      margin: 2px 0;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    .sem-cab .hecho-ico {
+      margin-top: 3px;
+    }
+
+    .sem-dia .tarj-dato {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+    }
+
+    .sem-dia .chip {
+      padding: 0 8px;
     }
 
     /* Phase step preview in day detail */
@@ -2115,7 +2328,8 @@
     .btn:active,
     .btn-outline:active,
     .btn-pri:not([aria-disabled="true"]):not(:disabled):active,
-    .btn-sec:not(:disabled):active {
+    .btn-sec:not(:disabled):active,
+    .sem-dia:not(:disabled):active {
       transform: scale(0.97);
     }
 
@@ -2178,19 +2392,6 @@
     }
 
     /* Nav */
-    .nav-btn {
-      background: var(--s1);
-      border: 1px solid var(--bd);
-      border-radius: 8px;
-      padding: 8px 12px;
-      color: var(--t2);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
     /* CAMBIO v18 (rediseño paso 2b): barra inferior del sistema. Mide lo mismo en toda la app, también en el
        entreno (se fue .bnav-compact); _syncNavHeight publica su alto real en --nav-h. */
     .bottom-nav {
@@ -2773,31 +2974,27 @@
     </div>
   </div>
 
-  <!-- HOME -->
+  <!-- HOME — CAMBIO v23 (rediseño paso 5): lo llena renderHome. «Borrar todo» pasa a Config en el paso 6. -->
   <div id="screen-home" class="screen active">
-    <div style="padding:24px 16px 12px;display:flex;justify-content:space-between;align-items:flex-start;">
-      <div>
-        <!-- CAMBIO: header dinámico — renderHome() actualiza estos 3 campos según el perfil activo. -->
-        <div id="home-header-rutina" style="font-size:11px;color:var(--t3);letter-spacing:1px;margin-bottom:6px;">RUTINA PPL × 2</div>
-        <div id="home-header-name" style="font-size:26px;font-weight:800;letter-spacing:-.5px;">BRAULIO</div>
-        <div id="home-header-sub" style="font-size:13px;color:var(--t2);margin-top:3px;">26 años · 86.7 kg · 18.2% grasa</div>
-        <!-- CAMBIO: versión visible + tap para buscar actualización -->
-        <div id="home-header-version" onclick="buscarActualizacion()" style="font-size:10px;color:var(--t3);margin-top:6px;letter-spacing:.3px;cursor:pointer;">—</div>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:4px;">
-        <button class="nav-btn" onclick="switchTab('calendar')">📅</button>
-        <button class="nav-btn" onclick="switchTab('prs')">⭐ PRs</button>
-        <button class="nav-btn" onclick="resetAllData()" style="color:#ef4444;border-color:#ef444433;">🗑</button>
-      </div>
-    </div>
-    <div id="prog-banner"></div>
-    <!-- CAMBIO G4-17: la card de progreso semanal se fusionó dentro de #prog-banner
-         (renderProgressionBanner). Las stats (SESIONES/VOL/PRs) se quitaron de la home
-         a pedido del usuario — siguen accesibles en Historial y PRs. -->
-    <div id="today-banner" style="padding:0 16px;margin-bottom:12px;"></div>
-    <div style="padding:0 16px;margin-bottom:12px;">
-      <div class="sl">SEMANA DE ENTRENAMIENTO</div>
-      <div class="day-grid" id="day-grid"></div>
+    <div class="ini">
+      <header class="ini-cab">
+        <div class="ini-quien">
+          <p id="home-header-rutina" class="tarj-etq">&nbsp;</p>
+          <h1 id="home-header-name" class="ini-nombre">&nbsp;</h1>
+          <button id="home-header-version" class="ini-version" onclick="buscarActualizacion()">—</button>
+        </div>
+        <button class="ic-btn" onclick="switchTab('calendar')" aria-label="Calendario"><span data-icon="calendario" data-px="22"></span></button>
+        <button class="ic-btn" onclick="switchTab('prs')" aria-label="Récords"><span data-icon="records" data-px="22"></span></button>
+      </header>
+      <section id="prog-banner" class="card-lg tarj"></section>
+      <section id="today-banner" class="card-lg tarj"></section>
+      <section class="sem">
+        <div class="tarj-fila">
+          <h2 class="tarj-etq">Esta semana</h2>
+          <p id="week-count" class="tarj-dato"></p>
+        </div>
+        <div id="day-grid" class="sem-dias"></div>
+      </section>
     </div>
     <div class="hueco-nav"></div><!-- CAMBIO v18: alto real de la barra inferior (antes 70 px fijos) -->
   </div>
@@ -4643,7 +4840,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v22', date: '23 dic 2026 · 15:43' }; // CAMBIO v21: rediseño paso 4 — timers, calentamiento y enfriamiento
+    const APP_BUILD = { version: 'v23', date: '23 dic 2026 · 16:11' }; // CAMBIO v23: rediseño paso 5 — Inicio
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -5808,83 +6005,42 @@
       return { week: w, phase, sessionsLeft, totalNeeded, done };
     }
 
+    // CAMBIO v23 (rediseño paso 5): contenido de la tarjeta del ciclo (#prog-banner): sin iniciar, terminado o en curso.
+    //   Los días de la semana ya no salen aquí: están en «Esta semana».
     function renderProgressionBanner() {
-      if (!CYCLE_START) {
-        // CAMBIO v16: fondo fijo #22222233 → var(--s1) (no se leía en tema claro)
-        return `<div style="margin:0 16px 14px;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:16px;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:6px;">📊 CICLO DE PROGRESIÓN</div>
-      <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Ciclo no iniciado</div>
-      <div style="font-size:13px;color:var(--t2);margin-bottom:16px;">Entrena libremente hasta que estés listo para comenzar la periodización.</div>
-      <button onclick="startCycle()" style="background:#22c55e;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:700;width:100%;">🚀 Iniciar Ciclo de Acumulación hoy</button>
-    </div>`;
-      }
-      if (isCycleExpired()) {
-        return `<div style="margin:0 16px 14px;background:#22c55e18;border:1px solid #22c55e44;border-radius:14px;padding:14px 16px;">
-      <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#22c55e;margin-bottom:3px;">🏆 CICLO COMPLETADO</div>
-      <div style="font-size:18px;font-weight:800;color:var(--t1);margin-bottom:8px;">¡7 semanas terminadas!</div>
-      <div style="font-size:13px;color:var(--t2);margin-bottom:12px;line-height:1.5;">Rota 2-3 ejercicios accesorios por día antes de iniciar el siguiente ciclo. Tus 1RM se actualizan solos con tus series de 3-7 reps al iniciar el nuevo ciclo.</div>
-      <button onclick="startCycle()" style="background:#22c55e;color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:700;width:100%;">🔄 Iniciar Nuevo Ciclo</button>
-    </div>`;
-      }
-      const { week, phase, sessionsLeft } = getProgressionBanner();
-      const weeksInPhase = phase.weeks[1] - phase.weeks[0] + 1;
-      const weekInPhase = Math.min(week - phase.weeks[0] + 1, weeksInPhase);
-      const nextPhase = week < 7 ? getPhaseForWeek(Math.min(7, phase.weeks[1] + 1)) : null;
-      // CAMBIO G4-17: card unificada — fusiona el banner del ciclo (fase + semana + barra de fases)
-      //   con el progreso de la semana en curso (dots por día). Reemplaza la card separada
-      //   #week-progress-card (eliminada). Más compacta para que el entrenamiento no quede tan abajo.
-      const c = phase.color;
-      const ws = _buildWeekState();
-      const totalProgress = ws.done + ws.skipped;
-      const wkPct = Math.min(100, Math.round((totalProgress / ws.totalNeeded) * 100));
-      // Dots por día configurado de la semana
-      let dots = '';
-      ws.configuredDayIds.forEach(id => {
-        const st = ws.perDay[id].state;
-        let bg, br, content = '';
-        if (st === 'done') { bg = c; br = c; content = '<span style="color:#fff;font-size:12px;font-weight:800;line-height:1;">✓</span>'; }
-        else if (st === 'skip') { bg = 'var(--bd)'; br = 'var(--bd)'; content = '<span style="color:var(--t3);font-size:11px;line-height:1;">−</span>'; }
-        else { bg = 'transparent'; br = 'var(--bd)'; }
-        dots += `<div style="width:22px;height:22px;border-radius:50%;background:${bg};border:2px solid ${br};display:flex;align-items:center;justify-content:center;flex-shrink:0;">${content}</div>`;
-      });
-      let estado;
-      if (ws.pending === 0) estado = '¡Semana completa! 🎉';
-      else if (totalProgress === 0) estado = 'Comienza esta semana';
-      else estado = `Faltan ${ws.pending} de ${ws.totalNeeded} esta semana`;
-      return `<div style="margin:0 16px 14px;background:linear-gradient(135deg,${c}22,${c}0d);border:2px solid ${c}55;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px ${c}1a;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
-      <div>
-        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:${c};margin-bottom:3px;">SEMANA ${week} DE 7 — ${phase.name.toUpperCase()}</div>
-        <div style="font-size:20px;font-weight:800;color:var(--t1);">📊 ${phase.reps} reps · ${phase.pct}</div>
+      const etiqueta = '<h2 class="tarj-etq">Ciclo de progresión</h2>';
+      const invita = (titulo, texto, boton) => `${etiqueta}
+      <div class="ciclo-fase">
+        <p class="tarj-tit">${titulo}</p>
+        <p class="tarj-txt">${texto}</p>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:11px;color:var(--t3);">faltan</div>
-        <div style="font-size:18px;font-weight:800;color:${c};">${sessionsLeft}</div>
-        <div style="font-size:9px;color:var(--t3);letter-spacing:.5px;">entrenos</div>
+      <button class="btn-pri" onclick="startCycle()">${boton}</button>`;
+      if (!CYCLE_START) return invita('Ciclo sin iniciar', 'Entrena libremente hasta que estés listo para comenzar la periodización.', 'Iniciar el ciclo');
+      if (isCycleExpired()) return invita('🏆 7 semanas terminadas', 'Cambia 2 o 3 ejercicios accesorios por día antes de iniciar el siguiente ciclo. Tus 1RM se actualizan solos con tus series de 3–7 reps al iniciar el nuevo ciclo.', 'Iniciar un ciclo nuevo');
+      const { week, phase, sessionsLeft, totalNeeded, done } = getProgressionBanner();
+      // La semana en curso se llena con lo que ya cuenta para ella, la misma regla que la hace avanzar (getCurrentWeek).
+      const enCurso = Math.min(1, Math.max(0, done / (totalNeeded / 7) - (week - 1)));
+      const lleno = w => w < week ? 100 : w > week ? 0 : Math.round(enCurso * 100);
+      const barra = PHASES.map(p => {
+        const n = p.weeks[1] - p.weeks[0] + 1;
+        const segs = Array.from({ length: n }, (_, i) => `<span class="ciclo-seg" style="--lleno:${lleno(p.weeks[0] + i)}%"></span>`).join('');
+        return `<div class="ciclo-tramo${p.key === phase.key ? ' actual' : ''}" style="--semanas:${n}"><div class="ciclo-segs">${segs}</div>${p.name}</div>`;
+      }).join('');
+      const cambio = phase.weeks[1] + 1; // semana en que entra la fase que sigue
+      const nota = week < 7
+        ? `Sigue ${getPhaseForWeek(cambio).name} en la semana ${cambio}. <span>${sessionsLeft === 1 ? 'Falta' : 'Faltan'} ${_plural(sessionsLeft, 'entreno')} del ciclo.</span>`
+        : 'Última semana. Al terminar, cambia 2 o 3 ejercicios accesorios por día.';
+      return `<div class="tarj-fila">${etiqueta}<p class="tarj-dato">Semana ${week} de 7</p></div>
+      <div class="ciclo-fase">
+        <p class="tarj-tit">${phase.name}</p>
+        <p class="tarj-txt">${_repsTxt(phase.reps)} al ${_pctTxt(phase)} de tu 1RM</p>
       </div>
-    </div>
-    <!-- Barra de fases del ciclo (7 semanas) -->
-    <div style="height:6px;background:var(--bd);border-radius:6px;overflow:hidden;margin-bottom:6px;">
-      <div style="height:100%;background:${c};border-radius:6px;width:${Math.round((week / 7) * 100)}%;transition:width .5s;"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3);">
-      <span>Acumulación</span><span>Hipertrofia</span><span>Fuerza</span><span>Deload</span>
-    </div>
-    <!-- Separador + progreso de la semana en curso (dots + botón a panel) -->
-    <div style="border-top:1px solid ${c}33;margin-top:12px;padding-top:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div style="font-size:13px;font-weight:700;color:var(--t1);">📋 ${estado}</div>
-        <div style="font-size:15px;font-weight:800;color:${c};">${totalProgress}<span style="font-size:12px;color:var(--t3);font-weight:600;"> / ${ws.totalNeeded}</span></div>
+      <div class="ciclo-barra" aria-hidden="true">${barra}</div>
+      <div class="ciclo-pie">
+        <p class="tarj-nota">${nota}</p>
+        <button class="ciclo-reinicio" onclick="resetCycle()" aria-label="Reiniciar el ciclo">Reiniciar</button>
       </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-        ${dots}
-      </div>
-      <!-- CAMBIO G4-19: botón "¿Qué llevo?" como botón propio, visible y llamativo (no texto chico). -->
-      <button onclick="openWeekPanel()" style="width:100%;background:${c};color:#fff;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">📊 ¿Qué llevo esta semana?</button>
-    </div>
-    ${nextPhase && week < 7 ? `<div style="font-size:11px;color:var(--t3);margin-top:10px;border-top:1px solid ${c}22;padding-top:8px;display:flex;justify-content:space-between;align-items:center;"><span>Siguiente: Sem ${phase.weeks[1] + 1} → ${nextPhase.name} (${nextPhase.reps} reps)</span><button onclick="event.stopPropagation();resetCycle()" style="background:transparent;border:none;font-size:10px;color:var(--t3);text-decoration:underline;cursor:pointer;padding:0;">reiniciar</button></div>` : `<div style="text-align:right;margin-top:8px;"><button onclick="event.stopPropagation();resetCycle()" style="background:transparent;border:none;font-size:10px;color:var(--t3);text-decoration:underline;cursor:pointer;padding:0;">reiniciar ciclo</button></div>`}
-    ${week === 7 ? `<div style="font-size:12px;color:#22c55e;margin-top:8px;border-top:1px solid #22c55e33;padding-top:8px;font-weight:600;">🔄 Semana Deload completa. Al terminar: rota 2-3 ejercicios por día.</div>` : ''}
-  </div>`;
+      <button class="btn-sec" onclick="openWeekPanel()">¿Qué llevo esta semana?</button>`;
     }
     // ═══ END PROGRESSION SYSTEM ══════════════════════════════════════════════════
 
@@ -7238,6 +7394,9 @@ function exportarProgreso() {
     // CAMBIO v18 (rediseño paso 2b): reps o tiempo como se leen: «10-12» → «10–12», «30-40s» → «30–40 s».
     //   Solo al pintar: los datos no cambian.
     function _fmtReps(txt) { return String(txt ?? '').replace(/(\d)-(\d)/g, '$1–$2').replace(/(\d)s\b/g, '$1\u00a0s'); }
+    // CAMBIO v23: las reps con su nombre: «8–10 reps»; «12-15 ligero» (deload en PHASES) → «12–15 reps ligeras».
+    function _repsTxt(reps) { return _fmtReps(reps.replace(/ ligero$/, '')) + (/ ligero$/.test(reps) ? ' reps ligeras' : ' reps'); }
+    function _plural(n, uno) { return `${n}\u00a0${uno}${n === 1 ? '' : 's'}`; } // «1 entreno», «28 entrenos», sin separarse al final del renglón
     function fmtVol(v) { return v >= 1000 ? (v / 1000).toFixed(1) + ' ton' : Math.round(v) + ' kg'; }
     // FIX: antes dividía entre 1000 y dejaba "kg" (12,450 kg salía como "12 kg"). Ahora kg completos con separador de miles; desde 100,000 kg, toneladas.
     function fmtVolShort(v) { return v < 100000 ? Math.round(v).toLocaleString('es-MX') + ' kg' : (v / 1000).toFixed(1) + ' t'; }
@@ -8066,7 +8225,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       //   Se hace tras mostrar u ocultar la barra y en el frame siguiente para que el layout ya
       //   esté aplicado. Así el sticky/footer se ancla justo encima de la nav real.
       _syncNavHeight();
-      if (name === 'home') renderHome();
+      if (name === 'home') { renderHome(); window.scrollTo(0, 0); } // CAMBIO v23: abre desde arriba (el desplazamiento venía de Historial)
       if (name === 'history') renderHistory();
       if (name === 'prs') renderPRs();
       if (name === 'calendar') renderCalendar();
@@ -8235,35 +8394,78 @@ function _getPrevIdxFrom(d, fromIdx) {
     }
 
     // ═══ HOME ════════════════════════════════════════════════════════════════════
-    function renderHome() {
-      // del usuario (peso/grasa) que ya están prefijados por _pkey desde la sesión 2026-04-26.
-      {
-        const _profile = getActiveProfile();
-        const _hRut  = document.getElementById('home-header-rutina');
-        const _hName = document.getElementById('home-header-name');
-        const _hSub  = document.getElementById('home-header-sub');
-        if (_hName) _hName.textContent = (_profile.name || 'Usuario').toUpperCase();
-        // Etiqueta de rutina: solo Braulio tiene PPL×2 declarado. El resto muestra
-        // un genérico "TU RUTINA" hasta que se haga editable por usuario.
-        if (_hRut)  _hRut.textContent = _profile.id === 'braulio' ? 'RUTINA PPL × 2' : 'TU RUTINA';
-        // Sub: lee peso/grasa del perfil (claves prefijadas). Si no hay datos, invita a configurar.
-        if (_hSub) {
-          const _w = localStorage.getItem(_pkey('user-weight'));
-          const _f = localStorage.getItem(_pkey('user-fat'));
-          const _parts = [];
-          if (_w) _parts.push(_w + ' kg');
-          if (_f) _parts.push(_f + '% grasa');
-          _hSub.textContent = _parts.length ? _parts.join(' · ') : 'Configura tu perfil en ⚙️ Config';
-        }
-        // CAMBIO versión/actualización: versión visible en el home (tap = buscar actualización).
-        const _hVer = document.getElementById('home-header-version');
-        if (_hVer) _hVer.textContent = APP_BUILD.version + ' · ' + APP_BUILD.date;
+    // CAMBIO v23 (rediseño paso 5): textos y piezas del Inicio. Solo leen: no cambian el ciclo ni el día que sigue.
+    // Músculos del día como frase: «Espalda Ancho · Bíceps» → «Espalda ancho y bíceps».
+    function _focoTxt(d) { const t = _musculosTxt(d.focus); return t.charAt(0) + t.slice(1).toLowerCase(); }
+    // «Hombros, pecho y tríceps. 7 ejercicios con 2 supersets y cardio al final.»
+    function _resumenDia(d) {
+      const foco = _focoTxt(d), exs = d.exercises || [];
+      const pares = tipo => exs.filter(ex => getSupersetPartner(ex, d) && getSupersetConfig(ex).type === tipo).length;
+      const con = ['superset', 'biserie'].filter(pares).map(tipo => _plural(pares(tipo), tipo));
+      if (resolveCardio(d)) con.push('cardio al final');
+      const ultimo = con.pop();
+      return `${foco ? foco + '. ' : ''}${exs.length ? _plural(exs.length, 'ejercicio') : 'Sin ejercicios'}${ultimo ? ' con ' + (con.length ? con.join(', ') + ' y ' : '') + ultimo : ''}.`;
+    }
+    // «12,450 kg el lunes»; hoy, «12,450 kg hoy»; a más de 6 días, «12,450 kg el 11 nov»; incompleto, «Parcial, 8,200 kg el lunes».
+    function _hechoTxt(h) {
+      const f = new Date(h.id), dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+      const hace = Math.round((dia(new Date()) - dia(f)) / 86400000);
+      const cuando = hace < 1 ? 'hoy' : 'el\u00a0' + f.toLocaleDateString('es-MX', hace > 6 ? { day: 'numeric', month: 'short' } : { weekday: 'long' }).replace('.', '');
+      return `${h.partial ? 'Parcial, ' : ''}${fmtVolShort(h.totalVol)} ${cuando}`;
+    }
+    // Qué va hecho esta semana. Con ciclo iniciado, la semana del ciclo (_buildWeekState); sin ciclo, de lunes a domingo.
+    //   dias: { id: { state: 'done'|'skip'|'pending', ses } }, con ses = el entreno guardado (null si se marcó a mano).
+    function _semanaInicio() {
+      const dias = {};
+      if (CYCLE_START) {
+        const ws = _buildWeekState();
+        Object.keys(ws.perDay).forEach(id => { const x = ws.perDay[id]; dias[id] = { state: x.state, ses: (x.ts && history.find(h => h.id === x.ts)) || null }; });
+        return { dias, hechos: ws.done, saltados: ws.skipped, total: ws.totalNeeded };
       }
-      const bannerEl = document.getElementById('prog-banner');
-      if (bannerEl) bannerEl.innerHTML = renderProgressionBanner();
-      // CAMBIO G4-17: la card de progreso semanal ahora está dentro de renderProgressionBanner.
-      //   Se eliminó la llamada a _renderWeekProgressCard y las stats (h-sess/h-vol/h-prs)
-      //   ya no existen en el DOM de la home.
+      const lunes = new Date(); lunes.setHours(0, 0, 0, 0); lunes.setDate(lunes.getDate() - (lunes.getDay() + 6) % 7);
+      const ids = _configuredDayIdsForWeek();
+      ids.forEach(id => { const ses = history.find(h => h.dayId === id && h.id >= lunes.getTime()) || null; dias[id] = { state: ses ? 'done' : 'pending', ses }; });
+      return { dias, hechos: ids.filter(id => dias[id].ses).length, saltados: 0, total: _daysPerWeek() };
+    }
+    // Contenido de #today-banner: el día que toca o, si hoy ya entrenaste (hoy = ese entreno), lo que hiciste.
+    function _tarjetaDiaHtml(d, hoy) {
+      return `<div class="sig-cab">
+        <span class="day-disc day-disc-lg" style="--day:${d.color}" aria-hidden="true">${d.id}</span>
+        <div class="sig-txt">
+          <p class="tarj-etq">${hoy ? 'Hecho hoy' : 'Siguiente'}, día ${d.id}</p>
+          <h2 class="tarj-tit">${_escHtml(d.name)}</h2>
+        </div>
+        ${hoy ? `<span class="hecho-ico">${_icon('hecha', 24, 3)}</span>` : ''}
+      </div>
+      <p class="tarj-txt">${hoy ? `${hoy.partial ? 'Parcial, ' : ''}${fmtVolShort(hoy.totalVol)} en ${hoy.elapsed} min` : _escHtml(_resumenDia(d))}</p>
+      ${hoy ? '' : `<button class="btn-pri" onclick="openDay(${d.id})">Abrir el día ${d.id}</button>`}`;
+    }
+    // Casilla de un día en «Esta semana». fuera: no está entre los días activos.
+    function _casillaDiaHtml(d, { state, ses }, sigue, fuera) {
+      const vacio = !d.exercises || !d.exercises.length, apagado = vacio || fuera, hecho = !apagado && state === 'done';
+      const txt = vacio ? 'Sin ejercicios' : fuera ? 'Fuera de tu semana'
+        : hecho ? (ses ? _hechoTxt(ses) : 'Marcado como hecho')
+        : state === 'skip' ? 'Saltado' : _plural(d.exercises.length, 'ejercicio');
+      return `<button class="sem-dia${sigue && !apagado ? ' sigue' : ''}" ${apagado ? 'disabled' : `onclick="openDay(${d.id})"`}>
+        <span class="sem-cab">
+          <span class="day-disc day-disc-md" style="--day:${d.color}">${d.id}</span>
+          <span class="sem-nombre">${_escHtml(d.name)}</span>
+          ${hecho ? `<span class="hecho-ico" role="img" aria-label="Hecho">${_icon('hecha', 18, 3)}</span>` : ''}
+        </span>
+        <span class="tarj-dato">${sigue && !apagado ? '<span class="chip chip-acc">Sigue</span>' : ''}${txt}</span>
+      </button>`;
+    }
+
+    function renderHome() {
+      const _profile = getActiveProfile();
+      // Solo Braulio tiene PPL×2 declarado; el resto muestra «Tu rutina» hasta que se haga editable por usuario.
+      document.getElementById('home-header-rutina').textContent = _profile.id === 'braulio' ? 'Rutina PPL × 2' : 'Tu rutina';
+      document.getElementById('home-header-name').textContent = _profile.name || 'Usuario';
+      // Versión visible, «v23 del 23 dic»: al tocarla, busca actualización.
+      const _hVer = document.getElementById('home-header-version');
+      _hVer.textContent = `${APP_BUILD.version} del ${APP_BUILD.date.split(' ').slice(0, 2).join(' ')}`;
+      _hVer.setAttribute('aria-label', `Versión ${_hVer.textContent}. Buscar actualización`);
+      document.getElementById('prog-banner').innerHTML = renderProgressionBanner();
       const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
       const todayDone = history.length > 0 && history[0].id >= todayStart.getTime() ? history[0] : null;
       let nextDayId = 1; // default: Día 1
@@ -8334,55 +8536,21 @@ function _getPrevIdxFrom(d, fromIdx) {
           nextDayId = _candidato !== undefined ? _candidato : _ord[0];
         }
       }
-      const todayBnr = document.getElementById('today-banner');
-      if (todayDone) {
-        const td = DAYS.find(d => d.id === todayDone.dayId);
-        if (td) todayBnr.innerHTML = `<div style="background:${td.color}15;border:1px solid ${td.color}33;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;"><span style="font-size:18px;">✅</span><div><div style="font-size:13px;font-weight:700;color:${td.color};">¡${td.name} completado!</div><div style="font-size:11px;color:var(--t3);">${fmtVolShort(todayDone.totalVol)} · ${todayDone.elapsed} min</div></div></div>`;
-        else todayBnr.innerHTML = '';
-      } else {
-        const td = DAYS.find(d => d.id === nextDayId);
-        if (td) todayBnr.innerHTML = `<div style="background:${td.color}15;border:1px solid ${td.color}33;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="openDay(${td.id})"><span style="font-size:18px;">${td.emoji}</span><div><div style="font-size:13px;font-weight:700;color:${td.color};">Siguiente: ${td.num} — ${td.name}</div><div style="font-size:11px;color:var(--t3);">${td.focus}</div></div></div>`;
-      }
+      // CAMBIO v23: tarjeta «Siguiente» y cuadrícula de la semana.
+      const diaTarjeta = DAYS.find(d => d.id === (todayDone ? todayDone.dayId : nextDayId));
+      document.getElementById('today-banner').innerHTML = diaTarjeta ? _tarjetaDiaHtml(diaTarjeta, todayDone) : '';
 
       // Si es null → todos los días están activos (modo 6 días completo)
       let diasActivosGrid = null;
       try {
         diasActivosGrid = JSON.parse(localStorage.getItem(_pkey('active-days')) || 'null');
       } catch { diasActivosGrid = null; }
-
-      const grid = document.getElementById('day-grid'); grid.innerHTML = '';
-      DAYS.forEach(d => {
-        const done = history.find(h => h.dayId === d.id);
-        const isNext = d.id === nextDayId && !todayDone;
-
-        // Cuando diasActivosGrid es null → todos activos (no aplica filtro)
-        const esInactivo = diasActivosGrid && diasActivosGrid.length > 0
-          ? !diasActivosGrid.includes(d.id)
-          : false;
-
-        // Aplica al Día 5 de Jimena (Pecho vacío) y a cualquier día futuro vacío.
-        const sinEjercicios = !d.exercises || d.exercises.length === 0;
-
-        const btn = document.createElement('button');
-        btn.className = 'day-card' + (done ? ' done' : '') + (isNext ? ' today-card' : '') + (esInactivo ? ' inactive' : '') + (sinEjercicios ? ' inactive' : '');
-        btn.style.borderColor = done ? d.color + '88' : d.color + '44';
-        if (!esInactivo && !sinEjercicios) btn.onclick = () => openDay(d.id);
-        if (sinEjercicios) {
-          // Botón visualmente deshabilitado y con tooltip al tap
-          btn.disabled = true;
-          btn.style.opacity = '0.45';
-          btn.style.cursor = 'not-allowed';
-        }
-        btn.innerHTML = `<div class="dca" style="background:${d.color};"></div>
-      ${isNext ? '<div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:800;color:var(--acc);letter-spacing:1px;">SIGUIENTE</div>' : ''}
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:${d.color};margin-bottom:6px;">${d.num}</div>
-      <div style="font-size:15px;font-weight:800;margin-bottom:2px;display:flex;align-items:center;gap:6px;">${done ? `<span style="color:${d.color};font-size:13px;">✓</span><span style="color:var(--t1);">${d.name}</span>` : d.name}</div>
-      <div style="font-size:11px;color:var(--t3);margin-bottom:10px;">${d.emoji} ${d.focus.split('·')[0].trim()}</div>
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        ${done ? `<span style="font-size:11px;font-weight:600;color:${d.color};">✓ ${fmtVolShort(done.totalVol)}</span>` : (sinEjercicios ? `<span style="font-size:11px;color:var(--t3);font-style:italic;">Sin ejercicios — configura desde ⚙️</span>` : `<span style="font-size:11px;color:var(--t3);">${d.exercises.length} ej.</span>`)}
-        <span style="font-size:16px;">${done ? '✅' : (sinEjercicios ? '🚧' : d.emoji)}</span></div>`;
-        grid.appendChild(btn);
-      });
+      const sem = _semanaInicio();
+      document.getElementById('week-count').textContent = `${sem.hechos} de ${Math.max(sem.total, sem.hechos)} hechos${sem.saltados ? ', ' + _plural(sem.saltados, 'saltado') : ''}`;
+      const cuadricula = document.getElementById('day-grid');
+      cuadricula.classList.toggle('nombres-largos', DAYS.some(d => (d.name || '').length > 12));
+      cuadricula.innerHTML = DAYS.map(d => _casillaDiaHtml(d, sem.dias[d.id] || { state: 'pending', ses: null },
+        d.id === nextDayId && !todayDone, !!(diasActivosGrid && diasActivosGrid.length > 0 && !diasActivosGrid.includes(d.id)))).join('');
     }
 
     // ═══ DAY DETAIL ══════════════════════════════════════════════════════════════
@@ -9472,8 +9640,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       const series = `${n} ${n === 1 ? 'serie' : 'series'}${ex.sides >= 2 ? ' por lado' : ''}`;
       if (ex.amrap) return series + ' al máximo';
       if (isTimeBased(ex)) return `${series} de ${_escHtml(_metaTiempo(ex))}`;
-      return `${series} de ${_escHtml(_fmtReps(reps.replace(/ ligero$/, '')))}`
-        + (/ ligero$/.test(reps) ? ' reps ligeras' : ' reps'); // «12-15 ligero»: deload en PHASES
+      return `${series} de ${_escHtml(_repsTxt(reps))}`;
     }
 
     // CAMBIO v20: peso sugerido en una línea. Mismas ramas y datos que las tarjetitas de color que sustituye:
@@ -11883,9 +12050,6 @@ function _getPrevIdxFrom(d, fromIdx) {
         try { if (document.getElementById('screen-calendar') && document.getElementById('screen-calendar').classList.contains('active')) renderCalendar(); } catch (_) {}
       });
     }
-    // CAMBIO G4-17: _renderWeekProgressCard se eliminó. Su contenido (dots + progreso semanal)
-    //   se fusionó dentro de renderProgressionBanner para unificar la card del ciclo con la
-    //   de "esta semana", y hacerla más compacta.
     // ═══ END G4 PANEL ═══════════════════════════════════════════════════════════
 
     function showNutrition() {
