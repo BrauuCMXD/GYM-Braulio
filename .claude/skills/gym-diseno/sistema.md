@@ -21,7 +21,7 @@ Viven en `:root` (con los valores del tema oscuro, para el primer pintado) y en 
 | `--danger` | `#f87171` | `#b91c1c` | Error, riesgo y borrar: 5.7:1 y 5.2:1. |
 
 - Valores de v15, para reconocerlos: oscuro `--bg #0f0f0f`, `--s1 #1a1a1a`, `--s2 #222222`, `--bd #2e2e2e`, `--t1 #f0f0f0`, `--t2 #b0b0b0`, `--t3 #808080`. Claro: `#f5f5f5`, `#ffffff`, `#e8e8e8`, `#d0d0d0`, `#1a1a1a`, `#555555`, `#888888`.
-- `--warm` y `--cool` no forman parte del sistema. No los uses en lo nuevo: se van cuando se rehagan las pantallas que los usan.
+- `--warm` y `--cool` no forman parte del sistema. No los uses en lo nuevo: desde v21 solo los usa la pantalla del día y se van con ella.
 - `color-scheme: dark` o `light` según el tema, para que los controles nativos sigan el tema.
 
 ## 2. Acento
@@ -63,7 +63,7 @@ const ACENTOS = {
 
 | Disco | Número | Dónde |
 |---|---|---|
-| 22 | 12 (única excepción a la escala) | Encabezado del entreno |
+| 22 | 12 (excepción a la escala) | Encabezado del entreno, calentamiento y enfriamiento |
 | 24 | 13 | Cuadrícula de la semana |
 | 44 | 20 | Tarjeta «Siguiente» |
 | 48 | 22 | Donde el día sea protagonista |
@@ -74,7 +74,7 @@ const ACENTOS = {
 
 - `--font-text`: `-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif` (en `body`).
 - `--font-num`: `ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif`, siempre en peso 800. Va en pesos, reps, tiempos y cifras.
-- Escala (tamaño/interlineado). Hoy hay 24 tamaños, del 8 al 160: en lo que rehagas, pasa cada uno al más cercano de esta escala.
+- Escala (tamaño/interlineado). En lo que rehagas, pasa cada tamaño viejo al más cercano. Excepciones: el 12 del disco de 22 y el 160 de la cuenta regresiva.
 
 | Tamaño | Peso | Uso |
 |---|---|---|
@@ -117,7 +117,7 @@ const ACENTOS = {
 | −15 s y +15 s del timer | 48 de alto |
 | Chip «kg» de la unidad | área de 44×44 (el chip visible es más chico) |
 | Botón principal | 52 de alto; 56 en el timer |
-| Barra inferior | botones de 52 de alto, también en el entreno (`.bnav-compact` deja de encogerla) |
+| Barra inferior | botones de 52 de alto, también en el entreno; en total mide 71 |
 | Calendario y récords en Inicio | 44×44 |
 
 ## 7. Íconos
@@ -181,7 +181,7 @@ function _pintarIconos(raiz = document) {
 
 ## 8. Componentes
 
-Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-row`, `.rest-inline`, `.bottom-nav`…), reúsala y cambia sus valores.
+Los nombres de clase son sugeridos; los de los pasos 1 a 4 ya están en el `<style>`. Si ya existe una clase con ese papel (`.st-row`, `.rest-inline`, `.bottom-nav`…), reúsala y cambia sus valores.
 
 ### Botones
 - **Botón principal** (`.btn-pri`):
@@ -210,19 +210,23 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
   - Progreso segmentado: un segmento por ejercicio del día, de 4 de alto, radio 2 y 3 de separación. Los hechos y el actual van en `--acc`; los pendientes, en `--track`.
     - Debajo, la leyenda en 11/14 `--t3`, centrada: «Ejercicio 3 de 7». En superset: «Ejercicios 4 y 5 de 7».
   - «Saltar» en 15/20 600 `--t1`, con el chevron «siguiente» de 18 y 44 de alto.
+- Calentamiento y enfriamiento llevan el mismo, con un segmento por paso y «Calentamiento, paso 2 de 8».
 
 ### Título y cifras del ejercicio
 - **Título** en 22/28 700. Debajo, el nombre en inglés en 13/18 `--t3`, sin cursiva. El lápiz de editar es un `.ic-btn` a la derecha que abre la hoja de edición.
 - **Cifras:** 3 tarjetas chicas (series, reps y descanso) en una cuadrícula de 3 columnas con 8 de separación.
   - Cada una con fondo `--s1`, radio 12 y relleno de 8 12.
   - El número va en num 22/28 y la etiqueta en 13/18 `--t3` («series», «reps», «descanso»).
-  - En el timer: «3 × 2 · series y lados», «30–40 s · por serie» y «0:45 · descanso».
+  - En el timer: «3 × 2 · series y lados», «30–40 s · por serie» y «0:45 · descanso». AMRAP: «Máx. · reps». Deload: «12–15 · reps ligeras».
+  - El descanso y el tiempo son los que de verdad van a correr (en deload cambian).
+  - Si un texto no cabe, su columna crece y las otras ceden.
+- **Con timer**, la indicación de ejecución va junto al nombre en inglés.
 
 ### Tarjeta de fase
 - Tarjeta chica (`--s1`, radio 12) con relleno de 10 12, dividida en dos lados.
   - Izquierda: «Hipertrofia, semana 3» en 15/20 600 y, debajo, el detalle en 13/18 `--t2`.
   - Derecha: «Sugerido» en 13/18 `--t3` y el peso en num 22/28 («45 kg»).
-- Título: `PHASES[].name` de la fase efectiva, sin emoji («Deload», como el coach y la maqueta). Con ciclo iniciado se agrega «, semana N» (`getCurrentWeek()`).
+- Título: `PHASES[].name` de la fase efectiva, sin emoji («Deload», como el coach y la maqueta). Con ciclo iniciado se agrega «, semana N» (`getCurrentWeek()`), salvo que en Config haya otra fase elegida.
 - Detalle y lado derecho según el caso, con las mismas ramas de hoy en `renderWorkout`:
 
 | Caso | Detalle | Derecha |
@@ -234,15 +238,16 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
 | Deload con tiempo | «RIR 4–5, sin fallo» | nada |
 | AMRAP | «Máximas reps (AMRAP)» | nada |
 | Primera vez | «Primera vez: anota tu peso y de ahí aprende» | nada |
+| Solo hay registros del slot hermano o de un deload | «Sin peso sugerido todavía» | nada |
 
 - El % sale de `PHASES[].pct` con guion largo y espacio («75–80 %»).
-- Bajo el peso, en 13/18 `--t3`, lo que sobra de la unidad («kg total» → «total», «kg barra» → «con barra») y, con par de mancuernas, «22.5 por mano»: «total, 22.5 por mano».
+- Bajo el peso, en 13/18 `--t3`, lo que sobra de la unidad (`UNIDAD_TXT`: «total», «con barra», «en máquina», «en plataforma», «por brazo») y, con par de mancuernas, «22.5 por mano»: «total, 22.5 por mano».
 - Las reps no van en la tarjeta: salen en las cifras.
 - **Rec. anterior** (`#wo-prev-rec`): línea de 13/18 `--t2` justo debajo de la tarjeta, sin caja ni emojis, con espacio antes de «kg»: «**Rec. anterior:** Sube a 52.5 kg».
 
 ### Tabla de series
 - **Encabezado** (`.st-head`, 44 de alto, misma cuadrícula y relleno lateral que las filas) en 13/18 600 `--t3`, con columnas: Serie · Anterior · chip de unidad · Reps · ícono «hecha» de 16.
-  - El chip de unidad es «kg» (o «lb») de acento, con `aria-label` que diga que cambia la unidad. Se ve chico y su área de 44×44 sale de un `::after` con `inset: -10px -4px`: así el `textContent` del botón sigue funcionando como hoy.
+  - El chip de unidad es «kg» (o «lb») de acento, con `aria-label` que diga que cambia la unidad. Se ve chico y su área de 44×44 sale de un `::after` que crece hacia arriba (`inset: -20px -4px 0`, v22): si llega al primer campo de peso, un toque cerca del campo cambia la unidad. Así el `textContent` del botón sigue funcionando como hoy.
 - **Fila** (`.st-row`):
   - Cuadrícula `36px minmax(0, 1fr) 84px 64px 48px` con 8 de separación, relleno de 6 y radio 14.
   - La fila actual (la primera sin hacer) lleva fondo `--acc-tint`. La hecha y las pendientes, sin fondo.
@@ -251,7 +256,8 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
   - En la fila actual: aro `inset 0 0 0 2px var(--acc)`, sin fondo y número en `--t1`.
   - Con lados (`sides:2`): número arriba en num 13 y la letra D/I abajo en 11 600 `--t3`.
 - **Anterior:** 15/20 `--t3`, sin cortes de línea.
-  - Con peso «45 × 9»; peso corporal «9 reps»; tiempo «40 s»; peso más tiempo «40 s · 32 kg».
+  - Con peso «45 × 9», en la unidad de la columna (en lb se convierte); peso corporal «9 reps». De 10 caracteres o más («102.5 × 12») baja a 13 en el superset y con letra grande.
+  - En las filas con tiempo del superset la columna es «Meta» («30–40 s») y lo hecho va en «Tiempo» («40 s»).
   - Sin dato: «—».
 - **Campos:**
   - 84×48 (peso) y 64×48 (reps), con fondo `--s2`, borde de 1 px `--bdin`, radio 12 y num 20 centrado.
@@ -263,7 +269,8 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
   - Actual: borde de 2 px `--acc` e ícono de 24 en `--acc`.
   - Pendiente: borde de 2 px `--bd2` e ícono de 24 en `--t3`.
   - `aria-label`: «Marcar serie 2 como hecha» o «Serie 1 hecha», con `aria-pressed`.
-- **Superset:** cuadrícula `32px minmax(0, 1fr) 80px 60px 48px` con relleno de 4 y radio 12; círculo de 30 sobre `--s2`. La clase `.st-compact` va en el contenedor de las filas (`#ss-rows-a`, `#ss-rows-b`) y en su encabezado.
+- **Superset:** cuadrícula `32px minmax(0, 1fr) 80px 60px 48px` con relleno de 4 y radio 12; círculo de 30 sobre `--s2`. La clase `.st-compact` va en el contenedor de las filas (`#ss-rows-a`, `#ss-rows-b`) y en su encabezado, que mide 36.
+- **375 de ancho** (`max-width: 385px`): las columnas angostas de letra grande, en las dos tablas.
 
 ### Discos
 - Tarjeta chica en una fila: etiqueta en 13/18 `--t2` («Discos por lado, máquina»; con barra, su nombre y peso) y los discos de un lado.
@@ -278,32 +285,36 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
 | 5 kg | 32 | 2 px | 11 |
 | 2.5 y 1.25 kg | 30 | 2 px | 11 |
 
-- Sin discos: «Solo la barra» en `--t2`.
+- Sin discos: «Solo la barra» en `--t2`. Si lo que sobra no alcanza un disco de 1.25, la tarjeta se oculta.
+- En superset, delante de la etiqueta va la letra del ejercicio.
 
 ### Indicación, músculos, nota y forma
-- **Indicación de ejecución:** chip neutro con el ícono de su código en `--acc` y la etiqueta en 13/18 600. A su lado, los músculos en 13/18 `--t2`, sin emoji.
+- **Indicación de ejecución:** chip neutro con el ícono de su código en `--acc` y la etiqueta en 13/18 600. A su lado, los músculos en 13/18 `--t2`, como frase («Deltoides anterior, deltoides medio y tríceps»).
   - En superset va en la línea de series: «4 series de 15–20 reps», ícono de 14 y la etiqueta en `--t1`.
 - **Nota:** tarjeta chica con relleno de 10 12, ícono «nota» de 18 en `--t3` y el texto en 15/20 `--t1`.
-  - Solo aparece si hay nota guardada, también en superset: nunca la caja vacía.
+  - Solo aparece si hay nota guardada o `tip` del coach (que se pinta sin su 💡 o ⚡), también en superset: nunca la caja vacía.
   - Al tocarla se abre la hoja de edición, como hoy.
 - **Forma y errores:** `<details>` en tarjeta chica.
   - `summary` en 15/20 600, con el ícono «forma» de 18 en `--t3` y el chevron «siguiente» de 18, que gira 90° al abrir.
   - Dentro, subtítulos en 13/18 600 `--t3`. Los puntos van en 15/20 `--t2`, con viñeta de 6 px en `--acc` (forma) o `--danger` (errores).
   - La frase del coach (`execCue`) sigue dentro, como primer punto.
+  - Cerrada en el entreno; abierta en calentamiento y enfriamiento.
 
 ### Banner de descanso
-- Va en `#wo-sticky`, sobre la barra inferior. Fondo `--s1`, borde superior de 1 px `--bd` y relleno de 12 16. Mide unos 130 de alto, en 2 filas.
+- Va en `#wo-sticky`, sobre la barra inferior. Fondo `--s1`, borde superior de 1 px `--bd` y relleno de 12 16. Mide unos 135 de alto, en 2 filas.
 - **Fila 1:**
   - Aro de 52 (radio 23, trazo 4): la pista va en `--track` y el progreso en `--acc`, con punta redonda y empezando arriba. El tiempo va al centro en num 15.
   - Al lado, tres líneas: «Descanso» (o «Descanso entre rondas») en 13/18 `--t3`, «Sigue la serie 2 de 4» en 15/20 600 y el nombre completo del ejercicio en 13/18 `--t2`, cortado con «…».
 - **Fila 2:** −15 s · +15 s · Saltar, en 3 columnas iguales con 8 de separación (`.btn-sec` de 44).
 - **Terminado** (banner persistente de G2):
   - El aro se llena en `--acc`, con el ícono «hecha» en el centro.
-  - Las líneas dicen «Descanso terminado», lo que sigue y el sello de hoy, «Última serie registrada a las 10:42».
+  - Las líneas dicen «Descanso terminado», lo que sigue y el sello de hoy, «Última serie registrada a las 10:42». Si en pantalla ya hay otro ejercicio, el nombre se queda.
+  - Sin ±15 s: un solo botón, «Cerrar», a todo lo ancho.
 - El aro ya no toma el color del día.
 
-### Siguiente ejercicio
-- `.btn-pri` en `#wo-next-wrap`: «Siguiente ejercicio» con el ícono «siguiente» después del texto, o el texto que toque («Ir a enfriamiento»…). Sin mayúsculas ni «→».
+### Botones de avance
+- **Entreno** (`#wo-next-btn`, lo pinta `_pintarSiguiente`): `.btn-pri` con «Siguiente: <nombre>» (cortado con «…»), «Ir a cardio» o «Ir a enfriamiento», y el ícono «siguiente» después. Sin mayúsculas ni «→». Con el par a medias va apagado: «Faltan 2 series de <nombre>».
+- **Calentamiento y enfriamiento** (`#wu-next` y `#cd-next`, los pinta `_pintarBotonPaso`): «Siguiente», «Empezar el entreno» o «Finalizar sesión». Apagado (fondo `--s2`, letra `--t3`) mientras falta o corre el timer.
 
 ### Barra inferior
 - Cuadrícula de 3 columnas, con relleno de 4 8 14 más la zona segura de abajo, fondo `--s1` y borde superior de 1 px `--bd`.
@@ -314,12 +325,14 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
 
 ### Timer grande
 - **Aro de 184** (viewBox de 200, radio 92 y trazo 10): pista en `--track` y progreso en `--acc`.
-  - Al centro, el número en num 56/60 y, debajo, «lado derecho» o «de 0:40» en 13/18 `--t3`.
+  - Al centro, el número en num 56/60 y, debajo en 13/18 `--t3`, «lado derecho» (listo) o «de 0:40» (corriendo).
   - Encima del aro va «Serie 3, lado derecho» en 17/22 600, centrado.
+  - Terminado: aro lleno con el ícono «hecha» de 72, sin ±15 s.
+  - Pantalla de menos de 700 de alto: aro de 152, con −15 s y +15 s a sus lados.
 - **Botones:**
   - −15 s y +15 s: `.btn-sec` de 48, en 2 columnas.
   - Debajo, un solo botón de ancho completo: «Iniciar» (`.btn-pri` de 56 con el ícono «iniciar») o, corriendo, «Reiniciar» (secundario de 56 con el ícono «reiniciar»).
-  - Al final, una línea de ayuda en 13/18 `--t3`: «Al llegar a cero se anota sola y empieza el descanso.» o «Si pierdes la postura antes de tiempo, toca Reiniciar.».
+  - Al final, una línea de ayuda en 13/18 `--t3`: «Al llegar a cero se anota sola y empieza el descanso.» (en la última serie, sin lo del descanso) o «Si pierdes la postura antes de tiempo, toca Reiniciar.».
   - No hay pausa, como hoy.
 - **Series por lado:** tarjeta chica con cuadrícula `76px repeat(N, 1fr)` y separación de 4 6.
   - Encabezados «Serie 1…» en 13/18 600 `--t3`; filas «Derecho» e «Izquierdo» en 13/18 `--t2`.

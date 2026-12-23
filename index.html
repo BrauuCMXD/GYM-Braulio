@@ -1419,6 +1419,11 @@
       inset: -10px -4px;
     }
 
+    /* CAMBIO v22: crece hacia arriba para no llegar al borde del primer campo de peso (un toque ahí cambiaba a libras). */
+    .st-unidad::after {
+      inset: -20px -4px 0;
+    }
+
     .st-row {
       padding: 6px;
       border-radius: 14px;
@@ -1443,6 +1448,16 @@
       line-height: 1;
       font-weight: 800;
       color: var(--t2);
+    }
+
+    /* CAMBIO v22: sobre el tinte del acento, --t3 no llegaba a 4.5:1. */
+    .st-row.active .st-prev {
+      color: var(--t2);
+    }
+
+    .st-row.active,
+    .timer-btn {
+      scroll-margin-bottom: 10px; /* lo usa _aLaVista */
     }
 
     .st-row.active .st-num {
@@ -1702,6 +1717,65 @@
 
       :root[data-letra="large"] .st-compact .st-unidad {
         padding: 3px;
+      }
+    }
+
+    /* CAMBIO v22: 320 px (iPhone con «Zoom de pantalla»), con las dos letras: las reps de «Anterior» se cortaban. */
+    @media (max-width: 340px) {
+      .st-prev,
+      :root[data-letra="large"] .st-prev,
+      :root[data-letra="large"] .st-compact .st-prev {
+        font-size: 13px;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        white-space: normal; /* si aun así no cabe, dos renglones en vez de cortarse */
+      }
+
+      .st-unidad {
+        padding: 3px 2px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .st-head,
+      .st-row,
+      :root[data-letra="large"] .st-head,
+      :root[data-letra="large"] .st-row {
+        grid-template-columns: 28px minmax(0, 1fr) 62px 48px 48px;
+        gap: 4px;
+      }
+
+      .st-head.st-compact,
+      .st-compact .st-row,
+      :root[data-letra="large"] .st-head.st-compact,
+      :root[data-letra="large"] .st-compact .st-row {
+        grid-template-columns: 26px minmax(0, 1fr) 56px 44px 48px;
+      }
+
+      .st-num,
+      .st-compact .st-num,
+      :root[data-letra="large"] .st-compact .st-num {
+        width: 26px;
+        height: 26px;
+      }
+
+      .st-head > :first-child {
+        font-size: 11px;
+      }
+
+      .cifra,
+      :root[data-letra="large"] .cifra {
+        min-width: 0;
+        padding: 8px;
+      }
+
+      .cifra-num {
+        font-size: 20px;
+      }
+
+      .cifra-txt {
+        font-size: 12px;
+        white-space: normal;
       }
     }
 
@@ -4569,7 +4643,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v21', date: '23 dic 2026 · 12:02' }; // CAMBIO v21: rediseño paso 4 — timers, calentamiento y enfriamiento
+    const APP_BUILD = { version: 'v22', date: '23 dic 2026 · 15:43' }; // CAMBIO v21: rediseño paso 4 — timers, calentamiento y enfriamiento
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -9131,7 +9205,24 @@ function _getPrevIdxFrom(d, fromIdx) {
       else { delete btn.dataset.blocked; btn.removeAttribute('aria-disabled'); }
     }
 
+    // CAMBIO v22: tras abrir el descanso, deja a la vista la serie que sigue (o «Iniciar»): el banner la tapaba.
+    function _aLaVista() {
+      requestAnimationFrame(() => {
+        const sig = [...document.querySelectorAll('#wo-set-rows .st-row.active, #wo-hold-wrap .timer-btn')].find(x => x.offsetParent);
+        if (sig) sig.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    // CAMBIO v22: un ejercicio nuevo abre desde arriba, con su nombre a la vista.
+    function _subirAlCambiarEx() {
+      const caja = document.querySelector('#screen-workout .ss'), cual = S.dayId + '/' + S.exIdx;
+      if (!caja || caja.dataset.ex === cual) return;
+      caja.dataset.ex = cual;
+      caja.scrollTop = 0;
+    }
+
     function renderWorkout() {
+      _subirAlCambiarEx();
       // FIX 2026-04-29 G2: NO matar el rest banner si sigue activo (S.restEndTs futuro).
       // Antes: cualquier re-render del workout (incluido al saltar ejercicio) ocultaba el banner.
       // Ahora: si el rest sigue corriendo, dejamos el banner y su intervalo intactos —
@@ -9912,8 +10003,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       return lado ? `serie ${Math.floor(idx / ex.sides) + 1}, lado ${lado === 'D' ? 'derecho' : 'izquierdo'}` : `serie ${idx + 1} de ${_totalSetsFor(ex)}`;
     }
     // Línea de ayuda del timer del entreno: la última serie no lanza descanso.
-    function _ayudaTimerTxt(corriendo, ultima) {
-      return corriendo ? 'Si pierdes la postura antes de tiempo, toca Reiniciar.'
+    function _ayudaTimerTxt(corriendo, ultima, conPeso) {
+      return corriendo ? (conPeso ? 'Si sueltas el peso antes de tiempo, toca Reiniciar.' : 'Si pierdes la postura antes de tiempo, toca Reiniciar.')
         : ultima ? 'Al llegar a cero se anota sola.' : 'Al llegar a cero se anota sola y empieza el descanso.';
     }
 
@@ -10141,7 +10232,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           // Corriendo: el timer grande, con ±15 s y «Reiniciar»
           h += _timerHtml({
             id: 'taw-hold-num', titulo: `${titulo}, ${st.targetWeight} kg en total`, secs: _tbRestan(st), total: st.targetSecs,
-            ajuste: x => `adjustTAWHold(${x})`, reinicia: 'resetTAWHold()', ayuda: _ayudaTimerTxt(true, ultima),
+            ajuste: x => `adjustTAWHold(${x})`, reinicia: 'resetTAWHold()', ayuda: _ayudaTimerTxt(true, ultima, true),
           });
         }
       }
@@ -10462,7 +10553,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       // CAMBIO G2-21: si el botón está en estado "Te falta..." (hint de biserie desigual), ignorar
       //   el tap. El usuario debe completar la mitad faltante; el gate SS re-renderiza y lo desbloquea.
       const _nxBtn = document.getElementById('wo-next-btn');
-      if (_nxBtn && _nxBtn.dataset.blocked) return;
+      // CAMBIO v22: «Siguiente» aparece donde estaba el último ✓; un doble toque ahí ya no te saca del ejercicio.
+      if (_toggleLock || (_nxBtn && _nxBtn.dataset.blocked)) return;
       // FIX 2026-04-29 G2: NO matar el rest banner si sigue activo. Antes: el rest se
       // perdía siempre al cambiar de ejercicio. Ahora: si S.restEndTs es futuro, el
       // banner sigue corriendo (y el setInterval no se cancela). El usuario puede
@@ -10668,6 +10760,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       const arc = document.getElementById('rest-arc');
       arc.dataset.start = restSecs;
       updateRestInlineUI();
+      _aLaVista();
       _armLongTimer(); // CAMBIO G6-6: descanso largo → mantener audio vivo + pedir wake-lock
       restTimer = setInterval(() => {
         updateRestInlineUI();
