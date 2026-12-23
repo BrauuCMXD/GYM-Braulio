@@ -41,6 +41,7 @@
       --t2: #b8b8b8;
       --t3: #8c8c8c;
       --danger: #f87171;
+      --velo: rgba(0, 0, 0, .7); /* CAMBIO v24: lo que tapa la pantalla detrás de un diálogo o una hoja (.capa) */
       --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
       --font-num: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
       --warm: #f59e0b;
@@ -169,11 +170,9 @@
     #screen-workout.screen.active .ses-head,
     #screen-cardio-protocol.screen.active .hbar,
     #screen-day.screen.active .hbar,
-    #screen-config.screen.active .hbar,
     #screen-workout.screen.active .sf,
     #screen-cardio-protocol.screen.active .sf,
     #screen-day.screen.active .sf,
-    #screen-config.screen.active .sf,
     #screen-workout.screen.active .wo-sticky {
       flex-shrink: 0;
     }
@@ -189,6 +188,29 @@
       position: sticky;
       top: 0;
       z-index: 10;
+    }
+
+    /* CAMBIO v24 (rediseño paso 6): encabezado de una fila (44): ‹ y el título. Es el de Config y el que usarán las demás
+       pantallas fuera del entreno; en las que se desplaza el body queda pegado arriba. */
+    .cab {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--bd);
+    }
+
+    .cab-tit {
+      flex: 1;
+      min-width: 0;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 700;
     }
 
     .back-btn {
@@ -683,6 +705,131 @@
       font-size: 15px;
       line-height: 20px;
       color: var(--t2);
+    }
+
+    /* CAMBIO v24 (rediseño paso 6): diálogos y hojas. .capa cubre la pantalla (el JS la muestra con display flex); adentro, un
+       .dialogo al centro o, con .capa-abajo, una .hoja pegada abajo. Los usan los tres de Config. */
+    .capa {
+      display: none;
+      position: fixed;
+      inset: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--velo);
+    }
+
+    .capa-abajo {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .dialogo {
+      width: 100%;
+      max-width: 360px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      background: var(--s1);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+    }
+
+    .dlg-cab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dlg-ico {
+      flex-shrink: 0;
+      color: var(--acc);
+    }
+
+    .dlg-ico > svg {
+      display: block;
+    }
+
+    .dlg-tit {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 700;
+    }
+
+    .dlg-txt {
+      min-height: 0;
+      overflow-y: auto;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t2);
+    }
+
+    .dlg-txt .form-lista {
+      margin-bottom: 0;
+    }
+
+    /* Botón que solo lleva a más detalle: texto en el acento, sin fondo. */
+    .dlg-mas {
+      align-self: flex-start;
+      min-height: 44px;
+      margin: -6px -8px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--acc);
+    }
+
+    .dlg-btns {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hoja {
+      width: 100%;
+      max-width: 430px;
+      max-height: 90%;
+      display: flex;
+      flex-direction: column;
+      background: var(--s1);
+      border-top: 1px solid var(--bd);
+      border-radius: 16px 16px 0 0;
+    }
+
+    .hoja-cab {
+      flex-shrink: 0;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--bd);
+    }
+
+    .hoja-cuerpo {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 16px 16px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .hoja-pie {
+      flex-shrink: 0;
+      padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--bd);
+    }
+
+    /* CAMBIO v24: botón que borra datos: el texto y el ícono en --danger, siempre en su propia fila. */
+    .btn-peligro {
+      color: var(--danger);
     }
 
     /* CAMBIO v17: chip del sistema (radio 999, 13/18); .chip-acc = de acento. */
@@ -2430,44 +2577,61 @@
       font-weight: 700;
     }
 
-    /* ═══ CONFIGURACIÓN — estilos ══════════════════════════════════════════════ */
+    /* ═══ CONFIGURACIÓN — CAMBIO v24 (rediseño paso 6) ═════════════════════════ */
 
-    /* Sección colapsable (acordeón) */
+    /* El alto de la barra inferior ya lo reserva #screen-config; esto es solo el aire del final. */
+    .cfg {
+      padding: 12px 16px 24px;
+    }
+
+    /* Una tarjeta por sección, plegable: todo su encabezado es el botón. */
     .cfg-section {
-      background: var(--s1);
-      border: 1px solid var(--bd);
-      border-radius: 14px;
-      margin-bottom: 12px;
-      overflow: hidden;
+      margin-bottom: 10px;
+      padding: 0;
+      scroll-margin: 12px;
+    }
+
+    .cfg-tit {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    /* Dato a la derecha del título de la sección: el perfil activo. */
+    .cfg-cual {
+      margin-left: auto;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--t2);
+    }
+
+    .cfg-cual + .cfg-arrow {
+      margin-left: 0;
     }
 
     .cfg-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .cfg-header-left {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       gap: 10px;
+      background: transparent;
+      border: none;
+      border-radius: 16px;
+      font: inherit;
+      text-align: left;
     }
 
-    .cfg-header-icon {
-      font-size: 18px;
-    }
-
-    .cfg-header-title {
-      font-size: 15px;
-      font-weight: 700;
+    .cfg-ico {
+      flex-shrink: 0;
+      color: var(--t2);
     }
 
     .cfg-arrow {
-      font-size: 13px;
+      flex-shrink: 0;
+      margin-left: auto;
       color: var(--t3);
       transition: transform .2s;
     }
@@ -2478,198 +2642,565 @@
 
     .cfg-body {
       display: none;
-      padding: 0 16px 16px;
-      border-top: 1px solid var(--bd);
+      padding: 0 14px 2px;
     }
 
     .cfg-section.open .cfg-body {
       display: block;
     }
 
-    /* Fila de ajuste dentro de una sección */
+    /* Fila: el texto y, a su derecha, el control. Si no caben, o el control es .cfg-ancho, el control baja. */
     .cfg-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--bd);
+      gap: 10px 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--bd);
     }
 
-    .cfg-row:last-child {
-      border-bottom: none;
+    .cfg-row:first-child {
+      padding-top: 2px;
+      border-top: none;
+    }
+
+    /* Sigue a la fila de arriba (tipo de sonido): sin línea en medio. */
+    .cfg-row-sigue {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .cfg-txt {
+      flex: 1 1 130px;
+      min-width: 0;
+    }
+
+    .cfg-ancho {
+      flex: 1 0 100%;
+      min-width: 0;
     }
 
     .cfg-row-label {
-      font-size: 14px;
+      display: block;
+      font-size: 15px;
+      line-height: 20px;
       font-weight: 600;
     }
 
     .cfg-row-sub {
-      font-size: 11px;
-      color: var(--t3);
+      display: block;
       margin-top: 2px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
     }
 
-    /* Selector de 3 opciones (tamaño de texto, etc.) */
+    /* Selector: botones iguales de 44 sobre una pista; el elegido (_marcarOpcion), con el relleno del acento. */
     .cfg-seg {
-      display: flex;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 52px;
+      gap: 4px;
+      padding: 4px;
       background: var(--s2);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 3px;
+      border-radius: 12px;
+    }
+
+    .cfg-seg.cfg-ancho {
+      grid-auto-columns: minmax(0, 1fr);
     }
 
     .cfg-seg button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 0;
       background: transparent;
       border: none;
       border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
+      font-size: 15px;
+      line-height: 20px;
       font-weight: 600;
-      color: var(--t3);
-      transition: background .15s, color .15s;
+      color: var(--t2);
+      transition: background-color .15s, color .15s;
     }
 
-    /* CAMBIO v16: relleno de acento con letra encima → --acc-fill / --acc-on */
     .cfg-seg button.active {
       background: var(--acc-fill);
       color: var(--acc-on);
     }
 
-    /* Toggle on/off */
+    /* Fase: «Auto» a todo lo ancho y las cuatro fases en 2 × 2. */
+    #cfg-phase-seg {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #cfg-phase-seg button:first-child {
+      grid-column: 1 / -1;
+    }
+
+    /* Descanso: los cuatro en segundos arriba y los tres en minutos abajo, sin huecos. */
+    #cfg-rest-seg {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    #cfg-rest-seg button {
+      grid-column: span 3;
+    }
+
+    #cfg-rest-seg button:nth-child(n+5) {
+      grid-column: span 4;
+    }
+
+    /* La «A» de cada tamaño de texto. */
+    #cfg-font-seg button:nth-child(1) {
+      font-size: 13px;
+    }
+
+    #cfg-font-seg button:nth-child(2) {
+      font-size: 17px;
+    }
+
+    #cfg-font-seg button:nth-child(3) {
+      font-size: 22px;
+    }
+
+    /* «Principiante» no cabe a 15 px en un tercio de la fila con letra grande ni a 320 px; con las dos cosas, ninguno. */
+    html[data-letra="large"] #cfg-level-seg button {
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    @media (max-width: 340px) {
+      #cfg-level-seg button,
+      html[data-letra="large"] .cfg-seg.cfg-ancho button {
+        font-size: 13px;
+        line-height: 18px;
+      }
+
+      html[data-letra="large"] #cfg-level-seg {
+        grid-auto-flow: row;
+      }
+    }
+
+    /* Perfiles: una fila por perfil; el activo, sobre el tinte del acento y con ✓. El tinte sale 8 px de cada lado. */
+    .cfg-perfiles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 0 -8px;
+    }
+
+    .cfg-perfil {
+      min-height: 56px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      text-align: left;
+    }
+
+    .cfg-perfil.active {
+      background: var(--acc-tint);
+    }
+
+    /* Campo de 84 × 48 (.st-input, el del entreno) con su unidad. */
+    .cfg-campo {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t2);
+    }
+
+    .cfg-campo .st-input {
+      width: 84px;
+      scroll-margin: 16px; /* con el teclado abierto no queda pegado al borde */
+    }
+
+    .cfg-campo > span {
+      min-width: 18px;
+    }
+
+    /* Interruptor de 52 × 32 dentro de una zona de toque de 44 de alto. */
     .cfg-toggle {
       position: relative;
-      display: inline-block; /* FIX: es un <label> (inline por defecto). Sin esto, al inyectarlo
-                                por JS quedaba inline → ignoraba width/height → ancho 0 → el track
-                                absoluto colapsaba y el círculo blanco se salía por el borde (toggle
-                                "Pantalla encendida"). inline-block hace que respete su 46×26 siempre. */
-      width: 46px;
-      height: 26px;
       flex-shrink: 0;
-      vertical-align: middle;
+      width: 52px;
+      height: 44px;
     }
 
     .cfg-toggle input {
-      opacity: 0;
-      width: 0;
-      height: 0;
       position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
     }
 
     .cfg-toggle-track {
       position: absolute;
-      inset: 0;
-      background: var(--bd);
-      border-radius: 26px;
-      cursor: pointer;
-      transition: background .2s;
-    }
-
-    /* CAMBIO v16: relleno de acento (sin letra) → --acc-fill */
-    .cfg-toggle input:checked + .cfg-toggle-track {
-      background: var(--acc-fill);
+      inset: 6px 0;
+      background: var(--bd2);
+      border-radius: 999px;
+      pointer-events: none;
+      transition: background-color .2s;
     }
 
     .cfg-toggle-track::after {
       content: '';
       position: absolute;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #fff;
       top: 3px;
       left: 3px;
-      transition: transform .2s;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--s1);
+      transition: transform .2s, background-color .2s;
+    }
+
+    .cfg-toggle input:checked + .cfg-toggle-track {
+      background: var(--acc-fill);
     }
 
     .cfg-toggle input:checked + .cfg-toggle-track::after {
+      background: var(--acc-on);
       transform: translateX(20px);
+    }
+
+    .cfg-toggle input:focus-visible + .cfg-toggle-track {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px;
+    }
+
+    .cfg-toggle input:disabled {
+      cursor: not-allowed;
     }
 
     .cfg-toggle input:disabled + .cfg-toggle-track {
       opacity: .4;
-      cursor: not-allowed;
     }
 
-    /* Selector de acento (5 círculos de colores) */
-    .cfg-accent-opts {
-      display: flex;
+    /* Tema: una tarjeta por tema con su miniatura. _pintarMuestras le pone los tokens de su propio tema (TEMAS). */
+    .cfg-temas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 10px;
-    }
-
-    .cfg-accent-dot {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 3px solid transparent;
-      cursor: pointer;
-      transition: transform .15s, border-color .15s;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .cfg-accent-dot.active {
-      border-color: var(--t1);
-      transform: scale(1.15);
-    }
-
-    /* ── Botones de descanso predeterminado ─────────────── */
-    .cfg-rest-btn {
-      background: var(--s2);
-      border: 1px solid var(--bd);
-      border-radius: 8px;
-      padding: 7px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--t3);
-      transition: background .15s, color .15s, border-color .15s;
-    }
-
-    /* CAMBIO v16: relleno de acento con letra encima → --acc-fill / --acc-on (también el borde) */
-    .cfg-rest-btn.active {
-      background: var(--acc-fill);
-      color: var(--acc-on);
-      border-color: var(--acc-fill);
-    }
-
-    /* Selector de tema (Oscuro / Claro) */
-    .cfg-theme-opts {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
     }
 
     .cfg-theme-btn {
-      flex: 1;
-      border: 2px solid var(--bd);
+      min-width: 0;
+      padding: 8px;
+      background: transparent;
+      border: none;
       border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color .15s;
-      background: var(--s2);
-      -webkit-tap-highlight-color: transparent;
+      box-shadow: inset 0 0 0 1px var(--bdin);
     }
 
     .cfg-theme-btn.active {
-      border-color: var(--acc);
+      box-shadow: inset 0 0 0 2px var(--acc);
     }
 
-    .cfg-theme-btn .cfg-theme-preview {
-      width: 100%;
-      height: 28px;
+    .cfg-theme-nom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 2px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    .cfg-theme-nom [data-icon] {
+      color: var(--acc);
+    }
+
+    .cfg-theme-btn:not(.active) .cfg-theme-nom [data-icon] {
+      visibility: hidden;
+    }
+
+    .cfg-mini {
+      height: 88px;
+      padding: 10px 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg);
       border-radius: 6px;
-      margin-bottom: 6px;
     }
 
-    .cfg-theme-btn span {
-      font-size: 12px;
-      font-weight: 700;
+    .cfg-mini i {
+      display: block;
+      width: 86%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--t3);
+    }
+
+    .cfg-mini > i {
+      width: 38%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--t1);
+    }
+
+    .cfg-mini > span {
+      flex: 1;
+      padding: 9px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--s1);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .cfg-mini > span i:first-child {
+      width: 60%;
+      background: var(--t1);
+    }
+
+    .cfg-mini > span i:last-child {
+      width: 100%;
+      height: 14px;
+      margin-top: auto;
+      border-radius: 4px;
+      background: var(--acc-fill);
+    }
+
+    /* Acento: círculo de 32 con el relleno de su color en el tema activo (--tono), dentro de un botón de 44. */
+    .cfg-acentos {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 -6px;
+    }
+
+    .cfg-accent-dot {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+    }
+
+    .cfg-accent-dot > span {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--tono);
+      border-radius: 50%;
+      color: var(--acc-on);
+    }
+
+    .cfg-accent-dot.active > span {
+      box-shadow: 0 0 0 2px var(--s1), 0 0 0 4px var(--acc);
+    }
+
+    .cfg-accent-dot:not(.active) svg {
+      visibility: hidden;
+    }
+
+    /* Los tres diálogos de Config, uno encima del otro en este orden y debajo de #confirm-modal. */
+    #info-revert-modal {
+      z-index: 910;
+    }
+
+    #days-picker-modal {
+      z-index: 920;
+    }
+
+    #detail-sheet {
+      z-index: 950;
+    }
+
+    /* Hoja de detalle: un bloque por fase u objetivo; el que está en uso, sobre el tinte del acento. */
+    .det {
+      padding: 12px 0;
+      border-top: 1px solid var(--bd);
+    }
+
+    .det:first-child,
+    .det.actual,
+    .det.actual + .det {
+      border-top-color: transparent;
+    }
+
+    .det.actual {
+      margin: 0 -8px;
+      padding: 12px 8px;
+      background: var(--acc-tint);
+      background-clip: padding-box;
+      border-radius: 12px;
+    }
+
+    .det-tit {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 8px;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    /* Sobre el tinte del bloque, el chip va en --s1: con su propio tinte encima, el morado no llega a 4.5:1. */
+    .det .chip {
+      background: var(--s1);
+    }
+
+    .det .tarj-dato {
+      flex-shrink: 0;
+    }
+
+    .det-dato {
+      margin-top: 2px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    .det-pesos {
+      margin-top: 8px;
+      list-style: none;
+    }
+
+    .det-pesos li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--t2);
     }
 
-    .cfg-theme-btn.active span {
-      color: var(--acc);
+    .det-pesos b {
+      max-width: 62%;
+      text-align: right;
+      font-weight: 600;
+      color: var(--t1);
+    }
+
+    .det-pesos b span {
+      white-space: nowrap;
+    }
+
+    .det-nota {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    .det:last-of-type + .det-nota,
+    .det-dias + .det-nota {
+      padding-top: 12px;
+      border-top: 1px solid var(--bd);
+    }
+
+    .det.actual:last-of-type + .det-nota {
+      border-top-color: transparent;
+    }
+
+    .det-dias {
+      list-style: none;
+    }
+
+    /* Un día de la rutina, en la hoja de detalle y en el selector de días. */
+    .cfg-dia {
+      min-height: 56px;
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cfg-dia + .cfg-dia {
+      border-top: 1px solid var(--bd);
+    }
+
+    .cfg-dia.omitido,
+    .cfg-dia.omitido .cfg-row-sub,
+    .cfg-dia.omitido .tarj-dato {
+      color: var(--t3);
+    }
+
+    .cfg-dia.omitido .day-disc {
+      opacity: .5;
+    }
+
+    label.cfg-dia {
+      cursor: pointer;
+    }
+
+    #dp-days-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    #dp-warning {
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .casilla {
+      position: relative;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+    }
+
+    .casilla input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 2px solid var(--bd2);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .casilla input:checked {
+      background: var(--acc-fill);
+      border-color: var(--acc-fill);
+    }
+
+    .casilla svg {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      color: var(--acc-on);
+      pointer-events: none;
+    }
+
+    .casilla input:not(:checked) + svg {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cfg-arrow,
+      .cfg-seg button,
+      .cfg-toggle-track,
+      .cfg-toggle-track::after {
+        transition: none;
+      }
     }
   </style>
 </head>
@@ -2692,81 +3223,52 @@
     </div>
   </div>
 
-  <!-- MODAL INFO/REVERTIR — se usa al cambiar Fase, Días/semana u Objetivo en Config -->
-  <div id="info-revert-modal"
-    style="display:none;position:fixed;inset:0;z-index:910;background:rgba(0,0,0,.88);flex-direction:column;align-items:center;justify-content:center;padding:24px;">
-    <div style="background:var(--s1);border-radius:18px;width:100%;max-width:340px;padding:28px 24px;text-align:center;">
-      <div id="ir-icon" style="font-size:36px;margin-bottom:12px;">ℹ️</div>
-      <div id="ir-title" style="font-size:17px;font-weight:800;margin-bottom:8px;"></div>
-      <div id="ir-body" style="font-size:14px;color:var(--t2);margin-bottom:16px;line-height:1.5;text-align:left;white-space:pre-line;"></div>
-      <!-- CAMBIO: botón "Ver detalle →" abre el detail-sheet sin cerrar el modal -->
-      <button id="ir-detail-btn"
-        onclick="openDetailSheet(_irTipo)"
-        style="display:none;width:100%;background:transparent;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:16px;">
-        Ver detalle →
-      </button>
-      <!-- "Entendido" aplica el cambio definitivamente -->
-      <!-- CAMBIO v16: relleno de acento → --acc-fill con letra --acc-on -->
-      <button id="ir-ok"
-        onclick="irEntendido()"
-        style="width:100%;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;color:var(--acc-on);background:var(--acc-fill);margin-bottom:10px;">Entendido</button>
-      <!-- "Revertir" cancela y restaura el valor anterior -->
-      <button onclick="irRevertir()"
-        style="width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;font-size:15px;font-weight:600;color:var(--t1);">Revertir</button>
-    </div>
-  </div>
-
-  <!-- DETAIL SHEET — bottom sheet explicativo que se abre sobre el modal Ok/Revertir -->
-  <!-- z-index 950: sobre el modal (910) y el days-picker (920), bajo el confirm-modal (900→950 no aplica) -->
-  <div id="detail-sheet"
-    style="display:none;position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.6);flex-direction:column;align-items:center;justify-content:flex-end;">
-    <!-- Panel deslizable desde abajo -->
-    <div style="background:var(--s1);border-radius:20px 20px 0 0;width:100%;max-width:430px;display:flex;flex-direction:column;max-height:82vh;">
-      <!-- Asa visual + encabezado (fijos) -->
-      <div style="padding:12px 20px 0;flex-shrink:0;">
-        <!-- Barra gris centrada (asa visual) -->
-        <div style="width:36px;height:4px;background:var(--bd);border-radius:99px;margin:0 auto 16px;"></div>
-        <div id="ds-title" style="font-size:17px;font-weight:800;margin-bottom:4px;"></div>
-        <div id="ds-subtitle" style="font-size:13px;color:var(--t3);margin-bottom:16px;"></div>
-        <div style="height:1px;background:var(--bd);margin-bottom:16px;"></div>
+  <!-- DIÁLOGO «ENTENDIDO / REVERTIR» — al cambiar fase, días por semana u objetivo en Config.
+       CAMBIO v24 (rediseño paso 6): los tres diálogos de Config, con las clases del sistema (.capa, .dialogo y .hoja). -->
+  <div id="info-revert-modal" class="capa" role="dialog" aria-modal="true" aria-labelledby="ir-title">
+    <div class="dialogo">
+      <div class="dlg-cab">
+        <span id="ir-icon" class="dlg-ico"></span>
+        <h2 id="ir-title" class="dlg-tit"></h2>
       </div>
-      <!-- Área de contenido con scroll -->
-      <div id="ds-content"
-        style="flex:1;overflow-y:auto;padding:0 20px 8px;-webkit-overflow-scrolling:touch;">
-      </div>
-      <!-- Botón Cerrar (fijo abajo) -->
-      <div style="padding:12px 20px 32px;flex-shrink:0;border-top:1px solid var(--bd);margin-top:4px;">
-        <button onclick="closeDetailSheet()"
-          style="width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;font-size:15px;font-weight:600;color:var(--t1);">
-          Cerrar
-        </button>
+      <div id="ir-body" class="dlg-txt"></div>
+      <!-- Abre #detail-sheet sin cerrar este diálogo -->
+      <button id="ir-detail-btn" class="dlg-mas" onclick="openDetailSheet(_irTipo)">Ver detalle<span data-icon="siguiente" data-px="18"></span></button>
+      <div class="dlg-btns">
+        <!-- «Entendido» guarda el cambio; «Revertir» lo cancela y vuelve al valor anterior -->
+        <button id="ir-ok" class="btn-pri" onclick="irEntendido()">Entendido</button>
+        <button class="btn-sec" onclick="irRevertir()">Revertir</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL SELECCIÓN DE DÍAS ACTIVOS — se abre cuando el usuario elige < 6 días/semana -->
-  <div id="days-picker-modal"
-    style="display:none;position:fixed;inset:0;z-index:920;background:rgba(0,0,0,.92);flex-direction:column;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:var(--s1);border-radius:18px;width:100%;max-width:340px;padding:24px 20px;">
-      <!-- Encabezado -->
-      <div style="font-size:28px;text-align:center;margin-bottom:8px;">📅</div>
-      <div id="dp-title" style="font-size:17px;font-weight:800;text-align:center;margin-bottom:6px;"></div>
-      <div id="dp-subtitle" style="font-size:13px;color:var(--t3);text-align:center;margin-bottom:20px;"></div>
-      <!-- FIX: F3 — Lista de los días entrenables del perfil como checkboxes -->
-      <div id="dp-days-list" style="margin-bottom:16px;"></div>
-      <!-- Aviso de validación (se muestra si el conteo no coincide) -->
-      <div id="dp-warning"
-        style="display:none;font-size:12px;color:#ef4444;text-align:center;margin-bottom:12px;font-weight:600;"></div>
-      <!-- Botones -->
-      <!-- CAMBIO v16: relleno de acento → --acc-fill con letra --acc-on -->
-      <button onclick="confirmarDiasActivos()"
-        style="width:100%;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;color:var(--acc-on);background:var(--acc-fill);margin-bottom:10px;">
-        Confirmar días
-      </button>
-      <button onclick="cancelarDiasPicker()"
-        style="width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;font-size:15px;font-weight:600;color:var(--t1);">
-        Cancelar
-      </button>
+  <!-- HOJA DE DETALLE — fases, días u objetivos; la llena openDetailSheet encima del diálogo anterior -->
+  <div id="detail-sheet" class="capa capa-abajo" role="dialog" aria-modal="true" aria-labelledby="ds-title">
+    <div class="hoja">
+      <div class="hoja-cab">
+        <h2 id="ds-title" class="dlg-tit"></h2>
+        <p id="ds-subtitle" class="tarj-dato"></p>
+      </div>
+      <div id="ds-content" class="hoja-cuerpo"></div>
+      <div class="hoja-pie">
+        <button class="btn-sec" onclick="closeDetailSheet()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SELECTOR DE DÍAS ACTIVOS — se abre al elegir menos días de los que tiene la rutina -->
+  <div id="days-picker-modal" class="capa" role="dialog" aria-modal="true" aria-labelledby="dp-title">
+    <div class="dialogo">
+      <div>
+        <h2 id="dp-title" class="dlg-tit"></h2>
+        <p id="dp-subtitle" class="tarj-dato"></p>
+      </div>
+      <div id="dp-days-list"></div><!-- los días entrenables del perfil, con su casilla (showDayPickerModal) -->
+      <p id="dp-warning" class="tarj-dato" role="alert"></p><!-- sale si la cuenta no coincide -->
+      <div class="dlg-btns">
+        <button class="btn-pri" onclick="confirmarDiasActivos()">Confirmar días</button>
+        <button class="btn-sec" onclick="cancelarDiasPicker()">Cancelar</button>
+      </div>
     </div>
   </div>
 
@@ -2974,7 +3476,7 @@
     </div>
   </div>
 
-  <!-- HOME — CAMBIO v23 (rediseño paso 5): lo llena renderHome. «Borrar todo» pasa a Config en el paso 6. -->
+  <!-- HOME — CAMBIO v23 (rediseño paso 5): lo llena renderHome. -->
   <div id="screen-home" class="screen active">
     <div class="ini">
       <header class="ini-cab">
@@ -3390,420 +3892,284 @@
     <div class="cuerpo-nav" id="cal-body"></div>
   </div>
 
-  <!-- ═══ CONFIGURACIÓN ══════════════════════════════════════════════════════ -->
+  <!-- ═══ CONFIGURACIÓN — CAMBIO v24 (rediseño paso 6) ══════════════════════════
+       Una tarjeta plegable por sección (toggleCfgSection); la opción elegida de cada selector la marca _marcarOpcion.
+       Lo que guarda cada control no cambió. -->
   <div id="screen-config" class="screen">
-    <div class="hbar">
-      <button class="back-btn" onclick="switchTab('home')">‹</button>
-      <div style="flex:1;">
-        <div style="font-size:17px;font-weight:800;">⚙️ Configuración</div>
-      </div>
-    </div>
-    <!-- CORRECCIÓN: padding-bottom 30px→80px para que la sección App no quede tapada por el bottom nav -->
-    <div class="ss" style="padding-bottom:80px;">
+    <header class="cab">
+      <button class="ic-btn" onclick="switchTab('home')" aria-label="Volver"><span data-icon="anterior" data-px="22"></span></button>
+      <h1 class="cab-tit">Configuración</h1>
+    </header>
+    <div class="ss cfg">
 
-      <!-- ── PERFIL (SELECTOR MULTI-USUARIO) ────────────────── -->
-      <!-- CAMBIO: nueva sección "Perfil" arriba de todo. Permite cambiar entre Braulio y Jimena. -->
-      <div class="cfg-section open" id="cfg-sec-profile">
-        <div class="cfg-header" onclick="toggleCfgSection('profile')">
-          <div class="cfg-header-left">
-            <span class="cfg-header-icon">👤</span>
-            <span class="cfg-header-title">Perfil</span>
-          </div>
-          <span class="cfg-arrow">▸</span>
-        </div>
+      <!-- ── PERFIL: eran dos secciones (el selector con el nivel, y peso, grasa y objetivo) ── -->
+      <section class="card-lg cfg-section" id="cfg-sec-profile">
+        <h2 class="cfg-tit"><button class="cfg-header" onclick="toggleCfgSection('profile')" aria-expanded="false"><span class="cfg-ico" data-icon="perfil" data-px="20"></span>Perfil<span class="cfg-cual" id="cfg-perfil-activo"></span><span class="cfg-arrow" data-icon="siguiente" data-px="18"></span></button></h2>
         <div class="cfg-body">
-          <div class="cfg-row" style="flex-direction:column;align-items:stretch;gap:10px;">
-            <div>
-              <div class="cfg-row-label">Perfil activo</div>
-              <div class="cfg-row-sub">Cambiar de perfil cancela el entreno en curso.</div>
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Perfil activo</p>
+              <p class="cfg-row-sub">Cambiar de perfil cancela el entreno en curso.</p>
             </div>
-            <div id="cfg-profile-list" style="display:flex;flex-direction:column;gap:8px;">
-              <!-- Inyectado por _loadProfileSection() -->
-            </div>
-            <button id="cfg-profile-new" onclick="_onNewProfileClick()"
-              style="background:transparent;color:var(--t2);border:1px dashed var(--bd);border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;">
-              ➕ Nuevo perfil
-            </button>
+            <div id="cfg-profile-list" class="cfg-perfiles cfg-ancho"></div><!-- la llena _loadProfileSection -->
+            <button id="cfg-profile-new" class="btn-sec" onclick="_onNewProfileClick()"><span data-icon="mas" data-px="20"></span>Nuevo perfil</button>
           </div>
-          <!-- CAMBIO P3-NIVEL-1: selector de nivel del perfil activo (Principiante/Intermedio/Avanzado).
-               Per-perfil y persistente (override mínimo en b5-profiles). El estado activo lo sincroniza
-               _loadProfileSection() — cubre arranque y switchProfile sin código extra. -->
-          <div class="cfg-row" style="flex-direction:column;align-items:stretch;gap:10px;">
-            <div>
-              <div class="cfg-row-label">Nivel de entrenamiento</div>
-              <div class="cfg-row-sub">Del perfil activo. Cada perfil guarda el suyo.</div>
+
+          <!-- Nivel del perfil activo (override mínimo en b5-profiles) -->
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Nivel de entrenamiento</p>
+              <p class="cfg-row-sub">Cada perfil guarda el suyo. Por ahora solo cambia qué sustituciones de ejercicio se te recomiendan: no afecta tu peso, tus reps ni tu progresión.</p>
             </div>
-            <div class="cfg-seg" id="cfg-level-seg">
+            <div class="cfg-seg cfg-ancho" id="cfg-level-seg" role="group" aria-label="Nivel de entrenamiento">
               <button onclick="setProfileLevel('P')" data-level="P">Principiante</button>
               <button onclick="setProfileLevel('I')" data-level="I">Intermedio</button>
               <button onclick="setProfileLevel('A')" data-level="A">Avanzado</button>
             </div>
-            <!-- CAMBIO P3-NIVEL-2: hint de transparencia — el nivel hoy solo afecta las sustituciones recomendadas -->
-            <div style="font-size:11px;color:var(--t3);line-height:1.45;">
-              Por ahora, tu nivel solo cambia qué sustituciones de ejercicio se te recomiendan. No afecta tu peso, repeticiones ni progresión.
+          </div>
+
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <label class="cfg-row-label" for="cfg-weight-input">Peso actual</label>
+              <p class="cfg-row-sub">Tu peso corporal.</p>
+            </div>
+            <div class="cfg-campo">
+              <input type="number" id="cfg-weight-input" class="st-input" inputmode="decimal" placeholder="—" step="0.1" min="30" max="250"
+                oninput="saveUserWeight(this.value)" onchange="saveUserWeight(this.value)" onblur="saveUserWeight(this.value)">
+              <span>kg</span>
+            </div>
+          </div>
+
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <label class="cfg-row-label" for="cfg-fat-input">Grasa corporal</label>
+              <p class="cfg-row-sub">Estimado actual.</p>
+            </div>
+            <div class="cfg-campo">
+              <input type="number" id="cfg-fat-input" class="st-input" inputmode="decimal" placeholder="—" step="0.1" min="3" max="60"
+                onchange="saveUserFat(this.value)" onblur="saveUserFat(this.value)">
+              <span>%</span>
+            </div>
+          </div>
+
+          <!-- El objetivo solo se guarda: ningún cálculo lo lee -->
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Objetivo principal</p>
+              <p class="cfg-row-sub">Se guarda en tu perfil. Por ahora no cambia tus pesos ni tus reps.</p>
+            </div>
+            <div class="cfg-seg cfg-ancho" id="cfg-goal-seg" role="group" aria-label="Objetivo principal">
+              <button onclick="setUserGoal('volumen')" data-goal="volumen">Volumen</button>
+              <button onclick="setUserGoal('definicion')" data-goal="definicion">Definición</button>
+              <button onclick="setUserGoal('fuerza')" data-goal="fuerza">Fuerza</button>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- ── APARIENCIA ─────────────────────────────────────── -->
-      <div class="cfg-section open" id="cfg-sec-apariencia">
-        <div class="cfg-header" onclick="toggleCfgSection('apariencia')">
-          <div class="cfg-header-left">
-            <span class="cfg-header-icon">🎨</span>
-            <span class="cfg-header-title">Apariencia</span>
-          </div>
-          <span class="cfg-arrow">▸</span>
-        </div>
+      <!-- ── ENTRENAMIENTO ── -->
+      <section class="card-lg cfg-section" id="cfg-sec-entreno">
+        <h2 class="cfg-tit"><button class="cfg-header" onclick="toggleCfgSection('entreno')" aria-expanded="false"><span class="cfg-ico" data-icon="entrenar" data-px="20"></span>Entrenamiento<span class="cfg-arrow" data-icon="siguiente" data-px="18"></span></button></h2>
         <div class="cfg-body">
-
-          <!-- Tamaño de texto -->
+          <!-- «Auto» quita la fase elegida y usa la de la semana del ciclo -->
           <div class="cfg-row">
-            <div>
-              <div class="cfg-row-label">Tamaño de texto</div>
-              <div class="cfg-row-sub">Afecta todo el texto de la app</div>
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Fase actual</p>
+              <p class="cfg-row-sub">Auto sigue tu ciclo. Si eliges una, los pesos y las reps se ajustan a ella.</p>
             </div>
-            <div class="cfg-seg" id="cfg-font-seg">
-              <!-- FIX: font-size inline solo para el indicador visual del control, no afectan la app -->
-              <button onclick="setFontSize('small')" data-size="small" style="font-size:11px;">A</button>
-              <button onclick="setFontSize('normal')" data-size="normal" style="font-size:15px;">A</button>
-              <button onclick="setFontSize('large')" data-size="large" style="font-size:17px;">A</button>
-            </div>
-          </div>
-
-          <!-- Tema (Oscuro / Claro) -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;">
-            <div>
-              <div class="cfg-row-label">Tema</div>
-              <div class="cfg-row-sub">Color de fondo de la aplicación</div>
-            </div>
-            <div class="cfg-theme-opts" id="cfg-theme-opts">
-              <!-- CAMBIO v16: vistas previas con los fondos nuevos (bg y s1) de cada tema -->
-              <button class="cfg-theme-btn" data-theme="dark" onclick="setTheme('dark')">
-                <div class="cfg-theme-preview" style="background:linear-gradient(135deg,#000000 50%,#141414 50%);"></div>
-                <span>Oscuro</span>
-              </button>
-              <button class="cfg-theme-btn" data-theme="light" onclick="setTheme('light')">
-                <div class="cfg-theme-preview" style="background:linear-gradient(135deg,#eceef1 50%,#ffffff 50%);"></div>
-                <span>Claro</span>
-              </button>
+            <div class="cfg-seg cfg-ancho" id="cfg-phase-seg" role="group" aria-label="Fase actual">
+              <button onclick="setUserPhase('')" data-phase="">Auto</button>
+              <button onclick="setUserPhase('acc')" data-phase="acc">Acumulación</button>
+              <button onclick="setUserPhase('hyp')" data-phase="hyp">Hipertrofia</button>
+              <button onclick="setUserPhase('str')" data-phase="str">Fuerza</button>
+              <button onclick="setUserPhase('dl')" data-phase="dl">Deload</button>
             </div>
           </div>
 
-          <!-- Color de acento -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;">
-            <div>
-              <div class="cfg-row-label">Color de acento</div>
-              <div class="cfg-row-sub">Botones, progreso y elementos destacados</div>
-            </div>
-            <div class="cfg-accent-opts" id="cfg-accent-opts">
-              <div class="cfg-accent-dot" data-accent="#f43f5e" style="background:#f43f5e;" onclick="setAccent('#f43f5e')" title="Rosa"></div>
-              <div class="cfg-accent-dot" data-accent="#6366f1" style="background:#6366f1;" onclick="setAccent('#6366f1')" title="Morado"></div>
-              <div class="cfg-accent-dot" data-accent="#22c55e" style="background:#22c55e;" onclick="setAccent('#22c55e')" title="Verde"></div>
-              <div class="cfg-accent-dot" data-accent="#f59e0b" style="background:#f59e0b;" onclick="setAccent('#f59e0b')" title="Amarillo"></div>
-              <div class="cfg-accent-dot" data-accent="#3b82f6" style="background:#3b82f6;" onclick="setAccent('#3b82f6')" title="Azul"></div>
-            </div>
-          </div>
-
-          <!-- FIX 2: Pantalla encendida — se renderiza dinámicamente según soporte real del navegador -->
-          <div class="cfg-row" id="cfg-wakelock-row">
-            <div>
-              <div class="cfg-row-label">Pantalla encendida</div>
-              <div class="cfg-row-sub" id="cfg-wakelock-sub">Solo durante el entrenamiento</div>
-            </div>
-            <!-- El toggle o el aviso se inyectan por JS en loadApariencia() -->
-            <div id="cfg-wakelock-control"></div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- ── TEMPORIZADORES ─────────────────────────────────── -->
-      <div class="cfg-section" id="cfg-sec-timers">
-        <div class="cfg-header" onclick="toggleCfgSection('timers')">
-          <div class="cfg-header-left">
-            <span class="cfg-header-icon">⏱️</span>
-            <span class="cfg-header-title">Temporizadores</span>
-          </div>
-          <span class="cfg-arrow">▸</span>
-        </div>
-        <div class="cfg-body">
-
-          <!-- Descanso predeterminado -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;">
-            <div style="margin-bottom:10px;">
-              <div class="cfg-row-label">Descanso predeterminado</div>
-              <div class="cfg-row-sub">Usado cuando el ejercicio no tiene un descanso específico</div>
-            </div>
-            <!-- Botones en dos filas para que quepan bien en móvil -->
-            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="cfg-rest-seg">
-              <button onclick="setRestDefault(30)"  data-rest="30"  class="cfg-rest-btn">30s</button>
-              <button onclick="setRestDefault(45)"  data-rest="45"  class="cfg-rest-btn">45s</button>
-              <button onclick="setRestDefault(60)"  data-rest="60"  class="cfg-rest-btn">60s</button>
-              <button onclick="setRestDefault(90)"  data-rest="90"  class="cfg-rest-btn">90s</button>
-              <button onclick="setRestDefault(120)" data-rest="120" class="cfg-rest-btn">2 min</button>
-              <button onclick="setRestDefault(150)" data-rest="150" class="cfg-rest-btn">2:30</button>
-              <button onclick="setRestDefault(180)" data-rest="180" class="cfg-rest-btn">3 min</button>
-            </div>
-          </div>
-
-          <!-- Sonido del temporizador -->
+          <!-- Solo la leen las tablas de series (peso y «Anterior») -->
           <div class="cfg-row">
-            <div>
-              <div class="cfg-row-label">Sonido al terminar</div>
-              <div class="cfg-row-sub">Alerta cuando el descanso finaliza</div>
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Unidades de peso</p>
+              <p class="cfg-row-sub">Cambia las tablas de series del entreno. Lo demás se muestra en kg.</p>
             </div>
-            <label class="cfg-toggle">
-              <input type="checkbox" id="cfg-sound-toggle" onchange="setSoundOn(this.checked)">
-              <div class="cfg-toggle-track"></div>
-            </label>
-          </div>
-          <!-- Selector de tipo de sonido (visible solo si sonido está activado) -->
-          <div id="cfg-sound-type-row" style="padding-bottom:14px;border-bottom:1px solid var(--bd);display:none;">
-            <div style="font-size:12px;color:var(--t3);margin-bottom:8px;">Tipo de sonido</div>
-            <div class="cfg-seg" id="cfg-sound-seg">
-              <button onclick="setSoundType('beep')"   data-stype="beep">🔔 Beep</button>
-              <button onclick="setSoundType('bell')"   data-stype="bell">🔕 Campana</button>
-              <button onclick="setSoundType('silent')" data-stype="silent">🔇 Silencio</button>
-            </div>
-          </div>
-
-          <!-- Vibración -->
-          <div class="cfg-row">
-            <div>
-              <div class="cfg-row-label">Vibración</div>
-              <div class="cfg-row-sub" id="cfg-vibrate-sub">Al terminar el temporizador</div>
-            </div>
-            <label class="cfg-toggle">
-              <input type="checkbox" id="cfg-vibrate-toggle" onchange="setVibrateOn(this.checked)">
-              <div class="cfg-toggle-track"></div>
-            </label>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- ── ENTRENAMIENTO ──────────────────────────────────── -->
-      <div class="cfg-section" id="cfg-sec-entreno">
-        <div class="cfg-header" onclick="toggleCfgSection('entreno')">
-          <div class="cfg-header-left">
-            <span class="cfg-header-icon">🏋️</span>
-            <span class="cfg-header-title">Entrenamiento</span>
-          </div>
-          <span class="cfg-arrow">▸</span>
-        </div>
-        <div class="cfg-body">
-
-          <!-- Fase actual -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;">
-            <div style="margin-bottom:10px;">
-              <div class="cfg-row-label">Fase actual</div>
-              <div class="cfg-row-sub">Informativo — se usará en sugerencias de forma</div>
-            </div>
-            <div class="cfg-seg" id="cfg-phase-seg" style="flex-wrap:wrap;gap:4px;">
-              <!-- CORRECCIÓN: primera opción "Auto" elimina el override y usa la fase calculada por semana -->
-              <button onclick="setUserPhase('')"     data-phase="">Auto (semana)</button>
-              <button onclick="setUserPhase('acc')"    data-phase="acc">Acumulación</button>
-              <button onclick="setUserPhase('hyp')"    data-phase="hyp">Hipertrofia</button>
-              <button onclick="setUserPhase('str')"    data-phase="str">Fuerza</button>
-              <button onclick="setUserPhase('dl')"     data-phase="dl">Deload</button>
-            </div>
-          </div>
-
-          <!-- Unidades de peso -->
-          <div class="cfg-row">
-            <div>
-              <div class="cfg-row-label">Unidades de peso</div>
-              <div class="cfg-row-sub">Afecta todos los pesos de la app</div>
-            </div>
-            <div class="cfg-seg" id="cfg-unit-seg">
+            <div class="cfg-seg" id="cfg-unit-seg" role="group" aria-label="Unidades de peso">
               <button onclick="setUnitFromConfig('kg')" data-unit="kg">kg</button>
               <button onclick="setUnitFromConfig('lb')" data-unit="lb">lb</button>
             </div>
           </div>
 
-          <!-- Días por semana -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;">
-            <div style="margin-bottom:10px;">
-              <div class="cfg-row-label">Días por semana</div>
-              <div class="cfg-row-sub">Informativo — no cambia la lógica de la rutina</div>
-            </div>
-            <!-- FIX: F3 — botones generados dinámicamente por _renderDaysWeekSegment()
-                 según los días entrenables del perfil activo (Braulio 3-6, Jimena 3-5). -->
-            <div class="cfg-seg" id="cfg-days-seg"></div>
-          </div>
-
-          <!-- CAMBIO P5-6: Peso de la barra Smith (config global del equipamiento del gym) -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;">
-            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;">
-              <div>
-                <div class="cfg-row-label">Peso de la barra Smith</div>
-                <div class="cfg-row-sub" style="color:var(--t3);">Varía según el gym (normalmente 7-15 kg). Ajústalo si conoces el de tu máquina.</div>
-              </div>
-              <!-- Input numérico con sufijo "kg" -->
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <input
-                  type="number"
-                  id="cfg-smith-bar-input"
-                  inputmode="decimal"
-                  placeholder="10"
-                  step="0.5"
-                  min="5"
-                  max="20"
-                  onchange="setSmithBarWeight(this.value)"
-                  onblur="setSmithBarWeight(this.value)"
-                  style="width:70px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;
-                         padding:8px 10px;color:var(--t1);font-size:15px;font-weight:600;text-align:right;"
-                >
-                <span style="font-size:14px;color:var(--t2);font-weight:600;">kg</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- ── PERFIL (Grupo 3) ──────────────────────────────── -->
-      <div class="cfg-section" id="cfg-sec-perfil">
-        <div class="cfg-header" onclick="toggleCfgSection('perfil')">
-          <div class="cfg-header-left">
-            <span class="cfg-header-icon">👤</span>
-            <span class="cfg-header-title">Perfil</span>
-          </div>
-          <span class="cfg-arrow">▸</span>
-        </div>
-        <div class="cfg-body">
-
-          <!-- Peso actual -->
           <div class="cfg-row">
-            <div>
-              <div class="cfg-row-label">Peso actual</div>
-              <div class="cfg-row-sub">Tu peso corporal en kg</div>
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Días por semana</p>
+              <p class="cfg-row-sub">Cuántos entrenos forman una semana de tu ciclo.</p>
             </div>
-            <!-- Input numérico con sufijo "kg" -->
-            <div style="display:flex;align-items:center;gap:6px;">
-              <input
-                type="number"
-                id="cfg-weight-input"
-                inputmode="decimal"
-                placeholder="86.7"
-                step="0.1"
-                min="30"
-                max="250"
-                oninput="saveUserWeight(this.value)"
-                onchange="saveUserWeight(this.value)"
-                onblur="saveUserWeight(this.value)"
-                style="width:70px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;
-                       padding:8px 10px;color:var(--t1);font-size:15px;font-weight:600;text-align:right;"
-              >
-              <span style="font-size:14px;color:var(--t2);font-weight:600;">kg</span>
-            </div>
+            <div class="cfg-seg cfg-ancho" id="cfg-days-seg" role="group" aria-label="Días por semana"></div><!-- la llena _renderDaysWeekSegment -->
           </div>
 
-          <!-- Porcentaje de grasa -->
+          <!-- Global del dispositivo: es equipo del gym, no del perfil -->
           <div class="cfg-row">
-            <div>
-              <div class="cfg-row-label">% Grasa corporal</div>
-              <div class="cfg-row-sub">Estimado actual</div>
+            <div class="cfg-txt">
+              <label class="cfg-row-label" for="cfg-smith-bar-input">Peso de la barra Smith</label>
+              <p class="cfg-row-sub">Varía según el gym, normalmente de 7 a 15 kg. Ajústalo si conoces el de tu máquina.</p>
             </div>
-            <!-- Input numérico con sufijo "%" -->
-            <div style="display:flex;align-items:center;gap:6px;">
-              <input
-                type="number"
-                id="cfg-fat-input"
-                inputmode="decimal"
-                placeholder="18.2"
-                step="0.1"
-                min="3"
-                max="60"
-                onchange="saveUserFat(this.value)"
-                onblur="saveUserFat(this.value)"
-                style="width:70px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;
-                       padding:8px 10px;color:var(--t1);font-size:15px;font-weight:600;text-align:right;"
-              >
-              <span style="font-size:14px;color:var(--t2);font-weight:600;">%</span>
+            <div class="cfg-campo">
+              <input type="number" id="cfg-smith-bar-input" class="st-input" inputmode="decimal" placeholder="10" step="0.5" min="5" max="20"
+                onchange="setSmithBarWeight(this.value)" onblur="setSmithBarWeight(this.value)">
+              <span>kg</span>
             </div>
           </div>
-
-          <!-- Objetivo principal -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;">
-            <div style="margin-bottom:10px;">
-              <div class="cfg-row-label">Objetivo principal</div>
-              <div class="cfg-row-sub">Define tu enfoque de entrenamiento</div>
-            </div>
-            <!-- 3 botones: Volumen / Definición / Fuerza -->
-            <div class="cfg-seg" id="cfg-goal-seg" style="flex-wrap:wrap;gap:6px;">
-              <button onclick="setUserGoal('volumen')"   data-goal="volumen">💪 Volumen</button>
-              <button onclick="setUserGoal('definicion')" data-goal="definicion">🔥 Definición</button>
-              <button onclick="setUserGoal('fuerza')"    data-goal="fuerza">⚡ Fuerza</button>
-            </div>
-          </div>
-
         </div>
-      </div>
+      </section>
 
-      <!-- ── APP (Grupo 3) ─────────────────────────────────── -->
-      <div class="cfg-section" id="cfg-sec-app">
-        <div class="cfg-header" onclick="toggleCfgSection('app')">
-          <div class="cfg-header-left">
-            <span class="cfg-header-icon">📱</span>
-            <span class="cfg-header-title">App</span>
-          </div>
-          <span class="cfg-arrow">▸</span>
-        </div>
+      <!-- ── DESCANSOS Y SONIDO ── -->
+      <section class="card-lg cfg-section" id="cfg-sec-timers">
+        <h2 class="cfg-tit"><button class="cfg-header" onclick="toggleCfgSection('timers')" aria-expanded="false"><span class="cfg-ico" data-icon="reloj" data-px="20"></span>Descansos y sonido<span class="cfg-arrow" data-icon="siguiente" data-px="18"></span></button></h2>
         <div class="cfg-body">
-
-          <!-- CAMBIO: versión de la app + buscar actualización manual -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
-            <div>
-              <div class="cfg-row-label">Versión de la app</div>
-              <div class="cfg-row-sub" id="cfg-app-version">—</div>
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Descanso predeterminado</p>
+              <p class="cfg-row-sub">Se usa cuando el ejercicio no trae su propio descanso.</p>
             </div>
-            <button
-              id="btn-buscar-update"
-              onclick="buscarActualizacion()"
-              style="margin-top:6px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;
-                     padding:11px 18px;color:var(--t1);font-size:14px;font-weight:600;
-                     display:flex;align-items:center;gap:8px;"
-            >
-              🔄 Buscar actualización
-            </button>
+            <div class="cfg-seg cfg-ancho" id="cfg-rest-seg" role="group" aria-label="Descanso predeterminado">
+              <button onclick="setRestDefault(30)" data-rest="30">30&nbsp;s</button>
+              <button onclick="setRestDefault(45)" data-rest="45">45&nbsp;s</button>
+              <button onclick="setRestDefault(60)" data-rest="60">60&nbsp;s</button>
+              <button onclick="setRestDefault(90)" data-rest="90">90&nbsp;s</button>
+              <button onclick="setRestDefault(120)" data-rest="120">2&nbsp;min</button>
+              <button onclick="setRestDefault(150)" data-rest="150">2:30&nbsp;min</button>
+              <button onclick="setRestDefault(180)" data-rest="180">3&nbsp;min</button>
+            </div>
           </div>
 
-          <!-- Exportar datos de progreso -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
-            <div>
-              <div class="cfg-row-label">Exportar progreso</div>
-              <div class="cfg-row-sub">Descarga tu historial como archivo CSV</div>
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Sonido al terminar</p>
+              <p class="cfg-row-sub">Avisa cuando acaba el descanso o un timer.</p>
             </div>
-            <button
-              onclick="exportarProgreso()"
-              style="margin-top:6px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;
-                     padding:11px 18px;color:var(--t1);font-size:14px;font-weight:600;
-                     display:flex;align-items:center;gap:8px;"
-            >
-              📥 Exportar progreso
-            </button>
+            <label class="cfg-toggle"><input type="checkbox" id="cfg-sound-toggle" role="switch" aria-label="Sonido al terminar" onchange="setSoundOn(this.checked)"><span class="cfg-toggle-track"></span></label>
+          </div>
+          <!-- Sale solo con el sonido activado (setSoundOn) -->
+          <div class="cfg-row cfg-row-sigue" id="cfg-sound-type-row">
+            <p class="cfg-row-label">Tipo de sonido</p>
+            <div class="cfg-seg cfg-ancho" id="cfg-sound-seg" role="group" aria-label="Tipo de sonido">
+              <button onclick="setSoundType('beep')" data-stype="beep">Beep</button>
+              <button onclick="setSoundType('bell')" data-stype="bell">Campana</button>
+              <button onclick="setSoundType('silent')" data-stype="silent">Silencio</button>
+            </div>
           </div>
 
-          <!-- Resetear todo el progreso -->
-          <div class="cfg-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
-            <div>
-              <div class="cfg-row-label">Resetear todo</div>
-              <div class="cfg-row-sub">Borra historial, PRs, pesos y configuración</div>
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Vibración</p>
+              <p class="cfg-row-sub" id="cfg-vibrate-sub">Al acabar el descanso o un timer.</p>
             </div>
-            <button
-              onclick="confirmarReset()"
-              style="margin-top:6px;background:#ef444422;border:1px solid #ef444466;border-radius:10px;
-                     padding:11px 18px;color:#ef4444;font-size:14px;font-weight:700;
-                     display:flex;align-items:center;gap:8px;"
-            >
-              🗑️ Resetear todo
-            </button>
+            <label class="cfg-toggle"><input type="checkbox" id="cfg-vibrate-toggle" role="switch" aria-label="Vibración" onchange="setVibrateOn(this.checked)"><span class="cfg-toggle-track"></span></label>
           </div>
-
         </div>
-      </div>
+      </section>
+
+      <!-- ── APARIENCIA ── -->
+      <section class="card-lg cfg-section" id="cfg-sec-apariencia">
+        <h2 class="cfg-tit"><button class="cfg-header" onclick="toggleCfgSection('apariencia')" aria-expanded="false"><span class="cfg-ico" data-icon="apariencia" data-px="20"></span>Apariencia<span class="cfg-arrow" data-icon="siguiente" data-px="18"></span></button></h2>
+        <div class="cfg-body">
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Tamaño de texto</p>
+              <p class="cfg-row-sub">Afecta todo el texto de la app.</p>
+            </div>
+            <div class="cfg-seg" id="cfg-font-seg" role="group" aria-label="Tamaño de texto">
+              <button onclick="setFontSize('small')" data-size="small" aria-label="Chico">A</button>
+              <button onclick="setFontSize('normal')" data-size="normal" aria-label="Normal">A</button>
+              <button onclick="setFontSize('large')" data-size="large" aria-label="Grande">A</button>
+            </div>
+          </div>
+
+          <!-- Las miniaturas y los círculos toman sus colores en _pintarMuestras -->
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Tema</p>
+              <p class="cfg-row-sub">Color de fondo de la app.</p>
+            </div>
+            <div class="cfg-temas cfg-ancho" id="cfg-theme-opts" role="group" aria-label="Tema">
+              <button class="cfg-theme-btn" data-theme="dark" onclick="setTheme('dark')">
+                <span class="cfg-mini" data-tema="dark" aria-hidden="true"><i></i><span><i></i><i></i><i></i></span></span>
+                <span class="cfg-theme-nom">Oscuro<span data-icon="hecha" data-px="18" data-trazo="3"></span></span>
+              </button>
+              <button class="cfg-theme-btn" data-theme="light" onclick="setTheme('light')">
+                <span class="cfg-mini" data-tema="light" aria-hidden="true"><i></i><span><i></i><i></i><i></i></span></span>
+                <span class="cfg-theme-nom">Claro<span data-icon="hecha" data-px="18" data-trazo="3"></span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Color de acento</p>
+              <p class="cfg-row-sub">Botones, progreso y elementos destacados.</p>
+            </div>
+            <div class="cfg-acentos cfg-ancho" id="cfg-accent-opts" role="group" aria-label="Color de acento">
+              <button class="cfg-accent-dot" data-accent="#f43f5e" onclick="setAccent('#f43f5e')" aria-label="Rosa"><span data-icon="hecha" data-px="18" data-trazo="3"></span></button>
+              <button class="cfg-accent-dot" data-accent="#6366f1" onclick="setAccent('#6366f1')" aria-label="Morado"><span data-icon="hecha" data-px="18" data-trazo="3"></span></button>
+              <button class="cfg-accent-dot" data-accent="#22c55e" onclick="setAccent('#22c55e')" aria-label="Verde"><span data-icon="hecha" data-px="18" data-trazo="3"></span></button>
+              <button class="cfg-accent-dot" data-accent="#f59e0b" onclick="setAccent('#f59e0b')" aria-label="Amarillo"><span data-icon="hecha" data-px="18" data-trazo="3"></span></button>
+              <button class="cfg-accent-dot" data-accent="#3b82f6" onclick="setAccent('#3b82f6')" aria-label="Azul"><span data-icon="hecha" data-px="18" data-trazo="3"></span></button>
+            </div>
+          </div>
+
+          <!-- Sin la API del navegador sale apagado (loadApariencia) -->
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Pantalla encendida</p>
+              <p class="cfg-row-sub" id="cfg-wakelock-sub">Solo durante el entreno.</p>
+            </div>
+            <label class="cfg-toggle"><input type="checkbox" id="cfg-wakelock-toggle" role="switch" aria-label="Pantalla encendida" onchange="setWakeLock(this.checked)"><span class="cfg-toggle-track"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── DATOS: exportar y borrar. Los nombres los pone _pintarDatos; borrar siempre pregunta antes ── -->
+      <section class="card-lg cfg-section" id="cfg-sec-datos">
+        <h2 class="cfg-tit"><button class="cfg-header" onclick="toggleCfgSection('datos')" aria-expanded="false"><span class="cfg-ico" data-icon="datos" data-px="20"></span>Datos<span class="cfg-arrow" data-icon="siguiente" data-px="18"></span></button></h2>
+        <div class="cfg-body">
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label" id="cfg-exportar-tit">Historial</p>
+              <p class="cfg-row-sub">Descarga tu historial como archivo CSV.</p>
+            </div>
+            <button class="btn-sec" onclick="exportarProgreso()"><span data-icon="datos" data-px="20"></span>Exportar progreso</button>
+          </div>
+
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label" id="cfg-borrar-tit">Registros</p>
+              <p class="cfg-row-sub" id="cfg-borrar-sub"></p>
+            </div>
+            <button class="btn-sec btn-peligro" id="cfg-borrar-perfil" onclick="resetAllData()"><span data-icon="borrar" data-px="20"></span><span>Borrar los registros</span></button>
+          </div>
+
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Todo lo de este teléfono</p>
+              <p class="cfg-row-sub">Borra los dos perfiles, con sus registros, su ciclo y su 1RM, y toda la configuración. La app queda como recién instalada.</p>
+            </div>
+            <button class="btn-sec btn-peligro" onclick="confirmarReset()"><span data-icon="borrar" data-px="20"></span>Borrar todo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── APP ── -->
+      <section class="card-lg cfg-section" id="cfg-sec-app">
+        <h2 class="cfg-tit"><button class="cfg-header" onclick="toggleCfgSection('app')" aria-expanded="false"><span class="cfg-ico" data-icon="telefono" data-px="20"></span>App<span class="cfg-arrow" data-icon="siguiente" data-px="18"></span></button></h2>
+        <div class="cfg-body">
+          <div class="cfg-row">
+            <div class="cfg-txt">
+              <p class="cfg-row-label">Versión de la app</p>
+              <p class="cfg-row-sub" id="cfg-app-version">—</p>
+            </div>
+            <button class="btn-sec" id="btn-buscar-update" onclick="buscarActualizacion()"><span data-icon="reiniciar" data-px="20"></span><span>Buscar actualización</span></button>
+          </div>
+        </div>
+      </section>
 
     </div>
   </div>
@@ -4840,7 +5206,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v23', date: '23 dic 2026 · 16:11' }; // CAMBIO v23: rediseño paso 5 — Inicio
+    const APP_BUILD = { version: 'v24', date: '23 dic 2026 · 16:43' }; // CAMBIO v24: rediseño paso 6 — Config
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -4848,9 +5214,9 @@
     async function buscarActualizacion() {
       const reg = window._swReg;
       const btn = document.getElementById('btn-buscar-update');
-      const _orig = btn ? btn.textContent : '';
-      if (btn) { btn.disabled = true; btn.textContent = '🔄 Buscando...'; }
-      const _restore = () => { if (btn) { btn.disabled = false; btn.textContent = _orig || '🔄 Buscar actualización'; } };
+      const _txt = btn && btn.lastElementChild; // CAMBIO v24: cambia solo el texto; el ícono se queda
+      if (btn) { btn.disabled = true; _txt.textContent = 'Buscando…'; }
+      const _restore = () => { if (btn) { btn.disabled = false; _txt.textContent = 'Buscar actualización'; } };
       if (!reg) {
         _restore();
         showConfirm('ℹ️', 'Modo navegador', 'La app no tiene el service worker activo (o es un navegador normal). Recarga la página para traer la última versión.', 'Entendido', () => { });
@@ -6119,6 +6485,15 @@
       cambiar:    '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
       borrar:     '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
       reloj:      '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+      // CAMBIO v24 (rediseño paso 6)
+      perfil:     '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+      apariencia: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+      datos:      '<path d="M12 4v11M7.5 11L12 15.5 16.5 11"/><path d="M4 17v3h16v-3"/>',
+      telefono:   '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+      mas:        '<path d="M12 5v14M5 12h14"/>',
+      aviso:      '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+      info:       '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+      agua:       '<path d="M12 3.5c3.5 4.5 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.5-6 6-10.5z"/>',
       // Indicaciones de ejecución: misma clave que EXEC_LABELS
       NOR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
       APR: '<path d="M12 20V4M6 10l6-6 6 6"/>',
@@ -6188,6 +6563,16 @@
       </div>`;
     }
 
+    // CAMBIO v24 (rediseño paso 6): marca la opción elegida de un selector de Config: la clase y aria-pressed van juntas.
+    //   dato: el data-* de sus botones que se compara con valor.
+    function _marcarOpcion(sel, dato, valor) {
+      document.querySelectorAll(sel).forEach(b => {
+        const elegida = b.dataset[dato] === String(valor);
+        b.classList.toggle('active', elegida);
+        b.setAttribute('aria-pressed', elegida);
+      });
+    }
+
     // FIX: setFontSize ahora actualiza --fs-zoom en :root para escalar TODO el texto
     // vía zoom en body. Valores válidos: 'small'|'normal'|'large'. Cualquier otro → 'normal'.
     // El cambio es inmediato sin recargar. Al arrancar, loadApariencia() llama a setFontSize()
@@ -6203,9 +6588,7 @@
       document.documentElement.style.setProperty('--fs-zoom', mapaZoom[s]);
       document.documentElement.dataset.letra = s; // CAMBIO v17: el CSS ajusta la tabla de series con letra grande
       localStorage.setItem('b5-font-size', s);
-      document.querySelectorAll('#cfg-font-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.size === s);
-      });
+      _marcarOpcion('#cfg-font-seg button', 'size', s);
       // FIX scroll/sticky (Grupo 1): el zoom del body escala visualmente la bottom-nav, pero
       //   offsetHeight no refleja ese escalado. Re-medimos --nav-h aplicando el factor de zoom
       //   para que calc(100dvh - var(--nav-h)) no descuadre y la nav no quede tapada/fuera.
@@ -6223,9 +6606,7 @@
       const _metaTheme = document.querySelector('meta[name="theme-color"]');
       if (_metaTheme) _metaTheme.setAttribute('content', vars['--bg']);
       localStorage.setItem('b5-theme', theme);
-      document.querySelectorAll('.cfg-theme-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.theme === theme);
-      });
+      _marcarOpcion('.cfg-theme-btn', 'theme', theme);
       const accent = localStorage.getItem('b5-accent') || '#f43f5e';
       _applyAccentVars(accent); // FIX: también --acc-rgb y --acc-bg (antes el tinte salía siempre rosa)
     }
@@ -6249,19 +6630,32 @@
       root.setProperty('--acc-rgb', r + ',' + g + ',' + b);
       root.setProperty('--acc-tint', tint);
       root.setProperty('--acc-bg', tint);
+      _pintarMuestras(rowKey, theme);
+    }
+
+    // CAMBIO v24 (rediseño paso 6): muestras de Config → Apariencia. Cada miniatura lleva los colores de su propio tema (TEMAS)
+    //   y el relleno del acento en él; cada círculo, el relleno de su color en el tema activo.
+    function _pintarMuestras(acento, tema) {
+      document.querySelectorAll('.cfg-mini').forEach(m => {
+        const t = m.dataset.tema, tokens = { ...TEMAS[t], '--acc-fill': ACENTOS[acento][t][1] };
+        Object.entries(tokens).forEach(([k, v]) => m.style.setProperty(k, v));
+      });
+      document.querySelectorAll('.cfg-accent-dot').forEach(d => d.style.setProperty('--tono', ACENTOS[d.dataset.accent][tema][1]));
     }
 
     function setAccent(hex) {
       _applyAccentVars(hex); // FIX: --acc + --acc-rgb + --acc-bg
       localStorage.setItem('b5-accent', hex);
-      document.querySelectorAll('.cfg-accent-dot').forEach(d => {
-        d.classList.toggle('active', d.dataset.accent === hex);
-      });
+      _marcarOpcion('.cfg-accent-dot', 'accent', hex);
     }
 
     function toggleCfgSection(id) {
       const sec = document.getElementById('cfg-sec-' + id);
-      if (sec) sec.classList.toggle('open');
+      if (!sec) return;
+      // CAMBIO v24: aria-expanded en el encabezado; lo que se abre queda a la vista aunque esté al final de la pantalla.
+      const abierta = sec.classList.toggle('open');
+      sec.querySelector('.cfg-header').setAttribute('aria-expanded', abierta);
+      if (abierta) sec.scrollIntoView({ block: 'nearest' });
     }
 
     let _wakeLock = null;
@@ -6290,27 +6684,23 @@
       if (on) { requestWakeLock(); } else { releaseWakeLock(); }
     }
 
-    // Lista las tarjetas de cada perfil disponible. La activa se marca con un check.
+    // Lista los perfiles disponibles. CAMBIO v24 (rediseño paso 6): una fila por perfil; la del activo, con ✓.
     function _loadProfileSection() {
       const list = document.getElementById('cfg-profile-list');
       if (!list) return;
       const activeId = getActiveProfileId();
-      const items = Object.keys(PROFILES_DEFAULT).map(id => {
-        const p = PROFILES_DEFAULT[id];
-        const isActive = id === activeId;
-        const borderColor = isActive ? 'var(--acc)' : 'var(--bd)';
-        const bgColor = isActive ? 'var(--acc-bg, rgba(244,63,94,0.08))' : 'transparent';
-        const checkmark = isActive ? '<span style="color:var(--acc);font-weight:800;">✓</span>' : '<span style="color:var(--t3);">○</span>';
-        const sub = (id === 'jimena' ? 'Plan inicial' : 'PPL×2') + ' · 1RM desde tus registros'; // CAMBIO registros-1 (v12): mismo motor para los dos
-        return `<button onclick="switchProfile('${id}')" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:${bgColor};border:1px solid ${borderColor};border-radius:10px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--t1);">
-          <div>
-            <div style="font-size:14px;font-weight:700;">${p.name}</div>
-            <div style="font-size:11px;color:var(--t3);margin-top:2px;">${sub}</div>
-          </div>
-          <div style="font-size:18px;">${checkmark}</div>
+      document.getElementById('cfg-perfil-activo').textContent = getActiveProfile().name; // CAMBIO v24: se ve cuál es sin abrir la sección
+      list.innerHTML = Object.keys(PROFILES_DEFAULT).map(id => {
+        const activo = id === activeId;
+        const sub = (id === 'jimena' ? 'Plan inicial' : 'PPL × 2') + ', 1RM desde tus registros'; // CAMBIO registros-1 (v12): mismo motor para los dos
+        return `<button class="cfg-perfil${activo ? ' active' : ''}" onclick="switchProfile('${id}')" aria-pressed="${activo}">
+          <span class="cfg-txt">
+            <span class="cfg-row-label">${_escHtml(PROFILES_DEFAULT[id].name)}</span>
+            <span class="cfg-row-sub">${sub}</span>
+          </span>
+          ${activo ? `<span class="hecho-ico">${_icon('hecha', 20, 3)}</span>` : ''}
         </button>`;
       }).join('');
-      list.innerHTML = items;
       // CAMBIO P3-NIVEL-3: sincronizar el selector de nivel con el perfil activo.
       //   _loadProfileSection se llama en arranque y en switchProfile → el segmento
       //   siempre refleja el nivel del perfil recién cargado.
@@ -6322,9 +6712,7 @@
     //   que el usuario elija otro nivel.
     function _syncProfileLevelSeg() {
       const lvl = (typeof getActiveProfile === 'function') ? (getActiveProfile().level || 'I') : 'I';
-      document.querySelectorAll('#cfg-level-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.level === lvl);
-      });
+      _marcarOpcion('#cfg-level-seg button', 'level', lvl);
     }
 
     // CAMBIO P3-NIVEL-5: setea el nivel del perfil activo y lo persiste.
@@ -6368,23 +6756,12 @@
       const accent = localStorage.getItem('b5-accent') || '#f43f5e';
       setAccent(accent);
 
-      // Safari iOS no soporta la API — mostrar aviso en lugar del toggle
-      const wlControl = document.getElementById('cfg-wakelock-control');
-      const wlSub = document.getElementById('cfg-wakelock-sub');
-      if (!('wakeLock' in navigator)) {
-        // Sin soporte: mostrar texto gris, sin toggle
-        if (wlSub) wlSub.textContent = 'No disponible en este navegador';
-        if (wlControl) wlControl.innerHTML =
-          '<span style="font-size:12px;color:var(--t3);font-style:italic;">No disponible</span>';
-      } else {
-        // Con soporte: inyectar toggle funcional
-        const wlOn = localStorage.getItem('b5-wake-lock') === 'on';
-        if (wlControl) wlControl.innerHTML =
-          `<label class="cfg-toggle">
-            <input type="checkbox" id="cfg-wakelock-toggle" ${wlOn ? 'checked' : ''} onchange="setWakeLock(this.checked)">
-            <div class="cfg-toggle-track"></div>
-          </label>`;
-      }
+      // Pantalla encendida: sin la API (Safari viejo), el interruptor sale apagado y el texto lo dice.
+      // CAMBIO v24: el interruptor vive en el HTML, como los demás; aquí solo se pone su estado.
+      const wl = document.getElementById('cfg-wakelock-toggle'), conWl = 'wakeLock' in navigator;
+      wl.disabled = !conWl;
+      wl.checked = conWl && localStorage.getItem('b5-wake-lock') === 'on';
+      if (!conWl) document.getElementById('cfg-wakelock-sub').textContent = 'No disponible en este navegador.';
     }
 
     // ═══ CONFIGURACIÓN — TEMPORIZADORES Y ENTRENAMIENTO (Grupo 2) ══════════════
@@ -6408,9 +6785,7 @@
     function setRestDefault(secs) {
       _restDefault = secs;
       localStorage.setItem('b5-rest-default', String(secs));
-      document.querySelectorAll('.cfg-rest-btn').forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.rest, 10) === secs);
-      });
+      _marcarOpcion('#cfg-rest-seg button', 'rest', secs);
     }
 
     // ── Funciones de sonido ───────────────────────────────────────────────────
@@ -6418,15 +6793,13 @@
       _soundOn = on;
       localStorage.setItem('b5-sound-on', String(on));
       const typeRow = document.getElementById('cfg-sound-type-row');
-      if (typeRow) typeRow.style.display = on ? 'block' : 'none';
+      if (typeRow) typeRow.style.display = on ? '' : 'none';
     }
 
     function setSoundType(type) {
       _soundType = type;
       localStorage.setItem('b5-sound-type', type);
-      document.querySelectorAll('#cfg-sound-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.stype === type);
-      });
+      _marcarOpcion('#cfg-sound-seg button', 'stype', type);
     }
 
     // ── Función de vibración ─────────────────────────────────────────────────
@@ -6469,15 +6842,17 @@
     let _irRevertFn = null; // función que restaura el valor anterior en la UI
     let _irTipo = null;
 
+    // CAMBIO v24 (rediseño paso 6): icon es un nombre de ICONOS (antes, un emoji) y las líneas «• …» del cuerpo salen como lista.
     function showInfoRevertModal(icon, titulo, cuerpo, applyFn, revertFn, tipo) {
       _irApplyFn  = applyFn;
       _irRevertFn = revertFn;
       _irTipo = tipo || null;
-      document.getElementById('ir-icon').textContent  = icon;
+      document.getElementById('ir-icon').innerHTML = _icon(icon, 24);
       document.getElementById('ir-title').textContent = titulo;
-      document.getElementById('ir-body').textContent  = cuerpo;
-      const btnDetalle = document.getElementById('ir-detail-btn');
-      btnDetalle.style.display = tipo ? 'block' : 'none';
+      const [texto, ...puntos] = cuerpo.split('\n• ');
+      document.getElementById('ir-body').innerHTML = `<p>${_escHtml(texto)}</p>`
+        + (puntos.length ? `<ul class="form-lista">${puntos.map(p => `<li>${_escHtml(p)}</li>`).join('')}</ul>` : '');
+      document.getElementById('ir-detail-btn').style.display = tipo ? '' : 'none';
       document.getElementById('info-revert-modal').style.display = 'flex';
     }
 
@@ -6506,26 +6881,27 @@
       document.getElementById('detail-sheet').style.display = 'none';
     }
 
+    // CAMBIO v24 (rediseño paso 6): los mismos datos de siempre, en bloques (.det) y filas (.cfg-dia) en vez de tablas con estilos en línea.
     function openDetailSheet(tipo) {
       if (!tipo) return;
 
-      const sheet  = document.getElementById('detail-sheet');
-      const titulo = document.getElementById('ds-title');
-      const subtit = document.getElementById('ds-subtitle');
-      const cont   = document.getElementById('ds-content');
-
-      const estiloTabla = `width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;`;
-      const estiloTh    = `background:var(--s2);color:var(--t3);font-size:11px;letter-spacing:.5px;
-                           padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);`;
-      const estiloTd    = `padding:9px 10px;border-bottom:1px solid var(--bd);color:var(--t1);
-                           vertical-align:top;`;
-      const estiloTdAcc = `padding:9px 10px;border-bottom:1px solid var(--bd);color:var(--acc);
-                           font-weight:700;vertical-align:top;`;
-      const estiloFilaAct = `background:rgba(var(--acc-rgb,244,63,94),.08);`;
+      const cont = document.getElementById('ds-content');
+      const pinta = (titulo, subtitulo, html, ...notas) => {
+        document.getElementById('ds-title').textContent = titulo;
+        document.getElementById('ds-subtitle').textContent = subtitulo;
+        cont.innerHTML = html + notas.map(t => `<p class="det-nota">${t}</p>`).join('');
+      };
+      // marca: «Actual» o «Elegido» en el que está en uso; '' en los demás.
+      const bloque = (nombre, dato, marca, cuerpo) => `<section class="det${marca ? ' actual' : ''}">
+        <div class="tarj-fila">
+          <h3 class="det-tit">${nombre}${marca ? `<span class="chip chip-acc">${marca}</span>` : ''}</h3>
+          <p class="tarj-dato">${dato}</p>
+        </div>
+        ${cuerpo}
+      </section>`;
 
       // ── Contenido: FASE ─────────────────────────────────────────────────
       if (tipo === 'fase') {
-        titulo.textContent = '📊 Fases de entrenamiento';
         // FIX: F6/A1 — la lista de principales se deriva del perfil activo (slots con 1RM en
         //   ORM_DATA). Para un perfil sin 1RM (Jimena, ormData:{}) no hay pesos de referencia,
         //   así que el subtítulo no promete "pesos" que no existen (sin texto colgando).
@@ -6548,12 +6924,10 @@
           } catch { live = null; }
           if (!(live > 0)) return;
           _vistos.add(key);
-          ejerciciosTabla.push({ name: r.name, unit: (_orig && ORM_DATA[e.id] && ORM_DATA[e.id].unit) || 'kg', ranges: _regenRangesFromOrm(live) });
+          const resto = ((_orig && ORM_DATA[e.id] && ORM_DATA[e.id].unit) || 'kg').replace(/^kg\s*/, ''); // «con barra», «en máquina»…
+          ejerciciosTabla.push({ name: r.name, unit: resto ? ' ' + (UNIDAD_TXT[resto] || resto) : '', ranges: _regenRangesFromOrm(live) });
         }));
         const _tieneOrm = ejerciciosTabla.length > 0;
-        subtit.textContent = _tieneOrm
-          ? 'Pesos de referencia de tus ejercicios principales'
-          : 'Repeticiones objetivo por fase';
 
         // FIX: F6/A1 — la fila activa viene de la MISMA fuente por-TRABAJO que el resto de la app
         //   (_currentPhaseKey: respeta el override manual user-phase y, si no, usa getCurrentPhase()
@@ -6564,183 +6938,72 @@
         // FIX: F6/A1 — las fases (label/reps/semanas) se leen de PHASES (fuente única) en vez de
         //   duplicarlas aquí. La lista hardcodeada estaba desfasada (drift): decía hyp "Sem 3-4 / 8-12"
         //   y str "Sem 5-6 / 4-6", cuando PHASES define hyp [3,5]/"8-10" y str [6]/"5-7".
-        const fases = PHASES.map(p => ({
-          key: p.key,
-          label: p.name,
-          reps: p.reps,
-          semanas: p.weeks[0] === p.weeks[1] ? `Sem. ${p.weeks[0]}` : `Sem. ${p.weeks[0]}-${p.weeks[1]}`,
-        }));
-
-        let filasHtml = fases.map(f => {
-          const esActiva = (faseActiva === f.key);
-          const fila = esActiva ? `style="${estiloFilaAct}"` : '';
-          const marcador = esActiva ? ' ✓' : '';
-
-          const pesosHtml = ejerciciosTabla.map(row => {
-            const rango = row.ranges[f.key];
+        const html = PHASES.map(p => {
+          const [ini, fin] = p.weeks;
+          const pesos = ejerciciosTabla.map(x => {
+            const rango = x.ranges[p.key];
             if (!rango) return ''; // FIX: F6/A1 — defensa si una entrada de ORM no tiene esta fase
-            return `<div style="font-size:11px;color:var(--t2);margin-top:2px;">
-              ${row.name}: <strong style="color:var(--t1);">${rango[0]}–${rango[1]} ${row.unit}</strong>
-            </div>`;
+            return `<li><span>${_escHtml(x.name)}</span><b><span>${_kgRangeTxt({ lo: rango[0], hi: rango[1] })} kg</span>${x.unit}</b></li>`;
           }).join('');
-
-          return `<tr ${fila}>
-            <td style="${estiloTd}">
-              <strong style="color:${esActiva ? 'var(--acc)' : 'var(--t1)'};">${f.label}${marcador}</strong>
-              <div style="font-size:11px;color:var(--t3);">${f.semanas}</div>
-            </td>
-            <td style="${estiloTd}">
-              <strong>${f.reps} reps</strong>
-              ${pesosHtml}
-            </td>
-          </tr>`;
+          return bloque(p.name, ini === fin ? `Semana ${ini}` : `Semanas ${ini} ${fin - ini > 1 ? 'a' : 'y'} ${fin}`, p.key === faseActiva ? 'Actual' : '',
+            `<p class="det-dato">${_repsTxt(p.reps)} al ${_pctTxt(p)} de tu 1RM</p>${pesos ? `<ul class="det-pesos">${pesos}</ul>` : ''}`);
         }).join('');
 
-        cont.innerHTML = `
-          <table style="${estiloTabla}">
-            <thead>
-              <tr>
-                <th style="${estiloTh}">FASE</th>
-                <th style="${estiloTh}">REPS · PESOS GUÍA</th>
-              </tr>
-            </thead>
-            <tbody>${filasHtml}</tbody>
-          </table>
-          <div style="font-size:11px;color:var(--t3);margin-top:8px;line-height:1.6;">
-            ${_tieneOrm
-              ? 'Los pesos son rangos aproximados según el 1RM que calculan tus registros. La progresión real se ajusta con doble progresión.'
-              : 'Estos son los rangos de repeticiones por fase. Cuando registres tus series aparecerán aquí los pesos guía.'}
-            Si estás en modo Auto, la fase cambia automáticamente al avanzar las semanas del ciclo.
-          </div>
-          <!-- CAMBIO BOOTSTRAP-5: leyenda informativa. No condiciona el cálculo, solo informa.
-               Aplica a ambos perfiles (el 1RM de Braulio también se actualiza así). -->
-          <div style="font-size:11px;color:var(--t3);margin-top:6px;font-style:italic;line-height:1.6;">
-            Tu 1RM se actualiza automáticamente cuando registras series pesadas de 3-7 reps (normalmente en la fase de fuerza del ciclo).
-          </div>
-        `;
+        pinta('Fases de entrenamiento', _tieneOrm ? 'Reps y pesos de referencia de tus ejercicios principales.' : 'Reps de cada fase.', html,
+          (_tieneOrm
+            ? 'Los pesos son rangos aproximados según el 1RM que calculan tus registros. La progresión real se ajusta con doble progresión.'
+            : 'Cuando registres tus series aparecerán aquí los pesos guía.')
+            + ' En Auto, la fase cambia sola al avanzar las semanas del ciclo.',
+          // CAMBIO BOOTSTRAP-5: leyenda informativa. No condiciona el cálculo, solo informa.
+          'Tu 1RM guardado se actualiza al iniciar un ciclo, con tus series pesadas de 3–7 reps (lo normal en la fase de Fuerza).');
       }
 
       // ── Contenido: DÍAS POR SEMANA ───────────────────────────────────────
       else if (tipo === 'dias') {
-        titulo.textContent = '📅 Días del split';
-        subtit.textContent = `Con ${_daysWeek} días activos quedaría así:`;
-
         let diasActivos = null;
         try { diasActivos = JSON.parse(localStorage.getItem(_pkey('active-days')) || 'null'); } catch { }
 
         // Si no hay selección guardada, los primeros _daysWeek días son los activos
         // FIX: F3 — "completo" = _daysWeek alcanza los días entrenables del perfil (no 6 fijo).
         //   Un día sin ejercicios (ej. Día 5 "Pecho" de Jimena) nunca se marca activo.
-        const _maxDiasInfo = _trainableDaysCount();
+        const completo = _daysWeek >= _trainableDaysCount();
         const esActivo = (d) => {
           const entrenable = d.exercises && d.exercises.length > 0;
           if (!entrenable) return false;
-          if (_daysWeek >= _maxDiasInfo) return true;
+          if (completo) return true;
           if (diasActivos) return diasActivos.includes(d.id);
           return d.id <= _daysWeek;
         };
 
-        const filasHtml = DAYS.map(d => {
-          const activo  = esActivo(d);
-          const fila    = activo ? '' : `style="opacity:.45;"`;
-          const estado  = activo
-            ? `<span style="color:#22c55e;font-size:11px;font-weight:700;">ACTIVO</span>`
-            : `<span style="color:var(--t3);font-size:11px;">OMITIDO</span>`;
-
-          return `<tr ${fila}>
-            <td style="${estiloTd}">
-              <span style="display:inline-block;width:8px;height:8px;border-radius:50%;
-                           background:${d.color};margin-right:6px;vertical-align:middle;"></span>
-              <strong>${d.num}</strong> — ${d.name}
-              <div style="font-size:11px;color:var(--t3);margin-top:2px;">${d.focus}</div>
-            </td>
-            <td style="${estiloTd};text-align:right;">${estado}</td>
-          </tr>`;
-        }).join('');
-
-        cont.innerHTML = `
-          <table style="${estiloTabla}">
-            <thead>
-              <tr>
-                <th style="${estiloTh}">DÍA · MÚSCULOS</th>
-                <th style="${estiloTh};text-align:right;">ESTADO</th>
-              </tr>
-            </thead>
-            <tbody>${filasHtml}</tbody>
-          </table>
-          <div style="font-size:11px;color:var(--t3);margin-top:8px;line-height:1.6;">
-            Los días omitidos se saltan en la rotación. Al pulsar "Entendido" podrás elegir exactamente cuáles conservar.
-          </div>
-        `;
+        pinta('Días de tu rutina', `Con ${_daysWeek} días por semana quedaría así.`, `<ul class="det-dias">${DAYS.map(d => {
+          const activo = esActivo(d);
+          return `<li class="cfg-dia${activo ? '' : ' omitido'}">
+            <span class="day-disc day-disc-md" style="--day:${d.color}">${d.id}</span>
+            <div class="cfg-txt">
+              <p class="cfg-row-label">${_escHtml(d.name)}</p>
+              <p class="cfg-row-sub">${_escHtml(_focoTxt(d))}</p>
+            </div>
+            <span class="tarj-dato">${activo ? 'Activo' : 'Omitido'}</span>
+          </li>`;
+        }).join('')}</ul>`,
+          completo ? 'Entrenas todos los días de tu rutina, en orden.'
+            : 'Los días omitidos se saltan en la rotación. Al tocar «Entendido» eliges cuáles se quedan.');
       }
 
       // ── Contenido: OBJETIVO PRINCIPAL ───────────────────────────────────
       else if (tipo === 'objetivo') {
-        titulo.textContent = '🎯 Objetivos disponibles';
-        subtit.textContent = 'Cómo cambian tus rangos de repeticiones';
-
         const objetivos = [
-          {
-            key:       'volumen',
-            label:     'Volumen 💪',
-            reps:      '10-15',
-            intensidad:'Moderada',
-            enfoque:   'Masa muscular e hipertrofia con alto volumen de series',
-          },
-          {
-            key:       'fuerza',
-            label:     'Fuerza ⚡',
-            reps:      '4-6',
-            intensidad:'Alta',
-            enfoque:   'Cargas máximas, pocos reps. Desarrolla fuerza funcional',
-          },
-          {
-            key:       'definicion',
-            label:     'Definición 🔥',
-            reps:      '15-20',
-            intensidad:'Moderada-baja',
-            enfoque:   'Alta resistencia y poco descanso. Quema y densidad muscular',
-          },
+          { key: 'volumen', reps: '10-15', intensidad: 'moderada', enfoque: 'Masa muscular e hipertrofia con alto volumen de series.' },
+          { key: 'definicion', reps: '15-20', intensidad: 'moderada-baja', enfoque: 'Alta resistencia y poco descanso. Quema y densidad muscular.' },
+          { key: 'fuerza', reps: '4-6', intensidad: 'alta', enfoque: 'Cargas máximas, pocas reps. Desarrolla fuerza funcional.' },
         ];
-
-        const filasHtml = objetivos.map(o => {
-          const esActivo = (_userGoal === o.key);
-          const fila = esActivo ? `style="${estiloFilaAct}"` : '';
-          const marcador = esActivo ? ' ✓' : '';
-
-          return `<tr ${fila}>
-            <td style="${estiloTd}">
-              <strong style="color:${esActivo ? 'var(--acc)' : 'var(--t1)'};">${o.label}${marcador}</strong>
-            </td>
-            <td style="${estiloTd}"><strong>${o.reps}</strong></td>
-            <td style="${estiloTd};color:var(--t2);">${o.intensidad}</td>
-          </tr>
-          <tr>
-            <td colspan="3"
-              style="padding:0 10px 10px;font-size:11px;color:var(--t3);border-bottom:1px solid var(--bd);">
-              ${o.enfoque}
-            </td>
-          </tr>`;
-        }).join('');
-
-        cont.innerHTML = `
-          <table style="${estiloTabla}">
-            <thead>
-              <tr>
-                <th style="${estiloTh}">OBJETIVO</th>
-                <th style="${estiloTh}">REPS</th>
-                <th style="${estiloTh}">INTENSIDAD</th>
-              </tr>
-            </thead>
-            <tbody>${filasHtml}</tbody>
-          </table>
-          <div style="font-size:11px;color:var(--t3);margin-top:8px;line-height:1.6;">
-            El objetivo cambia los rangos de reps sugeridos. Los pesos se ajustan automáticamente en la siguiente sesión.
-          </div>
-        `;
+        pinta('Objetivos', 'Cómo se entrena cada uno.', objetivos.map(o => bloque(GOAL_LABELS[o.key], `Intensidad ${o.intensidad}`,
+          _userGoal === o.key ? 'Elegido' : '', `<p class="det-dato">${_repsTxt(o.reps)}</p><p class="cfg-row-sub">${o.enfoque}</p>`)).join(''),
+          'Es una guía general. Tus reps salen de la fase y de cada ejercicio, y tus pesos, de tus registros: el objetivo no los cambia.');
       }
 
-      sheet.style.display = 'flex';
+      document.getElementById('detail-sheet').style.display = 'flex';
+      cont.scrollTop = 0; // la hoja es la misma para los tres: siempre abre desde arriba
     }
 
     // (para marcar la fila activa en el detail-sheet de fase)
@@ -6772,9 +7035,7 @@
       const vaAAcumulacion = (phase === 'acc');
 
       _userPhase = phase;
-      document.querySelectorAll('#cfg-phase-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.phase === phase);
-      });
+      _marcarOpcion('#cfg-phase-seg button', 'phase', phase);
 
       const nombreFase = PHASE_LABELS[phase] || phase;
       // CAMBIO 9 (UX): texto específico al ENTRAR a deload — explica qué cambia en
@@ -6782,11 +7043,11 @@
       //   mantiene el texto genérico original.
       let cuerpo;
       if (phase === '' ) {
-        cuerpo = 'Los pesos y rangos volverán a calcularse automáticamente según la semana actual de tu ciclo.';
+        cuerpo = 'Los pesos y las reps volverán a calcularse según la semana de tu ciclo.';
       } else if (phase === 'dl' && faseAnterior !== 'dl') {
-        cuerpo = 'Semana de descarga. En tu próximo entreno verás:\n• Pesos al 50-55% en todos los ejercicios con peso\n• 12-15 reps · RIR 4-5 (sin fallo, 4-5 en reserva)\n• Descansos reducidos: 90s compuestos · 60s aislamientos · 45s entre rondas de superset\n• Planchas y caminata al 70% del tiempo habitual\n• La doble progresión queda pausada hasta que salgas de descarga';
+        cuerpo = 'Semana de descarga. En tu próximo entreno verás:\n• Pesos al 50–55 % en todos los ejercicios con peso\n• 12–15 reps con RIR 4–5 (sin fallo, 4 o 5 en reserva)\n• Descansos más cortos: 90 s en compuestos, 60 s en aislamientos y 45 s entre rondas de superset\n• Planchas y caminata al 70 % del tiempo habitual\n• La doble progresión en pausa hasta que salgas de la descarga';
       } else {
-        cuerpo = `Verás pesos y rangos de la fase ${nombreFase} en tu próximo entrenamiento. Tu ciclo de semanas sigue corriendo — si seleccionas 'Auto' en el futuro, retomará la fase que corresponda por semana.`;
+        cuerpo = `Verás los pesos y las reps de ${nombreFase} en tu próximo entreno. Tu ciclo sigue corriendo: si después eliges «Auto», retoma la fase que toque esa semana.`;
       }
 
       const aplicar = () => {
@@ -6809,9 +7070,7 @@
 
       const revertir = () => {
         _userPhase = faseAnterior;
-        document.querySelectorAll('#cfg-phase-seg button').forEach(b => {
-          b.classList.toggle('active', b.dataset.phase === faseAnterior);
-        });
+        _marcarOpcion('#cfg-phase-seg button', 'phase', faseAnterior);
       };
 
       // CAMBIO 9: si la transición es deload → acumulación, mostrar modal de
@@ -6836,17 +7095,13 @@
         return;
       }
 
-      showInfoRevertModal('📊', 'Fase actualizada', cuerpo, aplicar, revertir, 'fase');
+      showInfoRevertModal('entrenar', 'Fase actualizada', cuerpo, aplicar, revertir, 'fase');
     }
 
     function setUnitFromConfig(unit) {
       _unitMode = unit;
       localStorage.setItem('b5-unit', unit);
-      document.querySelectorAll('#cfg-unit-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.unit === unit);
-      });
-      const btn = document.getElementById('unit-toggle-btn');
-      if (btn) btn.textContent = _unitMode;
+      _marcarOpcion('#cfg-unit-seg button', 'unit', unit); // el chip de la tabla lo repinta renderWorkout al volver al entreno
     }
 
     function setDaysWeek(days) {
@@ -6854,16 +7109,14 @@
       const maxDias = _trainableDaysCount(); // FIX: F3 — días entrenables del perfil activo
 
       _daysWeek = days;
-      document.querySelectorAll('#cfg-days-seg button').forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.days, 10) === days);
-      });
+      _marcarOpcion('#cfg-days-seg button', 'days', days);
 
       // FIX: F3 — "completo" ya no es "=== 6": es alcanzar todos los días entrenables del perfil
       //   (Braulio 6, Jimena 5). El texto se arma con ese número, nunca con un 6 literal.
       const esCompleto = days >= maxDias;
       const cuerpo = esCompleto
-        ? `Usarás los ${maxDias} días entrenables de tu rutina en orden. Los días omitidos anteriormente se olvidan.`
-        : `Elegiste ${days} días. A continuación elige cuáles días quieres mantener activos.`;
+        ? `Usarás los ${maxDias} días de tu rutina, en orden. Los que habías omitido vuelven a contar.`
+        : `Tu semana queda en ${days} días. Al tocar «Entendido» eliges cuáles se quedan activos.`;
 
       const aplicar = () => {
         localStorage.setItem(_pkey('days-week'), String(days));
@@ -6877,12 +7130,10 @@
 
       const revertir = () => {
         _daysWeek = diasAnteriores;
-        document.querySelectorAll('#cfg-days-seg button').forEach(b => {
-          b.classList.toggle('active', parseInt(b.dataset.days, 10) === diasAnteriores);
-        });
+        _marcarOpcion('#cfg-days-seg button', 'days', diasAnteriores);
       };
 
-      showInfoRevertModal('📅', 'Días por semana', cuerpo, aplicar, revertir, 'dias');
+      showInfoRevertModal('calendario', 'Días por semana', cuerpo, aplicar, revertir, 'dias');
     }
 
     // ═══ MODAL PICKER DE DÍAS ACTIVOS ════════════════════════════════════════
@@ -6896,50 +7147,37 @@
         prevActivos = JSON.parse(localStorage.getItem(_pkey('active-days')) || 'null');
       } catch { prevActivos = null; }
 
-      const lista = document.getElementById('dp-days-list');
-      lista.innerHTML = '';
       // FIX: F3 — solo se listan los días ENTRENABLES del perfil. Un día con exercises:[]
       //   (ej. Día 5 "Pecho" de Jimena) no es seleccionable: no puede formar parte de la rotación.
       const _diasEntrenables = DAYS.filter(d => d.exercises && d.exercises.length > 0);
-      _diasEntrenables.forEach(d => {
-        const marcado = prevActivos
-          ? prevActivos.includes(d.id)
-          : d.id <= targetDays;
-
-        const fila = document.createElement('label');
-        fila.style.cssText = `
-          display:flex;align-items:center;gap:12px;padding:12px 14px;
-          background:var(--s2);border-radius:10px;margin-bottom:8px;
-          border:1px solid var(--bd);cursor:pointer;
-        `;
-        // CAMBIO v16: accent-color del checkbox → --acc-fill (relleno de acento)
-        fila.innerHTML = `
-          <input type="checkbox" data-dayid="${d.id}" ${marcado ? 'checked' : ''}
-            style="width:18px;height:18px;accent-color:var(--acc-fill);flex-shrink:0;"
-            onchange="actualizarContadorDias()">
-          <span style="width:8px;height:8px;border-radius:50%;background:${d.color};flex-shrink:0;"></span>
-          <div style="flex:1;">
-            <div style="font-size:13px;font-weight:700;">${d.num} — ${d.name}</div>
-            <div style="font-size:11px;color:var(--t3);">${d.focus}</div>
-          </div>
-        `;
-        lista.appendChild(fila);
-      });
+      // CAMBIO v24 (rediseño paso 6): una fila por día con su disco y su casilla.
+      document.getElementById('dp-days-list').innerHTML = _diasEntrenables.map(d => {
+        const marcado = prevActivos ? prevActivos.includes(d.id) : d.id <= targetDays;
+        return `<label class="cfg-dia">
+          <span class="day-disc day-disc-md" style="--day:${d.color}" aria-hidden="true">${d.id}</span>
+          <span class="cfg-txt">
+            <span class="cfg-row-label">${_escHtml(d.name)}</span>
+            <span class="cfg-row-sub">${_escHtml(_focoTxt(d))}</span>
+          </span>
+          <span class="casilla"><input type="checkbox" data-dayid="${d.id}" ${marcado ? 'checked' : ''} onchange="actualizarContadorDias()">${_icon('hecha', 18, 3)}</span>
+        </label>`;
+      }).join('');
 
       document.getElementById('dp-title').textContent = `Elige ${targetDays} días activos`;
       document.getElementById('dp-subtitle').textContent =
-        `Selecciona exactamente ${targetDays} de tus ${_diasEntrenables.length} días entrenables. Los demás serán omitidos en la rotación.`; // FIX: F3 — sin "6" literal
+        `Marca ${targetDays} de tus ${_diasEntrenables.length} días. Los demás se saltan en la rotación.`; // FIX: F3 — sin "6" literal
 
       document.getElementById('dp-warning').style.display = 'none';
 
       document.getElementById('days-picker-modal').style.display = 'flex';
+      document.getElementById('dp-days-list').scrollTop = 0;
     }
 
     function actualizarContadorDias() {
       const total = document.querySelectorAll('#dp-days-list input[type=checkbox]:checked').length;
       const aviso = document.getElementById('dp-warning');
       if (total !== _dpTargetDays) {
-        aviso.textContent = `Debes seleccionar exactamente ${_dpTargetDays} días (llevas ${total})`;
+        aviso.textContent = `Marca exactamente ${_dpTargetDays} días (llevas ${total}).`;
         aviso.style.display = 'block';
       } else {
         aviso.style.display = 'none';
@@ -6952,7 +7190,7 @@
 
       if (seleccionados.length !== _dpTargetDays) {
         const aviso = document.getElementById('dp-warning');
-        aviso.textContent = `Debes seleccionar exactamente ${_dpTargetDays} días (llevas ${seleccionados.length})`;
+        aviso.textContent = `Marca exactamente ${_dpTargetDays} días (llevas ${seleccionados.length}).`;
         aviso.style.display = 'block';
         return; // no cerrar el modal
       }
@@ -6968,42 +7206,31 @@
       document.getElementById('days-picker-modal').style.display = 'none';
       const guardado = _daysPerWeek(); // FIX: F3 — derivado del perfil (default = días entrenables), no 6
       _daysWeek = guardado;
-      document.querySelectorAll('#cfg-days-seg button').forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.days, 10) === guardado);
-      });
+      _marcarOpcion('#cfg-days-seg button', 'days', guardado);
     }
     // ═══ FIN MODAL PICKER DE DÍAS ACTIVOS ════════════════════════════════════
 
-    // ── Carga inicial del Grupo 2 ─────────────────────────────────────────────
+    // ── Carga del Grupo 2: al arrancar, al cambiar de perfil y (CAMBIO v24) al abrir Config ──
     function loadConfigGrupo2() {
-      document.querySelectorAll('.cfg-rest-btn').forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.rest, 10) === _restDefault);
-      });
+      _marcarOpcion('#cfg-rest-seg button', 'rest', _restDefault);
 
       const soundToggle = document.getElementById('cfg-sound-toggle');
       if (soundToggle) soundToggle.checked = _soundOn;
       const typeRow = document.getElementById('cfg-sound-type-row');
-      if (typeRow) typeRow.style.display = _soundOn ? 'block' : 'none';
-      document.querySelectorAll('#cfg-sound-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.stype === _soundType);
-      });
+      if (typeRow) typeRow.style.display = _soundOn ? '' : 'none';
+      _marcarOpcion('#cfg-sound-seg button', 'stype', _soundType);
 
       const vibrateToggle = document.getElementById('cfg-vibrate-toggle');
       const vibrateSub    = document.getElementById('cfg-vibrate-sub');
       if (!navigator.vibrate) {
         if (vibrateToggle) { vibrateToggle.disabled = true; vibrateToggle.checked = false; }
-        if (vibrateSub) vibrateSub.textContent = 'No disponible en tu dispositivo';
+        if (vibrateSub) vibrateSub.textContent = 'No disponible en tu dispositivo.';
       } else {
         if (vibrateToggle) vibrateToggle.checked = _vibrateOn;
       }
 
-      document.querySelectorAll('#cfg-phase-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.phase === _userPhase);
-      });
-
-      document.querySelectorAll('#cfg-unit-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.unit === _unitMode);
-      });
+      _marcarOpcion('#cfg-phase-seg button', 'phase', _userPhase);
+      _marcarOpcion('#cfg-unit-seg button', 'unit', _unitMode);
 
       // FIX: F3 — el segmento de "días por semana" se genera según los días entrenables del
       //   perfil activo (Braulio 3..6, Jimena 3..5), no con botones fijos 3-6.
@@ -7026,9 +7253,7 @@
         html += `<button onclick="setDaysWeek(${n})" data-days="${n}">${n}</button>`;
       }
       seg.innerHTML = html;
-      seg.querySelectorAll('button').forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.days, 10) === _daysWeek);
-      });
+      _marcarOpcion('#cfg-days-seg button', 'days', _daysWeek);
     }
 
     // ═══ FIN CONFIGURACIÓN GRUPO 2 ══════════════════════════════════════════
@@ -7059,21 +7284,19 @@
     // ── Guardar objetivo principal ────────────────────────────────────────
 
     const GOAL_LABELS = {
-      'volumen':    'Volumen 💪',
-      'definicion': 'Definición 🔥',
-      'fuerza':     'Fuerza ⚡',
+      'volumen':    'Volumen',
+      'definicion': 'Definición',
+      'fuerza':     'Fuerza',
     };
 
     function setUserGoal(goal) {
       const goalAnterior = _userGoal;
 
       _userGoal = goal;
-      document.querySelectorAll('#cfg-goal-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.goal === goal);
-      });
+      _marcarOpcion('#cfg-goal-seg button', 'goal', goal);
 
       const nombreGoal = GOAL_LABELS[goal] || goal;
-      const cuerpo = `Tu objetivo es ${nombreGoal}. Esto afectará las recomendaciones futuras de rangos de repeticiones.`;
+      const cuerpo = `Tu objetivo queda en ${nombreGoal}. Por ahora solo se guarda en tu perfil: no cambia tus pesos ni tus reps.`; // CAMBIO v24: decía que cambiaba las reps, y nada lo lee
 
       const aplicar = () => {
         localStorage.setItem(_pkey('user-goal'), goal);
@@ -7081,12 +7304,10 @@
 
       const revertir = () => {
         _userGoal = goalAnterior;
-        document.querySelectorAll('#cfg-goal-seg button').forEach(b => {
-          b.classList.toggle('active', b.dataset.goal === goalAnterior);
-        });
+        _marcarOpcion('#cfg-goal-seg button', 'goal', goalAnterior);
       };
 
-      showInfoRevertModal('🎯', 'Objetivo actualizado', cuerpo, aplicar, revertir, 'objetivo');
+      showInfoRevertModal('CTL', 'Objetivo actualizado', cuerpo, aplicar, revertir, 'objetivo');
     }
 
     // ── Exportar historial como CSV ───────────────────────────────────────
@@ -7141,12 +7362,24 @@ function exportarProgreso() {
   URL.revokeObjectURL(url);
 }
 
-    // ── Resetear todo el progreso ─────────────────────────────────────────
+    // CAMBIO v24 (rediseño paso 6): «Datos» dice de quién son los registros. Con un entreno en curso no se pueden borrar: desde el
+    //   Inicio tampoco se podía, y sus timers volverían a guardar la sesión que se acaba de borrar.
+    function _pintarDatos() {
+      const nombre = getActiveProfile().name, enCurso = hasActiveWorkout(), btn = document.getElementById('cfg-borrar-perfil');
+      document.getElementById('cfg-exportar-tit').textContent = 'Historial de ' + nombre;
+      document.getElementById('cfg-borrar-tit').textContent = 'Registros de ' + nombre;
+      document.getElementById('cfg-borrar-sub').textContent = 'Borra su historial, récords, pesos, notas y sesión en curso. '
+        + (enCurso ? 'Primero termina o cancela el entreno en curso.' : 'Su 1RM guardado, sus cambios de ejercicio o equipo y su configuración se quedan.');
+      btn.lastElementChild.textContent = 'Borrar los registros de ' + nombre;
+      btn.disabled = enCurso;
+    }
+
+    // ── Borrar todo ───────────────────────────────────────────────────────
     function confirmarReset() {
       showConfirm(
         '⚠️',
-        'Resetear todo',
-        '¿Borrar TODO tu progreso? Historial, PRs, pesos y configuración. Esta acción no se puede deshacer.',
+        '¿Borrar todo?',
+        'Se eliminan los dos perfiles, con sus registros, su ciclo y su 1RM, y toda la configuración de este teléfono. No se puede deshacer.',
         'Sí, borrar todo',
         () => {
           const keysAEliminar = [];
@@ -7163,14 +7396,12 @@ function exportarProgreso() {
     // ── Carga inicial del Grupo 3 ─────────────────────────────────────────
     function loadConfigGrupo3() {
       const weightInput = document.getElementById('cfg-weight-input');
-      if (weightInput && _userWeight) weightInput.value = _userWeight;
+      if (weightInput) weightInput.value = _userWeight; // CAMBIO v24: vacío si el perfil no tiene (se quedaba el del otro perfil)
 
       const fatInput = document.getElementById('cfg-fat-input');
-      if (fatInput && _userFat) fatInput.value = _userFat;
+      if (fatInput) fatInput.value = _userFat;
 
-      document.querySelectorAll('#cfg-goal-seg button').forEach(b => {
-        b.classList.toggle('active', b.dataset.goal === _userGoal);
-      });
+      _marcarOpcion('#cfg-goal-seg button', 'goal', _userGoal);
     }
 
     // ═══ FIN CONFIGURACIÓN GRUPO 3 ══════════════════════════════════════════
@@ -7232,7 +7463,7 @@ function exportarProgreso() {
       loadConfigGrupo3();   // Aplica perfil (peso, grasa, objetivo)
       _loadProfileSection();
       // CAMBIO versión/actualización: versión en Config → App (elemento estático siempre presente).
-      { const _cv = document.getElementById('cfg-app-version'); if (_cv) _cv.textContent = APP_BUILD.version + ' · ' + APP_BUILD.date; }
+      { const _cv = document.getElementById('cfg-app-version'); if (_cv) _cv.textContent = APP_BUILD.version + ' del ' + APP_BUILD.date.replace(' · ', ', ') + '.'; }
       // CAMBIO G4-12: defensa contra cardio-modal fantasma. El #cardio-modal flota encima de
       //   cualquier pantalla cuando tiene la clase 'show'. Si un flujo previo (crash, refresh
       //   forzado, descarga del WebView de iOS) dejó la clase aplicada y no hay sesión activa
@@ -8229,6 +8460,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (name === 'history') renderHistory();
       if (name === 'prs') renderPRs();
       if (name === 'calendar') renderCalendar();
+      // CAMBIO v24 (rediseño paso 6): Config abre desde arriba y al día: la unidad también se cambia en la tabla de series.
+      if (name === 'config') { document.querySelector('#screen-config .ss').scrollTop = 0; loadConfigGrupo2(); _pintarDatos(); }
     }
 
     // FIX scroll/sticky + zoom (Grupo 1): ajusta la altura de la pantalla de entreno activa para que
@@ -11607,12 +11840,14 @@ function _getPrevIdxFrom(d, fromIdx) {
     }
 
     function resetAllData() {
-      showConfirm('🗑', '¿Borrar todos los datos?', 'Se eliminarán historial, PRs, pesos guardados, notas y sesiones. No se puede deshacer.', 'Sí, borrar todo', () => {
+      // CAMBIO v24: el botón está en Config → Datos; el texto dice de quién y qué cambia de verdad (borra las mismas llaves).
+      const _extra = (CYCLE_START ? ' Su ciclo vuelve a la semana 1.' : '') + (_unitMode === 'lb' ? ' La unidad vuelve a kg.' : '');
+      showConfirm('🗑', `¿Borrar los registros de ${getActiveProfile().name}?`, `Se eliminan su historial, récords, pesos, notas y sesión en curso.${_extra} No se puede deshacer.`, 'Sí, borrar', () => {
         // CAMBIO G4-11: agregar week-overrides al reseteo total.
         [_pkey('hist'), _pkey('pbs'), _pkey('ww'), 'b5-sess', _pkey('last'), 'b5-unit', _pkey('recs'), _pkey('notes'), _pkey('week-overrides')].forEach(k => localStorage.removeItem(k));
         history = []; pbs = {}; S.workingWeights = {}; exHistory = {}; _unitMode = 'kg';
         _migratedTipsThisSession = {}; // resetear el flag de migración de tips
-        renderHome();
+        switchTab('home'); // CAMBIO v24: se borra desde Config; el resultado se ve en el Inicio, que showScreen repinta
       });
     }
 
