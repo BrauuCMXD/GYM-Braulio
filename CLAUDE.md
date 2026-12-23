@@ -4,7 +4,7 @@
 > **Este archivo es PÚBLICO** (repo y GitHub Pages): solo reglas técnicas. Nada personal — medidas, salud, ubicación —; eso va en `CLAUDE.local.md`, que git ignora y Claude Code carga solo en sesiones locales. Los docs del director (`estado_actual.md`, `funciones.md`, `prompts_pendientes.md`, `backlog.md`) también son privados: en una sesión en la nube no existen; trabaja con el código y con este archivo.
 
 ## Proyecto
-HTML monolítico PWA (13,297 líneas, ~899 KB en v22). Vanilla JS/CSS/HTML, sin frameworks, sin backend, 100% offline.
+HTML monolítico PWA (13,297 líneas, ~912 KB en v22). Vanilla JS/CSS/HTML, sin frameworks, sin backend, 100% offline.
 **Deploy:** https://brauucmxd.github.io/GYM-Braulio/ | **Archivo:** `index.html`
 **Verificación:** skill `gym-verificar` (`.claude/skills/gym-verificar/`) + scripts en `tools/` (Node, sin dependencias, solo lectura): `node tools/verificar.mjs` y `node tools/simular-peso.mjs`.
 **Diseño:** skill `gym-diseno` (`.claude/skills/gym-diseno/`): sistema visual de la maqueta 4.2 aprobada — tokens por tema y acento, letra, tamaños para tocar, íconos, componentes, pantallas y orden del rediseño 4.3 (hechos los pasos 1 a 4, v16–v22; faltan Inicio, Config y las demás pantallas). Trae `capturas.mjs` (capturas a 390×844 con Playwright; si no está, no se instala).
