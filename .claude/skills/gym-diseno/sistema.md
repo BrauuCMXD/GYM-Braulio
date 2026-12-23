@@ -20,7 +20,7 @@ Viven en `:root` (con los valores del tema oscuro, para el primer pintado) y en 
 | `--t3` | `#8c8c8c` | `#5f646c` | Etiquetas, «Anterior» y ayudas: 4.7:1 y 4.8:1. |
 | `--danger` | `#f87171` | `#b91c1c` | Error, riesgo y borrar: 5.7:1 y 5.2:1. |
 
-- Valores de v15, para reconocerlos: oscuro `--bg #0f0f0f`, `--s1 #1a1a1a`, `--s2 #222`, `--bd #2e2e2e`, `--t1 #f0f0f0`, `--t2 #b0b0b0`, `--t3 #808080`. Claro: `#f5f5f5`, `#fff`, `#e8e8e8`, `#d0d0d0`, `#1a1a1a`, `#555`, `#888`.
+- Valores de v15, para reconocerlos: oscuro `--bg #0f0f0f`, `--s1 #1a1a1a`, `--s2 #222222`, `--bd #2e2e2e`, `--t1 #f0f0f0`, `--t2 #b0b0b0`, `--t3 #808080`. Claro: `#f5f5f5`, `#ffffff`, `#e8e8e8`, `#d0d0d0`, `#1a1a1a`, `#555555`, `#888888`.
 - `--warm` y `--cool` no forman parte del sistema. No los uses en lo nuevo: se van cuando se rehagan las pantallas que los usan.
 - `color-scheme: dark` o `light` según el tema, para que los controles nativos sigan el tema.
 
@@ -49,7 +49,7 @@ const ACENTOS = {
 ```
 
 - Si el hex guardado no está en la tabla, usa la fila de rosa. `setAccent` lo sigue guardando tal cual, como en v15.
-- Hoy `--acc` es el hex tal cual y se usa igual como texto que como relleno. Con el sistema, `background: var(--acc)` con texto encima deja de existir: los rellenos pasan a `--acc-fill` y su letra a `--acc-on`. Un fondo de `--acc` sin texto encima (un punto, una barra) puede seguir con `--acc`.
+- `--acc` es el tono para texto, íconos y bordes. Un relleno con texto encima usa `--acc-fill` con letra `--acc-on`: nunca `background: var(--acc)` con texto encima (hasta v15 era así; el paso 1 lo cambió). Un fondo de `--acc` sin texto encima (un punto, una barra) puede seguir con `--acc`.
 - Contraste medido: `--acc` da 5:1 o más sobre `--bg`, `--s1` y `--s2` en los dos temas, y la letra sobre `--acc-fill` da 4.7:1 o más. Con letra blanca, como hoy, el verde y el amarillo dan 2.3:1 y 2.2:1.
 
 ## 3. Días
@@ -130,6 +130,7 @@ const ACENTOS = {
   - 14–16 en chips y leyendas.
 - **Color:** por `currentColor`. Lo decorativo va con `aria-hidden="true"`; si un botón solo tiene ícono, el `aria-label` va en el botón.
 - **Una sola fuente:** `ICONOS` y `_icon()`. Agrégalos la primera vez que un paso use íconos y no copies SVG sueltos por el código.
+- **En el HTML fijo** (lo que no arma una función), el ícono va como `<span data-icon="hecha" data-px="16"></span>` (`data-trazo` opcional) y `_pintarIconos()` lo llena una vez al arrancar, antes de `load()`.
 
 ```js
 // Íconos de línea (skill gym-diseno). Trazos sobre 24×24.
@@ -165,6 +166,12 @@ function _icon(nombre, px = 24, trazo = 2) {
   const p = ICONOS[nombre];
   if (!p) return '';
   return `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${trazo}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+// Íconos del HTML fijo: <span data-icon="hecha" data-px="16"></span>
+function _pintarIconos(raiz = document) {
+  raiz.querySelectorAll('[data-icon]').forEach(el => {
+    el.innerHTML = _icon(el.dataset.icon, Number(el.dataset.px) || 24, Number(el.dataset.trazo) || 2);
+  });
 }
 ```
 
@@ -212,21 +219,34 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
   - En el timer: «3 × 2 · series y lados», «30–40 s · por serie» y «0:45 · descanso».
 
 ### Tarjeta de fase
-- Tarjeta chica con relleno de 10 12, dividida en dos lados.
-  - Izquierda: «Hipertrofia, semana 3» en 15/20 600 y, debajo, «75–80 % de tu 1RM estimado (~60 kg)» en 13/18 `--t2`.
+- Tarjeta chica (`--s1`, radio 12) con relleno de 10 12, dividida en dos lados.
+  - Izquierda: «Hipertrofia, semana 3» en 15/20 600 y, debajo, el detalle en 13/18 `--t2`.
   - Derecha: «Sugerido» en 13/18 `--t3` y el peso en num 22/28 («45 kg»).
-- Variantes con los textos de hoy (sin emojis ni mayúsculas):
-  - Descarga: 50–55 %, RIR 4-5, sin fallo.
-  - Reinicio: arranque conservador.
-  - AMRAP: máximas reps, sin peso.
-  - Primera vez: «anota tu peso y de ahí aprende», sin «Sugerido».
+- Título: `PHASES[].name` de la fase efectiva, sin emoji («Deload», como el coach y la maqueta). Con ciclo iniciado se agrega «, semana N» (`getCurrentWeek()`).
+- Detalle y lado derecho según el caso, con las mismas ramas de hoy en `renderWorkout`:
+
+| Caso | Detalle | Derecha |
+|---|---|---|
+| Doble progresión (`_fromLogs`) | «Según tu última sesión» | «45 kg» |
+| Rango desde el 1RM | «75–80 % de tu 1RM estimado (~60 kg)»; sin 1RM conocido, sin el paréntesis | «45–50 kg» |
+| Reinicio (`_resetPending`) | «Reinicio: arranque conservador, RPE 7–8» | el rango |
+| Deload con peso | «50–55 % de tu 1RM estimado (~72 kg). RIR 4–5, sin fallo»; sin 1RM, «de tu peso habitual» | el rango, o nada si no hay referencia |
+| Deload con tiempo | «RIR 4–5, sin fallo» | nada |
+| AMRAP | «Máximas reps (AMRAP)» | nada |
+| Primera vez | «Primera vez: anota tu peso y de ahí aprende» | nada |
+
+- El % sale de `PHASES[].pct` con guion largo y espacio («75–80 %»).
+- Bajo el peso, en 13/18 `--t3`, lo que sobra de la unidad («kg total» → «total», «kg barra» → «con barra») y, con par de mancuernas, «22.5 por mano»: «total, 22.5 por mano».
+- Las reps no van en la tarjeta: salen en las cifras.
+- **Rec. anterior** (`#wo-prev-rec`): línea de 13/18 `--t2` justo debajo de la tarjeta, sin caja ni emojis, con espacio antes de «kg»: «**Rec. anterior:** Sube a 52.5 kg».
 
 ### Tabla de series
-- **Encabezado** en 13/18 600 `--t3`, con columnas: Serie · Anterior · chip de unidad · Reps · ícono «hecha» de 16.
-  - El chip de unidad es «kg» (o «lb») de acento, con área de 44×44 y `aria-label` que diga que cambia la unidad.
+- **Encabezado** (`.st-head`, 44 de alto, misma cuadrícula y relleno lateral que las filas) en 13/18 600 `--t3`, con columnas: Serie · Anterior · chip de unidad · Reps · ícono «hecha» de 16.
+  - El chip de unidad es «kg» (o «lb») de acento, con `aria-label` que diga que cambia la unidad. Se ve chico y su área de 44×44 sale de un `::after` con `inset: -10px -4px`: así el `textContent` del botón sigue funcionando como hoy.
 - **Fila** (`.st-row`):
-  - Cuadrícula `36px 1fr 84px 64px 48px` con 8 de separación, relleno de 6 y radio 14.
-  - La fila actual (la primera sin hacer) lleva fondo `--acc-tint`.
+  - Cuadrícula `36px minmax(0, 1fr) 84px 64px 48px` con 8 de separación, relleno de 6 y radio 14.
+  - La fila actual (la primera sin hacer) lleva fondo `--acc-tint`. La hecha y las pendientes, sin fondo.
+  - **Letra grande:** `setFontSize` pone `data-letra` en `<html>`; con `large` la cuadrícula pasa a `32px minmax(0, 1fr) 72px 56px 48px` con 6 de separación (superset: `30px minmax(0, 1fr) 64px 52px 48px`), para que «Anterior» quepa («42.5 × 10»). El ✓ sigue en 48.
 - **Número de serie:** círculo de 32 con fondo `--s1` y número en num 15 `--t2`.
   - En la fila actual: aro `inset 0 0 0 2px var(--acc)`, sin fondo y número en `--t1`.
   - Con lados (`sides:2`): número arriba en num 13 y la letra D/I abajo en 11 600 `--t3`.
@@ -243,7 +263,7 @@ Los nombres de clase son sugeridos. Si ya existe una clase con ese papel (`.st-r
   - Actual: borde de 2 px `--acc` e ícono de 24 en `--acc`.
   - Pendiente: borde de 2 px `--bd2` e ícono de 24 en `--t3`.
   - `aria-label`: «Marcar serie 2 como hecha» o «Serie 1 hecha», con `aria-pressed`.
-- **Superset:** cuadrícula `32px 1fr 80px 60px 48px` con relleno de 4 y radio 12; círculo de 30 sobre `--s2`.
+- **Superset:** cuadrícula `32px minmax(0, 1fr) 80px 60px 48px` con relleno de 4 y radio 12; círculo de 30 sobre `--s2`. La clase `.st-compact` va en el contenedor de las filas (`#ss-rows-a`, `#ss-rows-b`) y en su encabezado.
 
 ### Discos
 - Tarjeta chica en una fila: etiqueta en 13/18 `--t2` («Discos por lado, máquina»; con barra, su nombre y peso) y los discos de un lado.

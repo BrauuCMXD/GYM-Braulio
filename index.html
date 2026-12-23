@@ -579,87 +579,302 @@
       font-size: 12px;
     }
 
-    /* Strong-style set table */
-    .st-row {
-      display: grid;
-      grid-template-columns: 36px 1fr 1fr 60px 36px;
-      gap: 4px;
-      padding: 6px 4px;
-      align-items: center;
-      border-radius: 8px;
-      margin-bottom: 4px;
+    /* CAMBIO v17 (rediseño paso 2a, skill gym-diseno): tarjeta chica del sistema. */
+    .card-sm {
+      background: var(--s1);
+      border-radius: 12px;
+      padding: 10px 12px;
     }
 
-    .st-row.done {
-      background: var(--s2);
+    /* CAMBIO v17: chip del sistema (radio 999, 13/18); .chip-acc = de acento. */
+    .chip {
+      border: none;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .chip-acc {
+      background: var(--acc-tint);
+      color: var(--acc);
+      font-weight: 700;
+    }
+
+    /* CAMBIO v17: tarjeta de fase (#wo-suggestion). renderWorkout la muestra con display block o none,
+       por eso los dos lados van en un contenedor flex adentro (.fase-fila). */
+    .fase {
+      display: none;
+      margin-bottom: 10px;
+    }
+
+    .fase-fila {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fase-izq {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .fase-nombre {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    .fase-detalle {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    .fase-der {
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .fase-nota {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+    }
+
+    .fase-peso {
+      font-family: var(--font-num);
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* CAMBIO v17: «Rec. anterior», una línea debajo de la tarjeta de fase, sin caja. */
+    .fase-rec {
+      display: none;
+      margin-bottom: 10px;
+      padding: 0 12px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    .fase-rec strong {
+      font-weight: 600;
+    }
+
+    /* CAMBIO v17: tabla de series. El encabezado (.st-head) y las filas (.st-row) comparten cuadrícula;
+       .st-compact es la variante del superset (va en #ss-rows-a, #ss-rows-b y en su encabezado). */
+    .st-wrap {
+      margin-bottom: 10px;
+    }
+
+    .st-head,
+    .st-row {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 84px 64px 48px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .st-head {
+      height: 44px;
+      padding: 0 6px;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--t3);
+    }
+
+    /* Unidad, Reps y ✓ (o «Tiempo») centrados sobre su columna; Serie y Anterior, a la izquierda. */
+    .st-head > :nth-child(n+3) {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* «Tiempo» en el encabezado del superset: abarca las columnas de peso y reps. */
+    .st-tiempo {
+      grid-column: 3 / 5;
+    }
+
+    /* Chip de unidad: se ve chico, pero el ::after lo hace tocable en 44×44. */
+    .st-unidad {
+      position: relative;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .st-unidad::after {
+      content: '';
+      position: absolute;
+      inset: -10px -4px;
+    }
+
+    .st-row {
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 2px;
     }
 
     .st-row.active {
-      background: var(--s1);
-      border: 1.5px solid var(--bd);
+      background: var(--acc-tint);
     }
 
     .st-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--s1);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-family: var(--font-num);
+      font-size: 15px;
+      line-height: 1;
       font-weight: 800;
+      color: var(--t2);
     }
 
-    .st-prev {
-      font-size: 12px;
+    .st-row.active .st-num {
+      background: transparent;
+      box-shadow: inset 0 0 0 2px var(--acc);
+      color: var(--t1);
+    }
+
+    /* Con lados (sides:2): el número arriba y D/I abajo. */
+    .st-num-n {
+      font-size: 13px;
+      line-height: 12px;
+    }
+
+    .st-num-lado {
+      font-family: var(--font-text);
+      font-size: 11px;
+      line-height: 10px;
+      font-weight: 600;
       color: var(--t3);
-      text-align: center;
+    }
+
+    /* El margen usa parte del espacio entre columnas: «42.5 × 10» cabe aun en el superset con letra grande. */
+    .st-prev {
+      margin-right: -4px;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t3);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .st-input {
-      background: var(--s2);
-      border: 1.5px solid var(--bd);
-      border-radius: 8px;
-      padding: 8px 6px;
+    /* «102.5 × 12»: a 15 no cabe en el superset ni con letra grande, y cortado se pierden las reps.
+       También la usan las filas con timer del superset, para no toparse con sus botones. */
+    .st-compact .st-prev-largo,
+    :root[data-letra="large"] .st-prev-largo {
+      font-size: 13px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Celda «—» en lugar del campo de peso (peso corporal). */
+    .st-sin-peso {
+      text-align: center;
       font-size: 15px;
-      font-weight: 700;
+      line-height: 20px;
+      color: var(--t3);
+    }
+
+    .st-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 2px;
+      background: var(--s2);
+      border: 1px solid var(--bdin);
+      border-radius: 12px;
+      font-family: var(--font-num);
+      font-size: 20px;
+      font-weight: 800;
       color: var(--t1);
       text-align: center;
-      width: 100%;
       outline: none;
-      font-family: inherit;
       -webkit-appearance: none;
+    }
+
+    .st-input::placeholder {
+      color: var(--t3);
     }
 
     .st-input:focus {
       border-color: var(--acc);
+      box-shadow: 0 0 0 1px var(--acc);
     }
 
-    .st-input.done-input {
-      background: transparent;
-      border-color: transparent;
+    /* Filas pendientes: el valor precargado aún no se confirma. */
+    .st-row:not(.done):not(.active) .st-input {
       color: var(--t2);
     }
 
-    /* CAMBIO v16: contorno del ✓ sin marcar → var(--bd2) (contraste 3:1 en los dos temas) */
     .st-check {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1.5px solid var(--bd2);
-      background: var(--s2);
+      background: transparent;
+      border: 2px solid var(--bd2);
+      color: var(--t3);
       cursor: pointer;
-      font-size: 14px;
+    }
+
+    .st-row.active .st-check {
+      border-color: var(--acc);
+      color: var(--acc);
     }
 
     .st-check.checked {
-      border-color: transparent;
+      background: var(--acc-fill);
+      border-color: var(--acc-fill);
+      color: var(--acc-on);
+    }
+
+    .st-head.st-compact,
+    .st-compact .st-row {
+      grid-template-columns: 32px minmax(0, 1fr) 80px 60px 48px;
+    }
+
+    .st-head.st-compact {
+      padding: 0 4px;
+    }
+
+    .st-compact .st-row {
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .st-compact .st-num {
+      width: 30px;
+      height: 30px;
+      background: var(--s2);
+    }
+
+    /* Letra grande (setFontSize pone data-letra en <html>): columnas más angostas para que quepa
+       «Anterior». El ✓ sigue en 48. */
+    :root[data-letra="large"] .st-head,
+    :root[data-letra="large"] .st-row {
+      grid-template-columns: 32px minmax(0, 1fr) 72px 56px 48px;
+      gap: 6px;
+    }
+
+    :root[data-letra="large"] .st-head.st-compact,
+    :root[data-letra="large"] .st-compact .st-row {
+      grid-template-columns: 30px minmax(0, 1fr) 64px 52px 48px;
+    }
+
+    /* «Serie» mide 2 px más que esa columna: se recorre para no pegarse a «Anterior». */
+    :root[data-letra="large"] .st-head.st-compact > :first-child {
+      margin-left: -2px;
     }
 
     /* Phase step timer (warmup/cooldown) */
@@ -1755,6 +1970,32 @@
       <!-- CAMBIO v16: tag de PR con el acento (fondo --acc-tint, letra --acc) en vez de dorado fijo -->
       <span id="wo-pr-tag" class="tag" style="background:var(--acc-tint);color:var(--acc);display:none;margin-bottom:8px;">⭐
         PR</span>
+      <!-- CAMBIO v17 (rediseño paso 2a): la tarjeta de fase, la tabla de series, los discos y el timer suben
+           arriba de los músculos, la nota y «Forma y errores». Mismos ids y handlers. -->
+      <!-- TARJETA DE FASE (la llena renderWorkout; estilos en .card-sm y .fase) -->
+      <div id="wo-suggestion" class="card-sm fase"></div>
+      <div id="wo-prev-rec" class="fase-rec"></div>
+      <!-- SET TABLE (Strong-style) -->
+      <div id="wo-table-wrap" class="st-wrap">
+        <!-- Header row -->
+        <!-- CAMBIO v17: usa la cuadrícula de las filas (.st-head); unidad como chip e ícono «hecha» -->
+        <div id="wo-table-header" class="st-head">
+          <div>Serie</div>
+          <div>Anterior</div>
+          <div><button id="unit-toggle" class="chip chip-acc st-unidad" onclick="toggleUnit()"
+              aria-label="Cambiar la unidad entre kg y lb">kg</button></div>
+          <div>Reps</div>
+          <div data-icon="hecha" data-px="16" aria-hidden="true"></div>
+        </div>
+        <!-- Set rows rendered by JS -->
+        <div id="wo-set-rows"></div>
+      </div>
+      <!-- PLATE CALCULATOR -->
+      <div id="wo-plates"
+        style="display:none;margin:10px 0;padding:8px 10px;background:var(--s2);border-radius:8px;text-align:center;">
+      </div>
+      <!-- HOLD TIMER (for time-based exercises like Plank) -->
+      <div id="wo-hold-wrap" style="display:none;margin:10px 0;"></div>
       <!-- MUSCLES -->
       <div id="wo-muscles" style="font-size:12px;color:var(--t3);margin-bottom:8px;"></div>
       <!-- NOTES — CAMBIO P3A-3b: tap abre el sheet unificado de edición. -->
@@ -1778,34 +2019,6 @@
           <div id="wo-form-acc"></div>
         </div>
       </details>
-      <!-- SUGGESTION BADGE (compact) -->
-      <div id="wo-suggestion" style="display:none;border-radius:8px;padding:8px 12px;margin-bottom:10px;"></div>
-      <div id="wo-prev-rec"
-        style="display:none;border-radius:8px;padding:6px 12px;margin-bottom:10px;background:var(--s2);border:1px solid var(--bd);font-size:12px;color:var(--t2);">
-      </div>
-      <!-- SET TABLE (Strong-style) -->
-      <div id="wo-table-wrap">
-        <!-- Header row -->
-        <div id="wo-table-header"
-          style="display:grid;grid-template-columns:36px 1fr 1fr 60px 36px;gap:4px;padding:6px 4px;align-items:center;">
-          <div style="font-size:11px;font-weight:700;color:var(--t3);text-align:center;">Serie</div>
-          <div style="font-size:11px;font-weight:700;color:var(--t3);text-align:center;">Anterior</div>
-          <div style="font-size:11px;font-weight:700;color:var(--t3);text-align:center;"><button id="unit-toggle"
-              onclick="toggleUnit()"
-              style="font-size:11px;font-weight:700;color:var(--t1);background:var(--s2);border:1.5px solid var(--acc);border-radius:6px;padding:2px 10px;cursor:pointer;">kg</button>
-          </div>
-          <div style="font-size:11px;font-weight:700;color:var(--t3);text-align:center;">Rep.</div>
-          <div style="font-size:11px;font-weight:700;color:var(--t3);text-align:center;">✓</div>
-        </div>
-        <!-- Set rows rendered by JS -->
-        <div id="wo-set-rows"></div>
-      </div>
-      <!-- PLATE CALCULATOR -->
-      <div id="wo-plates"
-        style="display:none;margin:10px 0;padding:8px 10px;background:var(--s2);border-radius:8px;text-align:center;">
-      </div>
-      <!-- HOLD TIMER (for time-based exercises like Plank) -->
-      <div id="wo-hold-wrap" style="display:none;margin:10px 0;"></div>
       <!-- Water reminder -->
       <div id="water-reminder"
         style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#0ea5e9;color:#fff;padding:14px 20px;border-radius:14px;font-size:14px;font-weight:700;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.5);text-align:center;max-width:300px;">
@@ -3473,7 +3686,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v16', date: '21 nov 2026 · 11:32' }; // CAMBIO v16: rediseño paso 1 — colores nuevos y acento por tema
+    const APP_BUILD = { version: 'v17', date: '23 dic 2026 · 10:10' }; // CAMBIO v17: rediseño paso 2a — tabla de series y tarjeta de fase
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -4777,6 +4990,48 @@
       '#3b82f6': { dark: ['#60a5fa', '#3b82f6', '#000000'], light: ['#1d4ed8', '#2563eb', '#ffffff'] }, // azul
     };
 
+    // CAMBIO v17 (rediseño paso 2a): ICONOS, _icon y _pintarIconos, fuente única de los íconos.
+    // Íconos de línea (skill gym-diseno). Trazos sobre 24×24.
+    const ICONOS = {
+      salir:      '<path d="M18 6L6 18M6 6l12 12"/>',
+      anterior:   '<path d="M15 18l-6-6 6-6"/>',
+      siguiente:  '<path d="M9 18l6-6-6-6"/>',
+      editar:     '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+      calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+      records:    '<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.75 1-5.8L3.5 9.7l5.9-.9z"/>',
+      historial:  '<path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
+      entrenar:   '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+      config:     '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+      nota:       '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/><path d="M8 9h8M8 13h4"/>',
+      superset:   '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+      forma:      '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+      iniciar:    '<path d="M7 4.5l12.5 7.5L7 19.5z" fill="currentColor"/>',
+      reiniciar:  '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+      hecha:      '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+      discos:     '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+      cambiar:    '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+      borrar:     '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+      reloj:      '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+      // Indicaciones de ejecución: misma clave que EXEC_LABELS
+      NOR: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      APR: '<path d="M12 20V4M6 10l6-6 6 6"/>',
+      EST: '<path d="M12 4v16M6 14l6 6 6-6"/>',
+      SEG: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+      AGU: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+      CTL: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    };
+    function _icon(nombre, px = 24, trazo = 2) {
+      const p = ICONOS[nombre];
+      if (!p) return '';
+      return `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${trazo}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    }
+    // Íconos del HTML fijo: <span data-icon="hecha" data-px="16"></span>
+    function _pintarIconos(raiz = document) {
+      raiz.querySelectorAll('[data-icon]').forEach(el => {
+        el.innerHTML = _icon(el.dataset.icon, Number(el.dataset.px) || 24, Number(el.dataset.trazo) || 2);
+      });
+    }
+
     // FIX: setFontSize ahora actualiza --fs-zoom en :root para escalar TODO el texto
     // vía zoom en body. Valores válidos: 'small'|'normal'|'large'. Cualquier otro → 'normal'.
     // El cambio es inmediato sin recargar. Al arrancar, loadApariencia() llama a setFontSize()
@@ -4790,6 +5045,7 @@
       // FIX: actualizar variable CSS --fs-zoom en lugar de body.style.fontSize
       // Esto escala TODOS los font-size fijos del CSS vía zoom en body
       document.documentElement.style.setProperty('--fs-zoom', mapaZoom[s]);
+      document.documentElement.dataset.letra = s; // CAMBIO v17: el CSS ajusta la tabla de series con letra grande
       localStorage.setItem('b5-font-size', s);
       document.querySelectorAll('#cfg-font-seg button').forEach(b => {
         b.classList.toggle('active', b.dataset.size === s);
@@ -7981,6 +8237,27 @@ function _getPrevIdxFrom(d, fromIdx) {
       return d.exercises.find(ex => ex.id === cfg.with) || null;
     }
 
+    // CAMBIO v17 (rediseño paso 2a): contenido de la tarjeta de fase (#wo-suggestion). A la izquierda, la fase
+    //   (con la semana si hay ciclo iniciado) y el detalle; a la derecha, solo si hay peso, «Sugerido», el peso
+    //   en kg y su nota («total, 22.5 por mano»). Solo pinta: los datos llegan ya calculados.
+    // UNIDAD_TXT: cómo se lee lo que sobra de la unidad al quitarle «kg» (ORM_DATA y _unitForActiveVariant no
+    //   cambian). Lo que no está aquí sale tal cual («total»).
+    const UNIDAD_TXT = { 'barra': 'con barra', 'maq': 'en máquina', 'total maq': 'total en máquina', 'plat': 'en plataforma', 'c/brazo': 'por brazo' };
+    function _phaseCardHtml(sp, detail, kgTxt, kgNote) {
+      const wk = getCurrentWeek(); // 0 sin ciclo iniciado
+      return `<div class="fase-fila">
+        <div class="fase-izq">
+          <div class="fase-nombre">${sp.name}${wk ? ', semana ' + wk : ''}</div>
+          ${detail ? `<div class="fase-detalle">${detail}</div>` : ''}
+        </div>
+        ${kgTxt ? `<div class="fase-der">
+          <div class="fase-nota">Sugerido</div>
+          <div class="fase-peso">${kgTxt} kg</div>
+          ${kgNote ? `<div class="fase-nota">${kgNote}</div>` : ''}
+        </div>` : ''}
+      </div>`;
+    }
+
     function renderWorkout() {
       // FIX 2026-04-29 G2: NO matar el rest banner si sigue activo (S.restEndTs futuro).
       // Antes: cualquier re-render del workout (incluido al saltar ejercicio) ocultaba el banner.
@@ -8099,77 +8376,76 @@ function _getPrevIdxFrom(d, fromIdx) {
       const phase = getCurrentPhase();
       const sugEl = document.getElementById('wo-suggestion');
       if (sugEl) {
+        // CAMBIO v17 (rediseño paso 2a): mismas ramas y datos; solo cambia lo que se pinta (_phaseCardHtml).
+        //   Sin el color de la fase, sin emojis y sin reps (ya salen en #wo-meta).
         // CAMBIO 2: en deload el card muestra el RIR objetivo (sin fallo). El usuario
         //   debe ver explícitamente que la descarga es por intensidad, no solo peso.
-        // CAMBIO 9: si _resetPending, el card muestra "Reinicio · arranque conservador"
+        // CAMBIO 9: si _resetPending, el card muestra "Reinicio: arranque conservador"
         //   con el rango 80% calculado.
         const isTb = isTimeBased(e) || e.timeAndWeight;
-        // CAMBIO P4.3: si la variante activa es mancuernas, el rango es TOTAL → añadir (~/mano)
-        //   de forma persistente en la tarjeta (no solo en el toast efímero).
+        // CAMBIO P4.3: si la variante activa es un par de mancuernas, el rango es TOTAL → «22.5 por mano»
+        //   de forma persistente en la tarjeta (no solo en el toast efímero). v17: va debajo del peso.
         let _perHand = '';
         try {
           const _av = getActiveVariant(e);
           if (sug && !isTb && _av && _variantIsDumbbell(_av.variant)) {
             const _loH = Math.round(sug.lo / 2 * 10) / 10;
             const _hiH = Math.round(sug.hi / 2 * 10) / 10;
-            _perHand = (sug.lo === sug.hi) ? ` (~${_loH}/mano)` : ` (~${_loH}–${_hiH}/mano)`;
+            _perHand = (sug.lo === sug.hi ? _loH : _loH + '–' + _hiH) + ' por mano';
           }
         } catch { }
+        const _pctTxt = ph => ph.pct.replace('-', '–').replace('%', '&nbsp;%'); // «75–80 %»
+        const _rirDl = 'RIR 4–5, sin fallo';
         if (sug) {
           const sp = sug.phase;
+          const _ormTxt = sug.orm > 0 ? ` (~${Math.round(sug.orm)}&nbsp;kg)` : '';
+          // Debajo del peso: lo que sobra de la unidad («total», «con barra») y, con mancuernas, el peso por mano.
+          const _unitRest = (sug.unit || 'kg').replace(/^kg\s*/, '');
+          const _kgNote = [UNIDAD_TXT[_unitRest] || _unitRest, _perHand].filter(Boolean).join(', ');
           sugEl.style.display = 'block';
-          sugEl.style.background = sp.color + '12'; sugEl.style.border = '1px solid ' + sp.color + '33';
           if (sug._resetPending) {
-            sugEl.innerHTML = `<span style="font-size:12px;color:${sp.color};font-weight:700;">🔄 Reinicio · arranque conservador</span> <span style="font-size:12px;color:var(--t2);">· ${_kgRangeTxt(sug)} ${sug.unit || 'kg'}${_perHand} · 12-15 reps · RPE 7-8</span>`;
+            sugEl.innerHTML = _phaseCardHtml(sp, 'Reinicio: arranque conservador, RPE 7–8', _kgRangeTxt(sug), _kgNote);
           } else if (sp.key === 'dl') {
-            const repsTxt = isTb ? '' : ' · 12-15 reps';
-            const wTxt = isTb ? '' : `${_kgRangeTxt(sug)} ${sug.unit || 'kg'}${_perHand}${repsTxt} · `;
-            sugEl.innerHTML = `<span style="font-size:12px;color:${sp.color};font-weight:700;">🎯 Descarga</span> <span style="font-size:12px;color:var(--t2);">· ${wTxt}RIR 4-5 (sin fallo)</span>${isTb ? '' : _liveOrmHint(sug)}`;
+            if (isTb) sugEl.innerHTML = _phaseCardHtml(sp, _rirDl);
+            else sugEl.innerHTML = _phaseCardHtml(sp, `${_pctTxt(sp)} de ${sug.orm > 0 ? 'tu 1RM estimado' + _ormTxt : 'tu peso habitual'}. ${_rirDl}`, _kgRangeTxt(sug), _kgNote);
           } else {
             // CAMBIO G3-4: si la sugerencia se derivó de lo registrado (_fromLogs), mostrar el
             //   peso único con un sello claro para que el usuario sepa que refleja su progreso
             //   real (no un rango precomputado). Caso contrario, el rango clásico del ORM.
             if (sug._fromLogs) {
-              const wTxt = `${sug.lo} ${sug.unit || 'kg'}${_perHand}`;
-              // FIX: F1b — reps PRESCRITAS del ejercicio (displayReps), no las de la fase. Para
-              //   Braulio displayReps === sp.reps (sus ejercicios periodizan con la fase) → sin
-              //   cambio. Para un perfil sin 1RM (Jimena) muestra sus reps reales (p.ej. "8-12").
-              sugEl.innerHTML = `<span style="font-size:12px;color:${sp.color};font-weight:700;">🎯 ${sp.name}</span> <span style="font-size:12px;color:var(--t2);">· ${wTxt} · ${displayReps} reps</span> <span style="font-size:10px;color:var(--t3);">· según tu última sesión</span>`;
+              sugEl.innerHTML = _phaseCardHtml(sp, 'Según tu última sesión', _kgRangeTxt(sug), _kgNote);
             } else {
-              sugEl.innerHTML = `<span style="font-size:12px;color:${sp.color};font-weight:700;">🎯 ${sp.name}</span> <span style="font-size:12px;color:var(--t2);">· ${_kgRangeTxt(sug)} ${sug.unit || 'kg'}${_perHand} · ${displayReps} reps</span>${_liveOrmHint(sug)}`;
+              sugEl.innerHTML = _phaseCardHtml(sp, `${_pctTxt(sp)} de tu 1RM estimado${_ormTxt}`, _kgRangeTxt(sug), _kgNote);
             }
           }
         } else if (e.amrap) {
           // CAMBIO Grupo E (AMRAP): sin peso ni rango de reps objetivo. La tarjeta muestra solo la
-          //   fase activa y "máximas reps (AMRAP)". Va ANTES de la rama deload para que un AMRAP
+          //   fase activa y "Máximas reps (AMRAP)". Va ANTES de la rama deload para que un AMRAP
           //   bodyweight no muestre "50-55% peso habitual" (no aplica).
           const sp = PHASES.find(p => p.key === _currentPhaseKey()) || PHASES[0]; // FIX (v12): fase efectiva
           sugEl.style.display = 'block';
-          sugEl.style.background = sp.color + '12'; sugEl.style.border = '1px solid ' + sp.color + '33';
-          sugEl.innerHTML = `<span style="font-size:12px;color:${sp.color};font-weight:700;">🎯 ${sp.name}</span> <span style="font-size:12px;color:var(--t2);">· máximas reps (AMRAP)</span>`;
+          sugEl.innerHTML = _phaseCardHtml(sp, 'Máximas reps (AMRAP)');
         } else if (_isDeload() && !isTb) {
           // CAMBIO 1: aún en deload sin referencia previa, mostramos el RIR para
           //   que el usuario sepa que debe ir suave. Sin peso sugerido.
           const dlPhase = PHASES.find(p => p.key === 'dl');
           sugEl.style.display = 'block';
-          sugEl.style.background = dlPhase.color + '12'; sugEl.style.border = '1px solid ' + dlPhase.color + '33';
-          sugEl.innerHTML = `<span style="font-size:12px;color:${dlPhase.color};font-weight:700;">🎯 Descarga</span> <span style="font-size:12px;color:var(--t2);">· 50-55% peso habitual · RIR 4-5 (sin fallo)</span>`;
+          sugEl.innerHTML = _phaseCardHtml(dlPhase, `${_pctTxt(dlPhase)} de tu peso habitual. ${_rirDl}`);
         } else if ((e.needs1RM || ORM_DATA[e.id]) && !isTb) {
           // CAMBIO registros-1 (v12): Braulio ya no tiene 1RM en el código → sus slots con 1RM (ORM_DATA) también
-          //   llegan aquí cuando no hay registros de ese ejercicio/equipo: fase + reps + "anota tu peso".
+          //   llegan aquí cuando no hay registros de ese ejercicio/equipo: fase + "anota tu peso".
           // FIX: F1 — desacople fase/peso. Un ejercicio que DEBE tener 1RM pero aún no lo tiene
           //   (perfil tipo Jimena: ormData:{}, needs1RM:true) hacía que getSuggestedWeight()
-          //   devolviera null fuera de deload → la tarjeta de fase desaparecía entera. La fase y
-          //   las reps son independientes del peso (vienen de getCurrentPhase()/del ejercicio):
-          //   se muestran SIEMPRE. El kg solo aparece cuando hay 1RM/historial (rama `if (sug)`).
+          //   devolviera null fuera de deload → la tarjeta de fase desaparecía entera. La fase es
+          //   independiente del peso (viene de getCurrentPhase()): se muestra SIEMPRE.
+          //   El kg solo aparece cuando hay 1RM/historial (rama `if (sug)`).
           //   Braulio NO entra aquí: sus accesorios sin ORM no llevan needs1RM, así que conservan
           //   el comportamiento previo (tarjeta oculta).
           // FIX (v12): fase EFECTIVA (respeta la elegida en Config), igual que las reps de displayReps.
           const sp = PHASES.find(p => p.key === _currentPhaseKey()) || PHASES[0];
           sugEl.style.display = 'block';
-          sugEl.style.background = sp.color + '12'; sugEl.style.border = '1px solid ' + sp.color + '33';
           const _first = (function () { try { return _recentSessionsFor(e.id, { max: 1 }).length === 0 && !getSiblingHistory(e.id); } catch (_) { return false; } })();
-          sugEl.innerHTML = `<span style="font-size:12px;color:${sp.color};font-weight:700;">🎯 ${sp.name}</span> <span style="font-size:12px;color:var(--t2);">· ${displayReps} reps</span>${_first ? ' <span style="font-size:10px;color:var(--t3);">· primera vez: anota tu peso y de ahí aprende</span>' : ''}`;
+          sugEl.innerHTML = _phaseCardHtml(sp, _first ? 'Primera vez: anota tu peso y de ahí aprende' : '');
         } else { sugEl.style.display = 'none'; }
       }
       const unitBtn = document.getElementById('unit-toggle');
@@ -8216,7 +8492,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       })();
       if (prevRec && prevRecEl && _recSameEx && _curPhRec !== 'dl' && prevRec.phase && prevRec.phase === _curPhRec) {
         prevRecEl.style.display = 'block';
-        prevRecEl.innerHTML = `📋 <strong>Rec. anterior:</strong> ${prevRec.icon} ${prevRec.rec}`;
+        // CAMBIO v17: línea sin emojis, escapada y con espacio antes de «kg» solo al pintar (_savedRecs no cambia).
+        prevRecEl.innerHTML = `<strong>Rec. anterior:</strong> ${_escHtml(prevRec.rec).replace(/(\d)kg/g, '$1&nbsp;kg')}`;
       } else if (prevRecEl) { prevRecEl.style.display = 'none'; }
       // CAMBIO Exec Labels v2: sección "⚡ EJECUCIÓN" (etiqueta del coach + frase) DENTRO del
       //   accordion, arriba de las indicaciones de forma. Se lee de exR (resolveEx) → sigue swaps
@@ -8233,6 +8510,22 @@ function _getPrevIdxFrom(d, fromIdx) {
       const av = getActiveVariant(slot);
       const lbl = av ? _riskLabelFor(av.variant) : '';
       return lbl ? `<div style="font-size:11px;font-weight:700;color:#ef4444;margin-bottom:4px;">⚠️ ${_escHtml(lbl)}</div>` : '';
+    }
+
+    // CAMBIO v17 (rediseño paso 2a): encabezado de la tabla compacta del superset, con los textos del normal
+    //   (#wo-table-header). Con tiempo, «Tiempo» ocupa las columnas de peso y reps; con peso corporal, «—».
+    function _ssHeadHtml(isTb, isBW) {
+      const cols = isTb
+        ? `<div class="st-tiempo">Tiempo</div>
+        <div></div>`
+        : `<div>${isBW ? '—' : `<button class="chip chip-acc st-unidad" onclick="toggleUnit()" aria-label="Cambiar la unidad entre kg y lb">${_unitMode}</button>`}</div>
+        <div>Reps</div>
+        <div aria-hidden="true">${_icon('hecha', 16)}</div>`;
+      return `<div class="st-head st-compact">
+        <div>Serie</div>
+        <div>Anterior</div>
+        ${cols}
+      </div>`;
     }
 
     function renderSupersetWorkout(d, eA, eB, cfg) {
@@ -8310,12 +8603,14 @@ function _getPrevIdxFrom(d, fromIdx) {
 
           if (exIsTimeBased) {
             const prevStr = logged ? logged.reps + 's' : (done ? '✓' : '—');
+            // CAMBIO v17 (rediseño paso 2a): número y ✓ con las clases, acento en vez del color del día y «60 s»
+            //   («60s completados» no cabe). La forma de estas filas se rehace en los pasos 3 y 4.
             if (done) {
               h += `<div class="st-row done" id="${prefix}-row-${i}">
-        <div class="st-num" style="background:${d.color};color:#fff;">${stNum}</div>
-        <div class="st-prev">${logged.reps}s completados</div>
-        <div style="grid-column:3/5;text-align:center;font-size:11px;color:${d.color};font-weight:700;">✓ Hecho</div>
-        <button class="st-check checked" style="background:${d.color};color:#fff;" onclick="toggleSetSS('${ex.id}',${i},'${prefix}')">✓</button>
+        <div class="st-num">${stNum}</div>
+        <div class="st-prev st-prev-largo">${logged.reps} s</div>
+        <div style="grid-column:3/5;text-align:center;font-size:11px;color:var(--acc);font-weight:700;">✓ Hecho</div>
+        ${_stCheckHtml(i + 1, true, `toggleSetSS('${ex.id}',${i},'${prefix}')`)}
       </div>`;
             } else if (isNext) {
               // FIX timer persist: leer estado persistido o crear estado inicial
@@ -8332,9 +8627,9 @@ function _getPrevIdxFrom(d, fromIdx) {
                 // Re-renderizar el workout entero (puede cambiar a siguiente serie o próximo ej)
                 setTimeout(() => renderWorkout(), 0);
                 h += `<div class="st-row done" id="${prefix}-row-${i}">
-        <div class="st-num" style="background:${d.color};color:#fff;">${stNum}</div>
-        <div class="st-prev">${st.targetSecs}s completados</div>
-        <div style="grid-column:3/5;text-align:center;font-size:11px;color:${d.color};font-weight:700;">✓ Hecho</div>
+        <div class="st-num">${stNum}</div>
+        <div class="st-prev st-prev-largo">${st.targetSecs} s</div>
+        <div style="grid-column:3/5;text-align:center;font-size:11px;color:var(--acc);font-weight:700;">✓ Hecho</div>
         <div style="width:36px;"></div>
       </div>`;
                 continue;
@@ -8347,12 +8642,12 @@ function _getPrevIdxFrom(d, fromIdx) {
               if (!st.started) {
                 // FIX timer manual: estado inicial — ±15s + ▶ Iniciar
                 h += `<div class="st-row active" id="${prefix}-row-${i}">
-        <div class="st-num" style="background:${d.color}33;color:${d.color};">${stNum}</div>
-        <div class="st-prev">${ex.reps}</div>
+        <div class="st-num">${stNum}</div>
+        <div class="st-prev st-prev-largo">${ex.reps}</div>
         <div style="grid-column:3/5;display:flex;align-items:center;justify-content:center;gap:6px;">
           <button onclick="adjustSSHold('${ex.id}',${i},'${prefix}',-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">−15s</button>
           <button id="${prefix}-hold-btn-${i}" onclick="startSSHold('${ex.id}',${i},'${prefix}')"
-            style="background:${d.color};color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">▶ Iniciar ${st.targetSecs}s</button>
+            style="background:var(--acc-fill);color:var(--acc-on);border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">▶ Iniciar ${st.targetSecs}s</button>
           <button onclick="adjustSSHold('${ex.id}',${i},'${prefix}',15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">+15s</button>
         </div>
         <div style="width:36px;"></div>
@@ -8361,11 +8656,11 @@ function _getPrevIdxFrom(d, fromIdx) {
                 // FIX timer manual: corriendo — ±15s + countdown + ⟲ Reiniciar
                 const rem = Math.max(0, Math.ceil((st.endTs - Date.now()) / 1000));
                 h += `<div class="st-row active" id="${prefix}-row-${i}">
-        <div class="st-num" style="background:${d.color}33;color:${d.color};">${stNum}</div>
-        <div class="st-prev">${ex.reps}</div>
+        <div class="st-num">${stNum}</div>
+        <div class="st-prev st-prev-largo">${ex.reps}</div>
         <div style="grid-column:3/5;display:flex;align-items:center;justify-content:center;gap:6px;">
           <button onclick="adjustSSHold('${ex.id}',${i},'${prefix}',-15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">−15</button>
-          <div id="${prefix}-hold-btn-${i}" style="font-size:16px;font-weight:800;color:${d.color};min-width:42px;text-align:center;">${rem}s</div>
+          <div id="${prefix}-hold-btn-${i}" style="font-size:16px;font-weight:800;color:var(--acc);min-width:42px;text-align:center;">${rem}s</div>
           <button onclick="adjustSSHold('${ex.id}',${i},'${prefix}',15)" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">+15</button>
           <button onclick="resetSSHold('${ex.id}',${i},'${prefix}')" style="border:1px solid var(--bd);background:var(--s2);color:var(--t1);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">⟲</button>
         </div>
@@ -8374,8 +8669,8 @@ function _getPrevIdxFrom(d, fromIdx) {
               }
             } else {
               h += `<div class="st-row" id="${prefix}-row-${i}">
-        <div class="st-num" style="background:var(--s2);color:var(--t3);">${stNum}</div>
-        <div class="st-prev">${ex.reps}</div>
+        <div class="st-num">${stNum}</div>
+        <div class="st-prev st-prev-largo">${ex.reps}</div>
         <div style="grid-column:3/5;text-align:center;font-size:11px;color:var(--t3);">Pendiente</div>
         <div style="width:36px;"></div>
       </div>`;
@@ -8387,7 +8682,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           const prev = lastEx && lastEx.sets && lastEx.sets[i] ? lastEx.sets[i] : null;
           // CAMBIO 2026-04-29 G3: bodyweight oculta input de peso, "Anterior" muestra solo reps
           const exIsBW = !!ex.bodyweight;
-          const prevStr = prev ? (exIsBW ? (prev.reps + ' reps') : (prev.weight + 'kg×' + prev.reps)) : '—';
+          const prevCell = _stPrevHtml(prev, exIsBW); // CAMBIO v17: «45 × 9»
           // FIX peso-fase (síntoma 2): mismo criterio que renderSetTable — la sugerencia de fase
           //   (deload / reinicio / swap / variant / re-ancla) tiene precedencia sobre el peso
           //   "pegado" de la última sesión. Antes el superset copiaba "Anterior" a ciegas → los
@@ -8398,20 +8693,20 @@ function _getPrevIdxFrom(d, fromIdx) {
           const wVal = done ? logged.weight : defKg;
           const rVal = done ? logged.reps : defReps;
           const dispW = _unitMode === 'lb' ? Math.round(wVal * 2.2046 * 10) / 10 : wVal;
-          // CAMBIO v16: el ✓ sin marcar de esta fila pasa de #ffffff22 a var(--t3) (no se veía en tema claro)
+          // CAMBIO v17 (rediseño paso 2a): fila igual a la de renderSetTable (clases .st-*, sin color del día).
           // CAMBIO 2026-04-29 G3: en bodyweight, span "—" en lugar de input de peso
           // CAMBIO registros-2 (v12): sin registros de ese ejercicio/equipo el input queda VACÍO (placeholder "kg").
           const ssWeightCell = exIsBW
-            ? `<div style="text-align:center;font-size:14px;color:var(--t3);font-weight:600;padding:8px 0;">—</div>`
-            : `<input type="number" inputmode="decimal" class="st-input ${done ? 'done-input' : ''}" id="${prefix}-w-${i}" value="${(!done && !(wVal > 0)) ? '' : dispW}" placeholder="${_unitMode}" step="${_unitMode === 'lb' ? 5 : 2.5}"
+            ? `<div class="st-sin-peso">—</div>`
+            : `<input type="number" inputmode="decimal" class="st-input" id="${prefix}-w-${i}" value="${(!done && !(wVal > 0)) ? '' : dispW}" placeholder="${_unitMode}" step="${_unitMode === 'lb' ? 5 : 2.5}"
           onfocus="selInput(this);_onSSWeightFocus('${ex.id}','${prefix}',${i})" onchange="_onSSWeightChange('${ex.id}','${prefix}',${i})">`;
           h += `<div class="st-row ${done ? 'done' : isNext ? 'active' : ''}" id="${prefix}-row-${i}">
-        <div class="st-num" style="background:${done ? d.color : isNext ? d.color + '33' : 'var(--s2)'};color:${done ? '#fff' : isNext ? d.color : 'var(--t3)'};">${i + 1}</div>
-        <div class="st-prev">${prevStr}</div>
+        <div class="st-num">${stNum}</div>
+        ${prevCell}
         ${ssWeightCell}
-        <input type="number" inputmode="numeric" class="st-input ${done ? 'done-input' : ''}" id="${prefix}-r-${i}" value="${rVal}" step="1" style="width:54px;"
+        <input type="number" inputmode="numeric" class="st-input" id="${prefix}-r-${i}" value="${rVal}" step="1"
           onfocus="selInput(this)">
-        <button class="st-check ${done ? 'checked' : ''}" style="${done ? 'background:' + d.color + ';color:#fff;' : 'color:var(--t3);'}" onclick="toggleSetSS('${ex.id}',${i},'${prefix}')">✓</button>
+        ${_stCheckHtml(i + 1, done, `toggleSetSS('${ex.id}',${i},'${prefix}')`)}
       </div>`;
         }
         return h;
@@ -8463,7 +8758,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           _txtA = `<span style="color:${sp.color};font-weight:700;">🔄 Reinicio</span> <span style="color:var(--t2);">· ${_kgRangeTxt(sugA)} ${sugA.unit || 'kg'} · 12-15 reps · RPE 7-8</span>`;
         } else if (sp.key === 'dl') {
           const _w = _isTbA ? '' : `${_kgRangeTxt(sugA)} ${sugA.unit || 'kg'} · 12-15 reps · `;
-          _txtA = `<span style="color:${sp.color};font-weight:700;">🎯 Descarga</span> <span style="color:var(--t2);">· ${_w}RIR 4-5</span>${_isTbA ? '' : _liveOrmHint(sugA)}`;
+          _txtA = `<span style="color:${sp.color};font-weight:700;">🎯 ${sp.name}</span> <span style="color:var(--t2);">· ${_w}RIR 4-5</span>${_isTbA ? '' : _liveOrmHint(sugA)}`;
         } else {
           // CAMBIO G3-5: peso derivado de lo registrado → peso único + sello.
           if (sugA._fromLogs) {
@@ -8495,23 +8790,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       //   columnas en el grid del header para que alinee perfecto con las filas (.st-row).
       const _eA_tb = isTimeBased(eA);
       const _eA_bw = !!eA.bodyweight;
-      if (_eA_tb) {
-        html += `<div style="display:grid;grid-template-columns:36px 1fr 1fr 60px 36px;gap:4px;padding:4px 4px 2px;align-items:center;">
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Serie</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Anterior</div>
-        <div style="grid-column:3/5;font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Tiempo</div>
-        <div></div>
-      </div>`;
-      } else {
-        html += `<div style="display:grid;grid-template-columns:36px 1fr 1fr 60px 36px;gap:4px;padding:4px 4px 2px;align-items:center;">
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Serie</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Anterior</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">${_eA_bw ? '—' : `<button onclick="toggleUnit()" style="font-size:10px;font-weight:700;color:var(--t1);background:var(--s2);border:1.5px solid var(--acc);border-radius:6px;padding:1px 8px;cursor:pointer;">${_unitMode}</button>`}</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Rep.</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">✓</div>
-      </div>`;
-      }
-      html += `<div id="ss-rows-a">${buildSSTable(eA, 'ssa')}</div>`;
+      html += _ssHeadHtml(_eA_tb, _eA_bw); // CAMBIO v17: .st-head.st-compact
+      html += `<div id="ss-rows-a" class="st-compact">${buildSSTable(eA, 'ssa')}</div>`;
       const noteA = resolveNoteForExercise(eA);
       const noteAStyle = noteA ? '' : 'opacity:0.6;font-style:italic;';
       const noteAText = noteA || 'Tap para agregar tu nota personal';
@@ -8559,7 +8839,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           _txtB = `<span style="color:${sp.color};font-weight:700;">🔄 Reinicio</span> <span style="color:var(--t2);">· ${_kgRangeTxt(sugB)} ${sugB.unit || 'kg'} · 12-15 reps · RPE 7-8</span>`;
         } else if (sp.key === 'dl') {
           const _w = _isTbB ? '' : `${_kgRangeTxt(sugB)} ${sugB.unit || 'kg'} · 12-15 reps · `;
-          _txtB = `<span style="color:${sp.color};font-weight:700;">🎯 Descarga</span> <span style="color:var(--t2);">· ${_w}RIR 4-5</span>${_isTbB ? '' : _liveOrmHint(sugB)}`;
+          _txtB = `<span style="color:${sp.color};font-weight:700;">🎯 ${sp.name}</span> <span style="color:var(--t2);">· ${_w}RIR 4-5</span>${_isTbB ? '' : _liveOrmHint(sugB)}`;
         } else {
           // CAMBIO G3-5: peso derivado de lo registrado → peso único + sello.
           if (sugB._fromLogs) {
@@ -8578,23 +8858,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       // CAMBIO 2026-04-30: header dinámico para receptor — mismo trato que leader
       const _eB_tb = isTimeBased(eB);
       const _eB_bw = !!eB.bodyweight;
-      if (_eB_tb) {
-        html += `<div style="display:grid;grid-template-columns:36px 1fr 1fr 60px 36px;gap:4px;padding:4px 4px 2px;align-items:center;">
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Serie</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Anterior</div>
-        <div style="grid-column:3/5;font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Tiempo</div>
-        <div></div>
-      </div>`;
-      } else {
-        html += `<div style="display:grid;grid-template-columns:36px 1fr 1fr 60px 36px;gap:4px;padding:4px 4px 2px;align-items:center;">
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Serie</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Anterior</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">${_eB_bw ? '—' : `<button onclick="toggleUnit()" style="font-size:10px;font-weight:700;color:var(--t1);background:var(--s2);border:1.5px solid var(--acc);border-radius:6px;padding:1px 8px;cursor:pointer;">${_unitMode}</button>`}</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">Rep.</div>
-        <div style="font-size:10px;font-weight:700;color:var(--t3);text-align:center;">✓</div>
-      </div>`;
-      }
-      html += `<div id="ss-rows-b">${buildSSTable(eB, 'ssb')}</div>`;
+      html += _ssHeadHtml(_eB_tb, _eB_bw); // CAMBIO v17: .st-head.st-compact
+      html += `<div id="ss-rows-b" class="st-compact">${buildSSTable(eB, 'ssb')}</div>`;
       const noteB = resolveNoteForExercise(eB);
       const noteBStyle = noteB ? '' : 'opacity:0.6;font-style:italic;';
       const noteBText = noteB || 'Tap para agregar tu nota personal';
@@ -8907,15 +9172,26 @@ function _getPrevIdxFrom(d, fromIdx) {
       // Alternancia: 0→D, 1→I, 2→D, 3→I, ...
       return (idx % 2 === 0) ? 'D' : 'I';
     }
-    // CAMBIO 2026-04-30: helper que construye el contenido del cuadrito .st-num.
-    // Si hay side-label, lo apila debajo del número (número arriba 11px, lado abajo 9px).
-    // Si no hay sides, devuelve solo el número en su tamaño normal.
+    // CAMBIO 2026-04-30: helper que construye el contenido del círculo .st-num.
+    // Si hay side-label, lo apila debajo del número. Si no hay sides, devuelve solo el número.
+    // CAMBIO v17 (rediseño paso 2a): los tamaños salen de las clases .st-num-n y .st-num-lado.
     function _stNumContent(num, sideLabel) {
       if (!sideLabel) return String(num);
-      return `<div style="display:flex;flex-direction:column;align-items:center;line-height:1;">
-        <span style="font-size:11px;font-weight:800;">${num}</span>
-        <span style="font-size:8px;font-weight:700;letter-spacing:1px;opacity:.85;margin-top:1px;">${sideLabel}</span>
-      </div>`;
+      return `<span class="st-num-n">${num}</span><span class="st-num-lado">${sideLabel}</span>`;
+    }
+    // CAMBIO v17: celda «Anterior» de una fila con peso o de peso corporal: «45 × 9», «9 reps» o «—».
+    //   Ya no lleva «kg» pegado, así que sale en la unidad que muestra la columna (kg o lb).
+    function _stPrevHtml(prev, isBW) {
+      let t = '—';
+      if (prev && isBW) t = prev.reps + ' reps';
+      else if (prev) t = (_unitMode === 'lb' ? Math.round(prev.weight * 2.2046 * 10) / 10 : prev.weight) + ' × ' + prev.reps;
+      return `<div class="st-prev ${t.length > 9 ? 'st-prev-largo' : ''}">${t}</div>`;
+    }
+    // CAMBIO v17: botón ✓ de una serie, igual en la tabla normal y en la del superset.
+    //   onclick = la llamada de siempre: toggleSet(…) o toggleSetSS(…).
+    function _stCheckHtml(num, done, onclick) {
+      const label = done ? `Serie ${num} hecha` : `Marcar serie ${num} como hecha`;
+      return `<button class="st-check ${done ? 'checked' : ''}" aria-label="${label}" aria-pressed="${done}" onclick="${onclick}">${done ? _icon('hecha', 26, 3) : _icon('hecha', 24, 2.5)}</button>`;
     }
     function _sideKeyFor(ex, idx) {
       if (!ex.sides || ex.sides < 2) return null;
@@ -9381,7 +9657,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         const logged = done ? exLogged[i] : null;
         const prev = lastEx && lastEx.sets && lastEx.sets[i] ? lastEx.sets[i] : null;
         // CAMBIO 2026-04-29 G3: para bodyweight el "Anterior" muestra solo reps (sin "0kg×")
-        const prevStr = prev ? (isBW ? (prev.reps + ' reps') : (prev.weight + 'kg×' + prev.reps)) : '—';
+        const prevCell = _stPrevHtml(prev, isBW); // CAMBIO v17: «45 × 9»
         // FIX peso-fase (síntoma 1): el prefill ahora consulta getSuggestedWeight como fuente con
         //   precedencia cuando la sugerencia es de FASE (deload 50-55%, reinicio dl→acc, swap-reset,
         //   variant-reset, re-ancla de fase). Antes workingWeights/prev ganaban SIEMPRE → deload y
@@ -9394,20 +9670,20 @@ function _getPrevIdxFrom(d, fromIdx) {
         // CAMBIO Grupo E (AMRAP): sin reps objetivo → input vacío con placeholder hasta que se registre.
         const rVal = done ? logged.reps : (isAmrap ? '' : defReps);
         const dispW = _unitMode === 'lb' ? Math.round(wVal * 2.2046 * 10) / 10 : wVal;
-        // CAMBIO v16: el ✓ sin marcar de esta fila pasa de #ffffff22 a var(--t3) (no se veía en tema claro)
+        // CAMBIO v17 (rediseño paso 2a): la fila sale de las clases .st-* (sin color del día ni estilos en línea).
         // CAMBIO 2026-04-29 G3: en bodyweight, span "—" en lugar de input de peso (peso=0 implícito)
         // CAMBIO registros-2 (v12): sin registros de ese ejercicio/equipo el input queda VACÍO (placeholder "kg").
         const weightCell = isBW
-          ? `<div style="text-align:center;font-size:14px;color:var(--t3);font-weight:600;padding:8px 0;">—</div>`
-          : `<input type="number" inputmode="decimal" class="st-input ${done ? 'done-input' : ''}" id="st-w-${i}" value="${(!done && !(wVal > 0)) ? '' : dispW}" placeholder="${_unitMode}" step="${_unitMode === 'lb' ? 5 : 2.5}"
+          ? `<div class="st-sin-peso">—</div>`
+          : `<input type="number" inputmode="decimal" class="st-input" id="st-w-${i}" value="${(!done && !(wVal > 0)) ? '' : dispW}" placeholder="${_unitMode}" step="${_unitMode === 'lb' ? 5 : 2.5}"
         onfocus="selInput(this);onSetFocus(${i})" onchange="onSetWeightChange(${i})">`;
         h += `<div class="st-row ${done ? 'done' : isNext ? 'active' : ''}" id="st-row-${i}">
-      <div class="st-num" style="background:${done ? d.color : isNext ? d.color + '33' : 'var(--s2)'};color:${done ? '#fff' : isNext ? d.color : 'var(--t3)'};">${_stNumContent(i + 1, _sideLabelFor(e, i))}</div>
-      <div class="st-prev">${prevStr}</div>
+      <div class="st-num">${_stNumContent(i + 1, _sideLabelFor(e, i))}</div>
+      ${prevCell}
       ${weightCell}
-      <input type="number" inputmode="numeric" class="st-input ${done ? 'done-input' : ''}" id="st-r-${i}" value="${rVal}" step="1" style="width:54px;" placeholder="${isAmrap ? 'reps' : ''}"
+      <input type="number" inputmode="numeric" class="st-input" id="st-r-${i}" value="${rVal}" step="1" placeholder="${isAmrap ? 'reps' : ''}"
         onfocus="selInput(this)">
-      <button class="st-check ${done ? 'checked' : ''}" style="${done ? 'background:' + d.color + ';color:#fff;' : 'color:var(--t3);'}" onclick="toggleSet(${i})">✓</button>
+      ${_stCheckHtml(i + 1, done, `toggleSet(${i})`)}
     </div>`;
       }
       document.getElementById('wo-set-rows').innerHTML = h;
@@ -11357,6 +11633,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       console.log(`[EX_CATALOG] Total: ${Object.keys(EX_CATALOG).length} | mains: ${counts.main} | warmups: ${counts.warmup} | cooldowns: ${counts.cooldown} | swaps pendientes: ${missingSwapRefs.size} | errors: ${errors} | warnings: ${warnings}`);
     })();
 
+    _pintarIconos(); // CAMBIO v17: llena los <… data-icon> del HTML fijo, una vez y antes de load()
     load(); renderHome(); checkPendingSession();
     // FIX scroll/sticky (Grupo 1): medir la altura real de la bottom-nav en el arranque
     //   (checkPendingSession puede restaurar directo a una pantalla de entreno).

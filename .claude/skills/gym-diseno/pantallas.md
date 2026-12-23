@@ -15,10 +15,10 @@ Va un prompt por paso. Cada paso sube versión y deja la app usable en los dos t
    - Pilas `--font-text` y `--font-num`.
    - `color-scheme` y `<meta name="theme-color">` según el tema.
    - Los colores fijos que rompen el tema claro (A5 de la auditoría: la tarjeta «Ciclo no iniciado», el ✓ sin marcar, la nota ámbar y el tag de PR) pasan a tokens.
-2. **Entreno, serie por serie:**
-   - Encabezado de 2 filas, título y cifras, tarjeta de fase, tabla, discos, indicación, nota y «Forma y errores».
-   - Banner de descanso y botón «Siguiente ejercicio».
-   - La barra inferior (sin `.bnav-compact`) e `ICONOS`/`_icon`.
+2. **Entreno, serie por serie**, en tres prompts:
+   - **2a:** `ICONOS`/`_icon`, tarjeta de fase, tabla de series (también la compacta del superset) y la tabla arriba de la nota y de «Forma y errores».
+   - **2b:** encabezado de 2 filas, título y cifras, y la barra inferior (sin `.bnav-compact`).
+   - **2c:** discos, indicación y músculos, nota, «Forma y errores», banner de descanso y botón «Siguiente ejercicio».
 3. **Superset y biserie.**
 4. **Timers:** `renderWorkoutHold`, `renderPhaseTimer` y `renderHoldTracker`, con `renderTimeAndWeightTable` en el mismo lenguaje. El encabezado de 2 filas pasa también a calentamiento y enfriamiento.
 5. **Inicio.**
@@ -90,7 +90,7 @@ Detalles:
 - El ✓ hecho ya no se rellena con el color del día, y el aro del descanso tampoco: los dos usan el acento.
 - Badges junto al nombre (`#wo-swap-badge`, `#wo-equip-badge`): chips neutros de 13/18. El de riesgo lleva la letra en `--danger`. Se pintan con las mismas funciones de hoy (`renderSwapBadgeInline`, `renderEquipmentBadgeInline`).
 - El tag de PR: chip de celebración (aquí sí va el emoji ⭐), legible en los dos temas.
-- «Rec. anterior» (`#wo-prev-rec`) no sale en la maqueta. No lo quites: ponlo como una línea de 13/18 `--t2` dentro de la tarjeta de fase o justo debajo, y dilo en el reporte.
+- «Rec. anterior» (`#wo-prev-rec`) no sale en la maqueta. No lo quites: va como una línea de 13/18 `--t2` justo debajo de la tarjeta de fase (`sistema.md` §8).
 - El recordatorio de agua y el toast de swap se quedan como están hasta que se diseñen; solo cambian a tokens si el paso 1 no lo hizo ya.
 
 **Estados:**
