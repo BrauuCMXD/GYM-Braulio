@@ -431,6 +431,63 @@
       transition: transform .1s ease;
     }
 
+    /* CAMBIO v19 (rediseño paso 2c): botones del sistema: principal (52 de alto) y secundario (44). */
+    .btn-pri,
+    .btn-sec {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      transition: transform .1s ease;
+    }
+
+    .btn-pri {
+      min-height: 52px;
+      padding: 0 16px;
+      border-radius: 14px;
+      background: var(--acc-fill);
+      color: var(--acc-on);
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 700;
+    }
+
+    .btn-pri svg {
+      flex-shrink: 0;
+    }
+
+    .btn-sec {
+      min-height: 44px;
+      padding: 0 8px;
+      border-radius: 12px;
+      background: var(--s2);
+      color: var(--t1);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    /* Apagados: −15 s cuando ya no puede bajar y el aviso del superset a medias. */
+    .btn-sec:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .btn-pri[aria-disabled="true"] {
+      background: var(--s2);
+      color: var(--t2);
+    }
+
+    /* Texto del botón en una línea: si no cabe, termina en «…» y el ícono se queda. */
+    .btn-txt {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .ss {
       flex: 1;
       overflow-y: auto;
@@ -479,25 +536,25 @@
       flex-shrink: 0;
     }
 
-    /* CAMBIO: Contenedor sticky para elementos de acción en workout (banner de descanso + botón SIGUIENTE EJERCICIO).
-       Aparece arriba de la bottom-nav solo cuando hay contenido dentro. flex-shrink:0 para no colapsar en pantallas chicas. */
+    /* CAMBIO: Contenedor sticky para elementos de acción en workout (banner de descanso + botón «Siguiente»).
+       Aparece arriba de la bottom-nav solo cuando hay contenido dentro. flex-shrink:0 para no colapsar en pantallas chicas.
+       CAMBIO v19 (rediseño paso 2c): pone el fondo y el relleno de los dos; si salen juntos, van a 10 px. */
     .wo-sticky {
-      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--s1);
       border-top: 1px solid var(--bd);
-      padding: 8px 16px;
+      padding: 12px 16px;
       flex-shrink: 0;
     }
     .wo-sticky:empty,
     .wo-sticky.empty {
       display: none;
     }
-    /* CAMBIO: Botón SIGUIENTE EJERCICIO más pequeño cuando está dentro del contenedor sticky
-       (sobrescribe el .btn base que es más grande). */
-    .wo-sticky #wo-next-wrap .btn {
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      border-radius: 10px;
+    /* La muestran las funciones que pintan las series, cuando ya están todas. */
+    #wo-next-wrap {
+      display: none;
     }
 
     .sl {
@@ -508,125 +565,41 @@
       margin-bottom: 12px;
     }
 
-    /* Accordion for form/errors */
-    details.form-acc {
-      background: var(--s2);
-      border-radius: 10px;
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-
-    details.form-acc summary {
-      padding: 12px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      list-style: none;
-      user-select: none;
-    }
-
-    details.form-acc summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details.form-acc summary::after {
-      content: "▸";
-      font-size: 11px;
-      color: var(--t3);
-      transition: transform .2s;
-    }
-
-    details.form-acc[open] summary::after {
-      transform: rotate(90deg);
-    }
-
-    #wo-details summary::-webkit-details-marker {
-      display: none;
-    }
-
-    #wo-details[open] summary span:last-child {
-      transform: rotate(90deg);
-      display: inline-block;
-      transition: transform .2s;
-    }
-
-    #wo-details summary span:last-child {
-      transition: transform .2s;
-    }
-
-
-    .form-point {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-      align-items: flex-start;
-    }
-
-    .form-dot {
-      flex-shrink: 0;
-      margin-top: 5px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-    }
-
-    .form-txt {
-      font-size: 13px;
-      color: var(--t2);
-      line-height: 1.5;
-    }
-
-    .err-point {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-      align-items: flex-start;
-    }
-
-    .err-icon {
-      font-size: 13px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .err-txt {
-      font-size: 13px;
-      color: var(--t2);
-      line-height: 1.5;
-    }
-
-    /* Inline rest timer */
-    /* CAMBIO 2026-04-29 G2 (rediseño): banner de descanso compacto.
-       Antes: ~110px de alto, dos líneas de texto + 3 botones. Invadía media pantalla en móvil.
-       Ahora: ~52px de alto, una sola fila horizontal: círculo pequeño + texto compacto + botones inline. */
+    /* CAMBIO v19 (rediseño paso 2c): banner de descanso del sistema, en 2 filas (antes, una sola de botones chicos).
+       El JS lo muestra con display block y le pone .rest-done al terminar. */
     .rest-inline {
-      background: var(--s1);
-      border-radius: 10px;
-      padding: 6px 10px;
-      margin-top: 6px;
       display: none;
-      border: 1px solid var(--bd);
     }
 
     .rest-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
     .rest-circle {
       position: relative;
-      width: 44px;
-      height: 44px;
       flex-shrink: 0;
+      width: 52px;
+      height: 52px;
     }
 
-    .rest-circle svg {
-      transform: rotate(-90deg);
+    .rest-circle > svg {
       display: block;
+      fill: none;
+      stroke-width: 4;
+      transform: rotate(-90deg);
+    }
+
+    .rest-pista {
+      stroke: var(--track);
+    }
+
+    #rest-arc {
+      stroke: var(--acc);
+      stroke-linecap: round;
+      transition: stroke-dashoffset .2s linear;
     }
 
     .rest-center {
@@ -635,7 +608,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-family: var(--font-num);
+      font-size: 15px;
       font-weight: 800;
     }
 
@@ -645,79 +619,44 @@
     }
 
     .rest-lbl {
-      font-size: 9px;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--t3);
-      letter-spacing: 1px;
-      font-weight: 700;
-      line-height: 1.1;
     }
 
     .rest-next {
-      font-size: 11px;
+      font-size: 15px;
+      line-height: 20px;
       font-weight: 600;
+    }
+
+    /* Tercera línea: el nombre del ejercicio o, al terminar, la hora de la última serie. */
+    .rest-ex {
+      font-size: 13px;
+      line-height: 18px;
       color: var(--t2);
-      line-height: 1.2;
-      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .rest-actions {
-      display: flex;
-      gap: 4px;
-      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
     }
 
-    .rest-skip {
-      background: var(--s2);
-      color: var(--t2);
-      border: 1px solid var(--bd);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 11px;
-      font-weight: 600;
+    /* Descanso terminado: ✓ en el acento, sin ±15 s y «Cerrar» a todo lo ancho. */
+    .rest-done .rest-center {
+      color: var(--acc);
     }
 
-    /* FIX descanso manual: botones ±15s en banner de descanso */
-    .rest-adj {
-      background: var(--s2);
-      color: var(--t1);
-      border: 1px solid var(--bd);
-      border-radius: 6px;
-      padding: 5px 7px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
+    .rest-done .rest-actions {
+      grid-template-columns: 1fr;
     }
 
-    .rest-adj:disabled {
-      cursor: not-allowed;
-    }
-
-    /* CAMBIO G2-1: estado "terminado" del banner de descanso. Permanece visible (check verde)
-       hasta que el usuario actúe. El arco/centro se pintan verdes y se permite una 2ª línea
-       para el sello "Última serie registrada a las HH:MM" sin romper la altura compacta (~52-64px). */
-    .rest-inline.rest-done {
-      border-color: #22c55e;
-    }
-    .rest-inline.rest-done .rest-center {
-      color: #22c55e;
-      font-size: 20px;
-    }
-    .rest-inline.rest-done .rest-lbl {
-      color: #22c55e;
-    }
-    /* En estado terminado, el "next" puede ocupar 2 líneas (continúa + sello) */
-    .rest-inline.rest-done .rest-next {
-      white-space: normal;
-      line-height: 1.25;
-    }
-    #rest-stamp {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--t3);
-      line-height: 1.2;
-      margin-top: 1px;
+    .rest-done .rest-adj {
+      display: none;
     }
 
     /* Set rows (used by warmup/cooldown hold tracker) */
@@ -932,6 +871,209 @@
 
     .fase-rec strong {
       font-weight: 600;
+    }
+
+    /* CAMBIO v19 (rediseño paso 2c): discos de un lado (#wo-plates; el JS la muestra con display flex). Cuando son
+       muchos, los círculos saltan de línea y la etiqueta conserva un ancho legible. */
+    .discos {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+    }
+
+    .discos-txt {
+      flex: 1;
+      min-width: 88px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    .discos-fila {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px 10px;
+    }
+
+    /* Un disco de 2.5 o 1.25 (cifras juntas para que «1.25» no toque el aro); los demás crecen con su peso. */
+    .disco {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--s2);
+      box-shadow: inset 0 0 0 2px var(--bd2);
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: normal;
+      letter-spacing: -0.04em;
+    }
+
+    .disco-5 {
+      width: 32px;
+      height: 32px;
+    }
+
+    .disco-10,
+    .disco-15,
+    .disco-20 {
+      width: 34px;
+      height: 34px;
+      box-shadow: inset 0 0 0 3px var(--bd2);
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .disco-15 {
+      width: 37px;
+      height: 37px;
+    }
+
+    .disco-20 {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* CAMBIO v19: indicación de ejecución (chip) y músculos (#wo-muscles). Vacío en superset. */
+    .ex-musculos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    .ex-musculos:empty {
+      display: none;
+    }
+
+    /* CAMBIO v19: nota personal. Con una sola línea mide 40: el ::after la hace tocable en 44. */
+    .nota {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .nota::after {
+      content: '';
+      position: absolute;
+      inset: -2px 0;
+    }
+
+    .nota svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--t3);
+    }
+
+    .nota-txt {
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      line-height: 20px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* CAMBIO v19: «Forma y errores» (<details>). El relleno va en el summary para que toda la fila se toque. */
+    .forma {
+      margin-bottom: 10px;
+      padding: 0;
+    }
+
+    .forma summary {
+      min-height: 44px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      list-style: none;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .forma summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .forma summary svg {
+      color: var(--t3);
+    }
+
+    .forma-chev {
+      margin-left: auto;
+      transition: transform .2s;
+    }
+
+    .forma[open] .forma-chev {
+      transform: rotate(90deg);
+    }
+
+    .forma-cont {
+      display: flow-root;
+      padding: 0 12px;
+    }
+
+    /* CAMBIO v19: puntos de «Forma» y «Errores comunes» (buildFormInline: entreno, calentamiento y enfriamiento). */
+    .form-tit {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--t3);
+    }
+
+    .form-lista {
+      list-style: none;
+      margin-bottom: 12px;
+    }
+
+    .form-lista li {
+      position: relative;
+      margin-top: 6px;
+      padding-left: 16px;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t2);
+    }
+
+    .form-lista li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--acc);
+    }
+
+    .form-mal li::before {
+      background: var(--danger);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #rest-arc,
+      .forma-chev,
+      .btn-pri,
+      .btn-sec {
+        transition: none;
+      }
     }
 
     /* CAMBIO v17: tabla de series. El encabezado (.st-head) y las filas (.st-row) comparten cuadrícula;
@@ -1400,7 +1542,9 @@
     }
 
     .btn:active,
-    .btn-outline:active {
+    .btn-outline:active,
+    .btn-pri:not([aria-disabled="true"]):active,
+    .btn-sec:not(:disabled):active {
       transform: scale(0.97);
     }
 
@@ -1755,8 +1899,6 @@
     .cfg-theme-btn.active span {
       color: var(--acc);
     }
-    /* CAMBIO Exec Labels v3: sin CSS propio — la sección ⚡ EJECUCIÓN reutiliza el estilo
-       del cuadro de forma (mini-header inline + .form-point/.form-txt existentes). */
   </style>
 </head>
 
@@ -2253,34 +2395,21 @@
         <!-- Set rows rendered by JS -->
         <div id="wo-set-rows"></div>
       </div>
-      <!-- PLATE CALCULATOR -->
-      <div id="wo-plates"
-        style="display:none;margin:10px 0;padding:8px 10px;background:var(--s2);border-radius:8px;text-align:center;">
-      </div>
+      <!-- CAMBIO v19 (rediseño paso 2c): discos de un lado, en tarjeta chica (los pinta _renderPlateCalcFor) -->
+      <div id="wo-plates" class="card-sm discos"></div>
       <!-- HOLD TIMER (for time-based exercises like Plank) -->
       <div id="wo-hold-wrap" style="display:none;margin:10px 0;"></div>
-      <!-- MUSCLES -->
-      <div id="wo-muscles" style="font-size:12px;color:var(--t3);margin-bottom:8px;"></div>
-      <!-- NOTES — CAMBIO P3A-3b: tap abre el sheet unificado de edición. -->
-      <!-- CAMBIO v16: colores fijos ámbar → tokens (fondo --s1, borde --bd2, etiqueta y lápiz --t3, texto --t1) -->
-      <div id="wo-notes-block" onclick="openExerciseEditSheetForWorkout()"
-        style="display:none;background:var(--s1);border-left:3px solid var(--bd2);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:10px;cursor:pointer;position:relative;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--t3);">📝 MI NOTA</div>
-          <div style="font-size:11px;color:var(--t3);opacity:0.7;">✏️</div>
-        </div>
-        <div id="wo-notes-text" style="font-size:12px;color:var(--t1);line-height:1.5;"></div>
+      <!-- CAMBIO v19: indicación de ejecución en un chip y, al lado, los músculos (renderWorkout) -->
+      <div id="wo-muscles" class="ex-musculos"></div>
+      <!-- CAMBIO v19: nota personal, solo si hay (_refreshNoteBlock). Tocarla abre la hoja de edición. -->
+      <div id="wo-notes-block" class="card-sm nota" onclick="openExerciseEditSheetForWorkout()">
+        <span data-icon="nota" data-px="18"></span>
+        <div id="wo-notes-text" class="nota-txt"></div>
       </div>
-      <!-- FORM/TIPS (collapsible) — CAMBIO Exec Labels v2: la sección ⚡ EJECUCIÓN vive DENTRO (wo-form-acc) -->
-      <details id="wo-details"
-        style="margin-bottom:10px;background:var(--s2);border:1.5px solid var(--bd);border-radius:12px;overflow:hidden;">
-        <summary
-          style="padding:12px 14px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;list-style:none;user-select:none;color:var(--t2);">
-          <span>📋 Forma y errores comunes</span><span style="font-size:13px;">▸</span>
-        </summary>
-        <div style="padding:4px 14px 14px;">
-          <div id="wo-form-acc"></div>
-        </div>
+      <!-- CAMBIO v19: «Forma y errores» en tarjeta chica; los puntos los arma buildFormInline -->
+      <details id="wo-details" class="card-sm forma">
+        <summary><span data-icon="forma" data-px="18"></span>Forma y errores<span class="forma-chev" data-icon="siguiente" data-px="18"></span></summary>
+        <div id="wo-form-acc" class="forma-cont"></div>
       </details>
       <!-- Water reminder -->
       <!-- CAMBIO v18: baja de 60 a 100 px para no tapar ‹ ni «Saltar» del encabezado nuevo, que es más alto -->
@@ -2309,37 +2438,33 @@
          sin importar dónde esté el scroll. Si ambos están ocultos, se oculta el contenedor completo
          (se marca .empty por JS en renderWorkout para que no ocupe borde/padding). -->
     <div class="wo-sticky" id="wo-sticky">
-      <!-- NEXT EXERCISE BUTTON (shown when all sets done) -->
-      <div id="wo-next-wrap" style="display:none;">
-        <button id="wo-next-btn" onclick="nextExercise()" class="btn" style="font-size:15px;font-weight:800;">SIGUIENTE
-          EJERCICIO →</button>
+      <!-- «Siguiente»: sale con todas las series hechas. CAMBIO v19 (rediseño paso 2c): lo pinta _pintarSiguiente -->
+      <div id="wo-next-wrap">
+        <button id="wo-next-btn" onclick="nextExercise()" class="btn-pri"></button>
       </div>
-      <!-- INLINE REST (shown when resting) -->
-      <!-- CAMBIO 2026-04-29 G2 (rediseño): banner compacto en una sola fila horizontal.
-           Antes: label arriba + fila circle/info con 3 líneas. Ahora: circle pequeño + (label+next inline) + botones inline. -->
+      <!-- Banner de descanso. CAMBIO v19: 2 filas, el aro con el acento y botones de 44; los textos, _pintarRestTextos -->
       <div class="rest-inline" id="rest-inline">
         <div class="rest-row">
           <div class="rest-circle">
-            <svg width="44" height="44" viewBox="0 0 72 72">
-              <circle cx="36" cy="36" r="30" fill="none" stroke="#2e2e2e" stroke-width="6" />
-              <circle id="rest-arc" cx="36" cy="36" r="30" fill="none" stroke="#f43f5e" stroke-width="6"
-                stroke-dasharray="188.5" stroke-dashoffset="0"
-                style="transform:rotate(-90deg);transform-origin:36px 36px;transition:stroke-dashoffset .5s linear;stroke-linecap:round;" />
+            <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+              <circle class="rest-pista" cx="26" cy="26" r="23" />
+              <circle id="rest-arc" cx="26" cy="26" r="23" stroke-dasharray="144.5" stroke-dashoffset="0" />
             </svg>
             <div class="rest-center" id="rest-num">—</div>
           </div>
           <div class="rest-info">
-            <div class="rest-lbl" id="rest-label">DESCANSO</div>
+            <div class="rest-lbl" id="rest-label">Descanso</div>
             <div class="rest-next" id="rest-next-info"></div>
-            <!-- CAMBIO G2-2: sello "Última serie registrada a las HH:MM" — solo visible en estado terminado -->
-            <div id="rest-stamp" style="display:none;"></div>
+            <div class="rest-ex" id="rest-ex"></div>
+            <!-- CAMBIO G2-2: sello "Última serie registrada a las HH:MM" — solo en estado terminado -->
+            <div class="rest-ex" id="rest-stamp"></div>
           </div>
-          <div class="rest-actions">
-            <!-- FIX descanso manual: ±15s con mínimo del 50% del descanso recomendado -->
-            <button class="rest-adj" id="rest-minus-btn" onclick="adjustRestInline(-15)">−15</button>
-            <button class="rest-adj" onclick="adjustRestInline(15)">+15</button>
-            <button class="rest-skip" onclick="skipRest()">Saltar</button>
-          </div>
+        </div>
+        <div class="rest-actions">
+          <!-- FIX descanso manual: ±15s con mínimo del 50% del descanso recomendado -->
+          <button class="btn-sec rest-adj" id="rest-minus-btn" onclick="adjustRestInline(-15)" aria-label="Quitar 15 segundos">−15 s</button>
+          <button class="btn-sec rest-adj" onclick="adjustRestInline(15)" aria-label="Sumar 15 segundos">+15 s</button>
+          <button class="btn-sec" id="rest-skip-btn" onclick="skipRest()">Saltar</button>
         </div>
       </div>
     </div>
@@ -2958,27 +3083,30 @@
         if (!exResolved || !exResolved.execLabel) return null;
         const m = EXEC_LABELS[exResolved.execLabel];
         if (!m) return null;
-        return { emoji: m.emoji, label: m.label, cue: exResolved.execCue || '' };
+        return { code: exResolved.execLabel, emoji: m.emoji, label: m.label, cue: exResolved.execCue || '' };
       } catch (err) { return null; }
     }
-    // CAMBIO Exec Labels v3: el helper _execChipHTML (chip pill del diseño v1/v2) fue ELIMINADO —
-    //   el render vive completo en _execBlockHTML, integrado al cuadro de forma.
-    // CAMBIO Exec Labels v3 (feedback Braulio): integración total al cuadro "Forma y errores".
-    //   Nada de chip pill, divisor ni italic — la etiqueta usa EXACTAMENTE el mismo lenguaje
-    //   visual que las otras secciones del cuadro: mini-header igual a "✅ INDICACIONES DE FORMA"
-    //   (10px, mayúsculas, letter-spacing) y la frase del coach como un punto normal de forma
-    //   (form-point/form-txt, misma fuente y peso). Un usuario nuevo lo lee como una sección más:
-    //   ⚡ EJECUCIÓN: <ETIQUETA> + su explicación. '' si el ejercicio no tiene etiqueta
-    //   (warmups, cooldowns, legacy inline, código desconocido) — sin espacio reservado.
-    //   `accent` = color del día (mismo dot que los puntos de forma).
-    function _execBlockHTML(exResolved, accent) {
+    // CAMBIO v19 (rediseño paso 2c): indicación de ejecución: ícono de ICONOS[código] y etiqueta de EXEC_LABELS.
+    //   Por defecto, chip neutro; con otro tamaño y otra clase sirve dentro de una línea (superset, paso 3).
+    //   '' si el ejercicio no tiene etiqueta.
+    function _execChipHtml(exResolved, px = 16, clase = 'chip chip-neu') {
+      const info = _execLabelInfo(exResolved);
+      return info ? `<span class="${clase}">${_icon(info.code, px, 2.5)}${_escHtml(info.label)}</span>` : '';
+    }
+    // CAMBIO v19: músculos como frase: «Deltoides anterior · Deltoides medio · Tríceps» (así están en el catálogo) →
+    //   «Deltoides anterior, deltoides medio y tríceps».
+    function _musculosTxt(txt) {
+      const m = String(txt || '').split(/\s*·\s*/).map((x, i) => i && /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
+      const ultimo = m.length > 1 ? m.pop() : '';
+      return m.join(', ') + (ultimo ? (/^h?i(?![aeo])/i.test(ultimo) ? ' e ' : ' y ') + ultimo : '');
+    }
+    // Sección «EJECUCIÓN» dentro de «Forma y errores». CAMBIO v19: ya solo en el superset, hasta el paso 3 del
+    //   rediseño; en la pantalla normal la etiqueta es el chip y la frase del coach, el primer punto de «Forma».
+    function _execBlockHTML(exResolved) {
       const info = _execLabelInfo(exResolved);
       if (!info) return '';
-      let html = '<div style="margin-bottom:14px;">';
-      html += `<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--acc);margin-bottom:8px;">${info.emoji} EJECUCIÓN: ${_escHtml(info.label.toUpperCase())}</div>`;
-      if (info.cue) html += `<div class="form-point"><div class="form-dot" style="background:${accent || 'var(--acc)'};"></div><div class="form-txt">${_escHtml(info.cue)}</div></div>`;
-      html += '</div>';
-      return html;
+      return `<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--acc);margin-bottom:8px;">${info.emoji} EJECUCIÓN: ${_escHtml(info.label.toUpperCase())}</div>`
+        + (info.cue ? `<ul class="form-lista"><li>${_escHtml(info.cue)}</li></ul>` : '');
     }
 
     const EX_CATALOG = {
@@ -3951,7 +4079,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v18', date: '23 dic 2026 · 10:32' }; // CAMBIO v18: rediseño paso 2b — encabezado, título, cifras y barra inferior
+    const APP_BUILD = { version: 'v19', date: '23 dic 2026 · 10:59' }; // CAMBIO v19: rediseño paso 2c — discos, indicación, nota, forma, descanso y «Siguiente»
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -5215,7 +5343,7 @@
       sessionSwaps: {},
       // CAMBIO G2-3: estado efímero del banner de descanso TERMINADO. Shape: { ts, next }
       //   ts   = hora real (Date.now) de la serie que disparó el descanso (para el sello).
-      //   next = etiqueta "qué sigue" pre-calculada al terminar (string).
+      //   next = etiqueta "qué sigue" pre-calculada al terminar (string). Desde v19 el banner no la lee: _restTextos.
       //   NO se persiste como verdad: saveSession guarda restTriggerExId/restLoggedTs y
       //   restoreSession lo reconstruye. Se limpia vía _clearRestBanner().
       restDone: null,
@@ -6770,20 +6898,15 @@ function exportarProgreso() {
     }
 
 
-    // ═══ FORM INLINE (always visible, no accordion) ═══════════════════════════
-    function buildFormInline(form, errors, accent) {
-      if ((!form || !form.length) && (!errors || !errors.length)) return '';
-      let html = '<div style="margin-bottom:14px;">';
-      if (form && form.length) {
-        html += `<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#22c55e;margin-bottom:8px;">✅ INDICACIONES DE FORMA</div>`;
-        form.forEach(f => { html += `<div class="form-point"><div class="form-dot" style="background:${accent || '#22c55e'};"></div><div class="form-txt">${f}</div></div>`; });
-      }
-      if (errors && errors.length) {
-        html += `<div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#ef4444;margin:12px 0 8px;">❌ ERRORES COMUNES</div>`;
-        errors.forEach(e => { html += `<div class="err-point"><div class="err-icon">❌</div><div class="err-txt">${e}</div></div>`; });
-      }
-      html += '</div>';
-      return html;
+    // ═══ FORMA Y ERRORES ═════════════════════════════════════════════════════
+    // CAMBIO v19 (rediseño paso 2c): «Forma» y «Errores comunes» con viñetas en el acento y en --danger, por CSS (sin
+    //   el color del día). `cue`: frase del coach (execCue), que va como primer punto de «Forma».
+    //   La usan el entreno, el superset, el calentamiento y el enfriamiento.
+    function buildFormInline(form, errors, cue) {
+      const lista = (titulo, puntos, clase) => puntos.length
+        ? `<div class="form-tit">${titulo}</div><ul class="${clase}">${puntos.map(p => `<li>${_escHtml(p)}</li>`).join('')}</ul>` : '';
+      return lista('Forma', [cue, ...(form || [])].filter(Boolean), 'form-lista')
+        + lista('Errores comunes', errors || [], 'form-lista form-mal');
     }
 
     // ╔════════════════════════════════════════════════════════════════════════╗
@@ -7018,28 +7141,23 @@ function exportarProgreso() {
       // Caso normal: refrescar solo el bloque de nota
       _refreshNoteBlock();
     }
-    // _refreshNoteBlock() — re-renderiza el bloque de nota del ejercicio en pantalla (workout)
+    // CAMBIO v19 (rediseño paso 2c): la nota como se pinta. La tuya va tal cual; la del coach (tip del día) pierde el
+    //   💡 o ⚡ con que empieza en los datos, porque la tarjeta ya lleva su ícono.
+    function _notaTxt(ex) {
+      const note = resolveNoteForExercise(ex);
+      return getNoteForExercise(ex.id) ? note : note.replace(/^(?:💡|⚡)\uFE0F?\s*/u, '');
+    }
+    // _refreshNoteBlock() — pinta la nota del ejercicio en pantalla (workout): la llaman renderWorkout y la hoja de
+    //   edición al guardar o borrar. CAMBIO v19: sin nota no hay tarjeta (se agrega con el lápiz;
+    //   antes salía «Tap para agregar…»). El texto va como texto y .nota-txt respeta los saltos de línea.
     function _refreshNoteBlock() {
       const e = curEx();
-      if (!e) return;
-      const notesBlock = document.getElementById('wo-notes-block');
+      const block = document.getElementById('wo-notes-block');
       const txt = document.getElementById('wo-notes-text');
-      if (!notesBlock || !txt) return;
-      const note = resolveNoteForExercise(e);
-      if (note) {
-        notesBlock.style.display = 'block';
-        txt.textContent = note;
-        txt.style.opacity = '1';
-        txt.style.fontStyle = 'normal';
-      } else {
-        // Sin nota: mostrar placeholder discreto invitando a agregar (workout sí lo conserva
-        // — el bloque amarillo del workout siempre ha tenido placeholder; warmup/cooldown
-        // según la decisión del prompt 3A NO muestran placeholder).
-        notesBlock.style.display = 'block';
-        txt.textContent = 'Tap para agregar tu nota personal';
-        txt.style.opacity = '0.6';
-        txt.style.fontStyle = 'italic';
-      }
+      if (!e || !block || !txt) return;
+      const note = _notaTxt(e);
+      txt.textContent = note;
+      block.style.display = note ? '' : 'none';
     }
     // CAMBIO P3A-9: _refreshWarmupNoteBlock — bloque amarillo en warmup. Solo visible si hay nota.
     function _refreshWarmupNoteBlock() {
@@ -7899,7 +8017,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (bandEl) { if (bandSub) { bandEl.style.display = 'block'; bandEl.innerHTML = '🔄 <strong>Sin banda:</strong> ' + bandSub; } else { bandEl.style.display = 'none'; } }
       // CAMBIO P3A-12: refrescar bloque amarillo de nota personal del slot del warmup
       _refreshWarmupNoteBlock();
-      document.getElementById('wu-form-acc').innerHTML = buildFormInline(w.form, w.errors, d.color);
+      document.getElementById('wu-form-acc').innerHTML = buildFormInline(w.form, w.errors);
       const actionEl = document.getElementById('wu-action');
       const nb = document.getElementById('wu-next');
       nb.style.background = 'var(--s2)'; nb.style.color = 'var(--t1)'; nb.style.border = '1px solid var(--bd)';
@@ -8432,26 +8550,25 @@ function _getPrevIdxFrom(d, fromIdx) {
     }
 
     // CAMBIO 2026-04-29 G2: Versión de renderPlateCalc que acepta el ejercicio explícito
-    // (en lugar de leer curEx() que en supersets devuelve solo al leader). Misma lógica visual
-    // que renderPlateCalc — solo cambia la fuente del ejercicio.
+    // (en lugar de leer curEx() que en supersets devuelve solo al leader).
+    // CAMBIO v19 (rediseño paso 2c): tarjeta con la etiqueta y los discos de un lado en círculos, de mayor a menor
+    //   (antes, una gráfica con un color por disco). Si el total es justo la barra: «Solo la barra».
     function _renderPlateCalcFor(_e, totalKg) {
       const el = document.getElementById('wo-plates'); if (!el) return;
       // CAMBIO discos-1: base y etiqueta de _plateInfoFor (variante activa del catálogo).
       const pi = _e ? _plateInfoFor(_e) : null;
       if (!pi) { el.style.display = 'none'; return; }
-      const baseWeight = pi.base, label = pi.label;
-      if (totalKg <= baseWeight || totalKg <= 0) { el.style.display = 'none'; return; }
-      el.style.display = 'block';
-      const perSide = (totalKg - baseWeight) / 2;
-      let remaining = perSide, plates = [];
+      const plates = [];
+      let remaining = (totalKg - pi.base) / 2;
       PLATES.forEach(p => { while (remaining >= p - 0.01) { plates.push(p); remaining -= p; } });
-      const colors = { 20: '#dc2626', 15: '#ea580c', 10: '#16a34a', 5: '#2563eb', 2.5: '#9333ea', 1.25: '#ec4899' };
-      let svg = '<svg viewBox="0 0 280 50" style="width:100%;max-height:50px;">';
-      svg += '<rect x="100" y="20" width="180" height="10" rx="3" fill="#555"/>';
-      let x = 100;
-      plates.forEach(p => { const w = p >= 10 ? 18 : p >= 5 ? 14 : 10; svg += `<rect x="${x - w}" y="${p >= 10 ? 5 : 10}" width="${w}" height="${p >= 10 ? 40 : 30}" rx="2" fill="${colors[p] || '#888'}"/>`; x -= w + 2; });
-      svg += '</svg>';
-      el.innerHTML = `<div style="font-size:10px;font-weight:700;color:var(--t3);letter-spacing:1px;margin-bottom:6px;">DISCOS POR LADO · ${label}</div>${svg}<div style="font-size:12px;color:var(--t2);margin-top:4px;">${plates.map(p => p + 'kg').join(' + ')}</div>`;
+      const soloBarra = pi.base > 0 && totalKg === pi.base;
+      if (!plates.length && !soloBarra) { el.style.display = 'none'; return; } // sin peso, menos que la barra o sin discos
+      // pi.label: «Barra olímpica (20 kg)» o «Smith 15kg» → «barra olímpica de 20 kg», «Smith de 15 kg»
+      const barra = pi.label.replace(/\s*\([^)]*\)|\s*[\d.]+\s*kg$/gi, '').replace(/^Barra/, 'barra');
+      const txt = soloBarra ? 'Solo la barra' : 'Discos por lado, ' + (pi.base > 0 ? `${barra} de ${pi.base} kg` : 'máquina');
+      el.innerHTML = `<div class="discos-txt">${_escHtml(txt)}</div>` + (plates.length
+        ? `<div class="discos-fila">${plates.map(p => `<span class="disco${p >= 5 ? ' disco-' + p : ''}">${p}</span>`).join('')}</div>` : '');
+      el.style.display = 'flex';
     }
 
     // CAMBIO P4.1: toggleBarType DEPRECADO. El toggle Libre↔Smith se reemplaza por el switch
@@ -8513,7 +8630,8 @@ function _getPrevIdxFrom(d, fromIdx) {
     //   cambian). Lo que no está aquí sale tal cual («total»).
     const UNIDAD_TXT = { 'barra': 'con barra', 'maq': 'en máquina', 'total maq': 'total en máquina', 'plat': 'en plataforma', 'c/brazo': 'por brazo' };
     function _phaseCardHtml(sp, detail, kgTxt, kgNote) {
-      const wk = getCurrentWeek(); // 0 sin ciclo iniciado
+      // CAMBIO v19: la semana solo si la fase es la del ciclo (con otra elegida en Config salía «Fuerza, semana 2»).
+      const wk = getCurrentPhase().key === sp.key ? getCurrentWeek() : 0; // 0 también sin ciclo iniciado
       return `<div class="fase-fila">
         <div class="fase-izq">
           <div class="fase-nombre">${sp.name}${wk ? ', semana ' + wk : ''}</div>
@@ -8541,6 +8659,20 @@ function _getPrevIdxFrom(d, fromIdx) {
       }).join('');
       document.getElementById('wo-cnt').textContent = (actuales.length > 1 ? 'Ejercicios ' : 'Ejercicio ')
         + actuales.map(i => i + 1).join(' y ') + ' de ' + d.exercises.length;
+    }
+
+    // CAMBIO v19 (rediseño paso 2c): nombre de un ejercicio del día para textos (sigue swaps).
+    function _nombreEx(ex) { return resolveEx(ex).name.replace('▸ CORE: ', ''); }
+
+    // CAMBIO v19: pinta el botón «Siguiente» (#wo-next-btn). Cada pantalla calcula qué sigue; aquí solo se pinta.
+    //   sig: el ejercicio que sigue, o null al acabar el día (cardio o enfriamiento).
+    //   aviso: texto del superset a medias. El botón queda apagado y nextExercise ignora el toque (dataset.blocked).
+    function _pintarSiguiente(sig, aviso) {
+      const btn = document.getElementById('wo-next-btn'); if (!btn) return;
+      const txt = aviso || (sig ? 'Siguiente: ' + _nombreEx(sig) : day().cardio ? 'Ir a cardio' : 'Ir a enfriamiento');
+      btn.innerHTML = `<span class="btn-txt">${_escHtml(txt)}</span>${aviso ? '' : _icon('siguiente', 20, 2.5)}`;
+      if (aviso) { btn.dataset.blocked = '1'; btn.setAttribute('aria-disabled', 'true'); }
+      else { delete btn.dataset.blocked; btn.removeAttribute('aria-disabled'); }
     }
 
     function renderWorkout() {
@@ -8632,25 +8764,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       const currentPB = pbs[e.id];
       const hasPRthisSession = exLoggedForPR.some(s => currentPB && s.weight === currentPB.weight && s.reps === currentPB.reps);
       document.getElementById('wo-pr-tag').style.display = hasPRthisSession ? 'inline-block' : 'none';
-      const notesBlock = document.getElementById('wo-notes-block');
-      const txtEl = document.getElementById('wo-notes-text');
-      if (notesBlock && txtEl) {
-        // CAMBIO v16: el repintado usa los mismos tokens que el HTML (antes ámbar fijo)
-        notesBlock.style.borderLeftColor = 'var(--bd2)';
-        notesBlock.style.background = 'var(--s1)';
-        const note = resolveNoteForExercise(e);
-        if (note) {
-          notesBlock.style.display = 'block';
-          txtEl.textContent = note;
-          txtEl.style.opacity = '1';
-          txtEl.style.fontStyle = 'normal';
-        } else {
-          notesBlock.style.display = 'block';
-          txtEl.textContent = 'Tap para agregar tu nota personal';
-          txtEl.style.opacity = '0.6';
-          txtEl.style.fontStyle = 'italic';
-        }
-      }
+      _refreshNoteBlock(); // CAMBIO v19: solo si hay nota
       const sug = getSuggestedWeight(e.id);
       const phase = getCurrentPhase();
       const sugEl = document.getElementById('wo-suggestion');
@@ -8724,14 +8838,15 @@ function _getPrevIdxFrom(d, fromIdx) {
           const sp = PHASES.find(p => p.key === _currentPhaseKey()) || PHASES[0];
           sugEl.style.display = 'block';
           const _first = (function () { try { return _recentSessionsFor(e.id, { max: 1 }).length === 0 && !getSiblingHistory(e.id); } catch (_) { return false; } })();
-          sugEl.innerHTML = _phaseCardHtml(sp, _first ? 'Primera vez: anota tu peso y de ahí aprende' : '');
+          sugEl.innerHTML = _phaseCardHtml(sp, _first ? 'Primera vez: anota tu peso y de ahí aprende' : 'Sin peso sugerido todavía');
         } else { sugEl.style.display = 'none'; }
       }
       const unitBtn = document.getElementById('unit-toggle');
       if (unitBtn) unitBtn.textContent = _unitMode;
-      document.getElementById('rest-arc').style.stroke = d.color;
       const holdWrap = document.getElementById('wo-hold-wrap');
       const tableWrap = document.getElementById('wo-table-wrap');
+      // CAMBIO v19: el timer y el peso más tiempo no llevan discos: se quedaban los del ejercicio anterior (5-7 → 5-8).
+      if (e.timeAndWeight || timeBased) document.getElementById('wo-plates').style.display = 'none';
       // CAMBIO 2026-04-29 G3: rama nueva para timeAndWeight (Caminata Granjero 5-8).
       // Usa wo-hold-wrap como contenedor (ya tiene display:block reservado para timers),
       // pero renderiza filas con peso editable + tiempo editable + botón ▶ Iniciar por serie.
@@ -8749,7 +8864,8 @@ function _getPrevIdxFrom(d, fromIdx) {
         renderSetTable(d, e);
       }
       // CAMBIO P1-FIX: muscles/form/errors viven en exR (catálogo).
-      document.getElementById('wo-muscles').textContent = '🎯 ' + (exR.muscles || '');
+      // CAMBIO v19 (rediseño paso 2c): chip con la indicación de ejecución y, al lado, los músculos (sin 🎯).
+      document.getElementById('wo-muscles').innerHTML = _execChipHtml(exR) + (exR.muscles ? `<span>${_escHtml(_musculosTxt(exR.muscles))}</span>` : '');
       const prevRecEl = document.getElementById('wo-prev-rec');
       const prevRec = _savedRecs[e.id];
       // FIX peso-fase (síntomas 1 y 3): "Rec. anterior" solo si se computó en la MISMA fase activa y
@@ -8774,10 +8890,8 @@ function _getPrevIdxFrom(d, fromIdx) {
         // CAMBIO v17: línea sin emojis, escapada y con espacio antes de «kg» solo al pintar (_savedRecs no cambia).
         prevRecEl.innerHTML = `<strong>Rec. anterior:</strong> ${_escHtml(prevRec.rec).replace(/(\d)kg/g, '$1&nbsp;kg')}`;
       } else if (prevRecEl) { prevRecEl.style.display = 'none'; }
-      // CAMBIO Exec Labels v2: sección "⚡ EJECUCIÓN" (etiqueta del coach + frase) DENTRO del
-      //   accordion, arriba de las indicaciones de forma. Se lee de exR (resolveEx) → sigue swaps
-      //   y switch de variantes. Sin etiqueta (legacy inline, código desconocido) → solo form/errors.
-      document.getElementById('wo-form-acc').innerHTML = _execBlockHTML(exR, d.color) + buildFormInline(exR.form, exR.errors, d.color); // CAMBIO Exec Labels v3: pasa d.color
+      // Se lee de exR (resolveEx) → sigue swaps y switch de variantes. CAMBIO v19: la frase del coach es el primer punto.
+      document.getElementById('wo-form-acc').innerHTML = buildFormInline(exR.form, exR.errors, exR.execCue);
       saveSession('workout');
     }
 
@@ -8843,7 +8957,6 @@ function _getPrevIdxFrom(d, fromIdx) {
       // Ahora delegamos a _ssRenderPlates que decide qué ejercicio del par muestra plates
       // según el estado de las series. Se llama también más abajo (post-DOM) y desde
       // toggleSetSS / startSSHold / adjustSSHold / resetSSHold cuando el estado cambia.
-      document.getElementById('rest-arc').style.stroke = d.color;
 
       const tableWrap = document.getElementById('wo-table-wrap');
       tableWrap.style.display = 'block';
@@ -9076,7 +9189,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           <span>📋 Forma y errores</span><span style="font-size:12px;">▸</span>
         </summary>
         <div style="padding:4px 12px 12px;">
-          ${_execBlockHTML(eAR, d.color)}${buildFormInline(eAR.form, eAR.errors, d.color)}
+          ${_execBlockHTML(eAR)}${buildFormInline(eAR.form, eAR.errors)}
         </div>
       </details>`;
       html += `</div>`;
@@ -9143,7 +9256,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           <span>📋 Forma y errores</span><span style="font-size:12px;">▸</span>
         </summary>
         <div style="padding:4px 12px 12px;">
-          ${_execBlockHTML(eBR, d.color)}${buildFormInline(eBR.form, eBR.errors, d.color)}
+          ${_execBlockHTML(eBR)}${buildFormInline(eBR.form, eBR.errors)}
         </div>
       </details>`;
       html += `</div>`;
@@ -9168,13 +9281,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           nxWrap.style.display = 'block';
           const nextIdx = _getNextIdxAfterSuperset(d, S.exIdx, cfg);
           const isLastEx = nextIdx >= d.exercises.length;
-          if (isLastEx) {
-            const _hc2 = !!day().cardio; nxBtn.textContent = _hc2 ? '🏃 IR A CARDIO' : '🏁 IR A ENFRIAMIENTO'; nxBtn.style.background = _hc2 ? '#f59e0b' : '#22c55e';
-          } else {
-            const nxEx = d.exercises[nextIdx];
-            // CAMBIO P1-FIX: nxEx tiene _ref hacia EX_CATALOG; resolver para leer name del catálogo (mismo patrón en otras 3 ubicaciones de "botón siguiente").
-            nxBtn.textContent = '→ ' + resolveEx(nxEx).name.replace('▸ CORE: ', ''); nxBtn.style.background = d.color;
-          }
+          _pintarSiguiente(isLastEx ? null : d.exercises[nextIdx]); // CAMBIO v19
         } else if ((allDoneA && !allDoneB) || (!allDoneA && allDoneB)) {
           // CAMBIO G2-20: una mitad del par está completa y la otra a medias. En biseries de
           //   totales desiguales (6-8 Rueda Abd 3 series ↔ 6-9 Side Plank 6 filas) esto es fácil
@@ -9185,11 +9292,12 @@ function _getPrevIdxFrom(d, fromIdx) {
           const missTotal = _totalSetsFor(missEx);
           const missLeft = Math.max(0, missTotal - missLog);
           nxWrap.style.display = 'block';
-          nxBtn.dataset.blocked = '1';
-          nxBtn.textContent = '⬆️ Te falta: ' + resolveEx(missEx).name.replace('▸ CORE: ', '') + ' (' + missLeft + ' por hacer)';
-          nxBtn.style.background = 'var(--s2)';
+          // CAMBIO v19: el mismo aviso en frase normal; _pintarSiguiente apaga el botón y pone dataset.blocked.
+          _pintarSiguiente(null, `${missLeft === 1 ? 'Falta 1 serie' : 'Faltan ' + missLeft + ' series'} de ${_nombreEx(missEx)}`);
         } else { nxWrap.style.display = 'none'; }
       }
+      // CAMBIO v19: el líder de una biserie no lanza descanso; si quedó un banner del anterior, que diga lo que sigue.
+      _pintarRestTextos();
 
       saveSession('workout');
 
@@ -9541,10 +9649,8 @@ function _getPrevIdxFrom(d, fromIdx) {
           // FIX BUG (2026-04-21): Usar _getNextPendingIdx para saltar receptores ya completados
           const nextIdx = _getNextPendingIdx(d, S.exIdx);
           const isLastEx = nextIdx < 0 || nextIdx >= d.exercises.length;
-          const nxBtn = document.getElementById('wo-next-btn');
-          if (nxBtn) { delete nxBtn.dataset.blocked; } // CAMBIO G2-20: limpiar flag del hint de biserie en gates normales
-          if (isLastEx) { const _hc = !!day().cardio; nxBtn.textContent = _hc ? '🏃 IR A CARDIO' : '🏁 IR A ENFRIAMIENTO'; nxBtn.style.background = _hc ? '#f59e0b' : '#22c55e'; }
-          else { const nxEx = d.exercises[nextIdx]; nxBtn.textContent = '→ ' + resolveEx(nxEx).name.replace('▸ CORE: ', ''); nxBtn.style.background = d.color; }
+          _pintarSiguiente(isLastEx ? null : d.exercises[nextIdx]); // CAMBIO v19
+          _pintarRestTextos(); // CAMBIO v19: la última serie no lanza descanso; si quedó un banner, que diga lo que sigue
         } else { nxWrap.style.display = 'none'; }
       }
 
@@ -9754,10 +9860,8 @@ function _getPrevIdxFrom(d, fromIdx) {
           nxWrap.style.display = 'block';
           const nextIdx = _getNextPendingIdx(d, S.exIdx);
           const isLastEx = nextIdx < 0 || nextIdx >= d.exercises.length;
-          const nxBtn = document.getElementById('wo-next-btn');
-          if (nxBtn) { delete nxBtn.dataset.blocked; } // CAMBIO G2-20: limpiar flag del hint de biserie en gates normales
-          if (isLastEx) { const _hc = !!day().cardio; nxBtn.textContent = _hc ? '🏃 IR A CARDIO' : '🏁 IR A ENFRIAMIENTO'; nxBtn.style.background = _hc ? '#f59e0b' : '#22c55e'; }
-          else { const nxEx = d.exercises[nextIdx]; nxBtn.textContent = '→ ' + resolveEx(nxEx).name.replace('▸ CORE: ', ''); nxBtn.style.background = d.color; }
+          _pintarSiguiente(isLastEx ? null : d.exercises[nextIdx]); // CAMBIO v19
+          _pintarRestTextos(); // CAMBIO v19: la última serie no lanza descanso; si quedó un banner, que diga lo que sigue
         } else { nxWrap.style.display = 'none'; }
       }
 
@@ -9967,14 +10071,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           // FIX BUG (2026-04-21): Usar _getNextPendingIdx para saltar receptores ya completados
           const nextIdx = _getNextPendingIdx(d, S.exIdx);
           const isLastEx = nextIdx < 0 || nextIdx >= d.exercises.length;
-          const nxBtn = document.getElementById('wo-next-btn');
-          if (nxBtn) { delete nxBtn.dataset.blocked; } // CAMBIO G2-20: limpiar flag del hint de biserie en gates normales
-          if (isLastEx) {
-            const _hc2 = !!day().cardio; nxBtn.textContent = _hc2 ? '🏃 IR A CARDIO' : '🏁 IR A ENFRIAMIENTO'; nxBtn.style.background = _hc2 ? '#f59e0b' : '#22c55e';
-          } else {
-            const nxEx = d.exercises[nextIdx];
-            nxBtn.textContent = '→ ' + resolveEx(nxEx).name.replace('▸ CORE: ', ''); nxBtn.style.background = d.color;
-          }
+          _pintarSiguiente(isLastEx ? null : d.exercises[nextIdx]); // CAMBIO v19
         } else { nxWrap.style.display = 'none'; }
       }
     }
@@ -10137,7 +10234,7 @@ function _getPrevIdxFrom(d, fromIdx) {
     // ═══ CAMBIO G2-7: BANNER DE DESCANSO PERSISTENTE — helpers ═══════════════════
     // _restNextStepLabel(exId): calcula "qué sigue" tras la serie que disparó el descanso.
     //   Soporta sides:2 (cuenta filas con _totalSetsFor) y salto de receptores de superset.
-    //   Devuelve string corto para pintar en el banner terminado. Nunca lanza.
+    //   Devuelve string corto. CAMBIO v19: el banner la usa solo con el ejercicio completo («Sigue …»). Nunca lanza.
     function _restNextStepLabel(exId) {
       try {
         const d = day(); if (!d) return '';
@@ -10168,73 +10265,86 @@ function _getPrevIdxFrom(d, fromIdx) {
           }
         }
         if (nextIdx >= d.exercises.length) {
-          return d.cardio ? 'Cardio' : 'Enfriamiento';
+          return d.cardio ? 'el cardio' : 'el enfriamiento'; // CAMBIO v19: se lee «Sigue el cardio»
         }
         const nxEx = d.exercises[nextIdx];
         return resolveEx(nxEx).name.replace('▸ CORE: ', '');
       } catch { return ''; }
     }
 
-    // _showRestDoneBanner(): pinta el banner en estado TERMINADO (check verde + "Continúa con..."
-    //   + sello "Última serie registrada a las HH:MM"). Puramente visual: NO suena beep, NO avanza.
+    // CAMBIO v19 (rediseño paso 2c): las 3 líneas del banner según lo registrado hasta ahora: título, lo que sigue y
+    //   el nombre de ese ejercicio. Solo arma textos, no toca S. exId: el ejercicio que disparó el descanso.
+    function _restTextos(exId) {
+      const d = day(), ex = d && d.exercises.find(x => x.id === exId);
+      if (!ex) return { titulo: 'Descanso', sigue: '', nombre: '' };
+      const hechas = x => (S.logged[x.id] || []).length;
+      const falta = x => hechas(x) < _totalSetsFor(x);
+      const serie = x => { // con lados, el número es el de su fila en la tabla
+        const n = hechas(x), lado = _sideKeyFor(x, n);
+        return `serie ${n + 1}` + (lado ? `, lado ${lado === 'D' ? 'derecho' : 'izquierdo'}` : ` de ${_totalSetsFor(x)}`);
+      };
+      // Superset y biserie: A es el líder y B el receptor. Sigue el que lleva menos rondas (los dos lados de una serie
+      //   son una ronda) y, si van parejos, A.
+      const a = getSupersetConfig(ex) ? ex : d.exercises.find(x => (getSupersetConfig(x) || {}).with === exId);
+      const b = a ? getSupersetPartner(a, d) : null;
+      if (b && (falta(a) || falta(b))) {
+        const rondas = x => Math.floor(hechas(x) / (x.sides || 1));
+        const sigueA = falta(a) && (!falta(b) || rondas(a) <= rondas(b));
+        return { titulo: sigueA ? 'Descanso entre rondas' : 'Descanso', sigue: `Sigue ${sigueA ? 'A' : 'B'}, ${serie(sigueA ? a : b)}`, nombre: _nombreEx(sigueA ? a : b) };
+      }
+      if (falta(ex)) return { titulo: 'Descanso', sigue: 'Sigue la ' + serie(ex), nombre: _nombreEx(ex) };
+      const sigue = _restNextStepLabel(b ? a.id : exId); // en un par se cuenta desde el líder, como el botón «Siguiente»
+      return { titulo: 'Ejercicio completo', sigue: sigue ? 'Sigue ' + sigue : '', nombre: '' };
+    }
+    // CAMBIO v19: pone esas líneas en el banner. Terminado, el nombre cede su lugar a la hora de la última serie, salvo
+    //   que ese ejercicio ya no esté en pantalla (el descanso sigue corriendo si cambias de ejercicio).
+    function _pintarRestTextos() {
+      const fin = S.restDone, exId = fin ? fin.exId : S._restTriggerExId;
+      const t = _restTextos(exId), e = curEx();
+      const enPantalla = !!e && (e.id === exId || (getSupersetConfig(e) || {}).with === exId);
+      document.getElementById('rest-label').textContent = fin ? 'Descanso terminado' : t.titulo;
+      document.getElementById('rest-next-info').textContent = t.sigue;
+      document.getElementById('rest-ex').textContent = fin && enPantalla ? '' : t.nombre;
+    }
+
+    // _showRestDoneBanner(): pinta el banner en estado TERMINADO: aro lleno con ✓, lo que sigue y el sello
+    //   "Última serie registrada a las HH:MM". Puramente visual: NO suena beep, NO avanza.
     //   Lee S.restDone (debe estar seteado por endRest o por la reconstrucción de restoreSession).
+    //   CAMBIO v19: el color y el acomodo salen de .rest-done (sin ±15 s; «Cerrar» hace lo mismo que «Saltar»).
     function _showRestDoneBanner() {
       const rd = S.restDone; if (!rd) return;
       const ri = document.getElementById('rest-inline'); if (!ri) return;
-      // Si no hay etiqueta pre-calculada (caso restore), calcularla ahora.
-      const nextLabel = rd.next || _restNextStepLabel(rd.exId);
       ri.style.display = 'block';
       ri.classList.add('rest-done');
-      // Arco verde lleno + check en el centro
-      const arc = document.getElementById('rest-arc');
-      if (arc) { arc.style.stroke = '#22c55e'; arc.style.strokeDashoffset = '0'; }
-      const numEl = document.getElementById('rest-num');
-      if (numEl) numEl.textContent = '✓';
-      const labelEl = document.getElementById('rest-label');
-      if (labelEl) labelEl.textContent = 'DESCANSO TERMINADO';
-      const nextEl = document.getElementById('rest-next-info');
-      if (nextEl) nextEl.textContent = nextLabel ? ('Continúa con ' + nextLabel) : '';
+      document.getElementById('rest-arc').style.strokeDashoffset = '0';
+      document.getElementById('rest-num').innerHTML = _icon('hecha', 26, 3);
+      document.getElementById('rest-skip-btn').textContent = 'Cerrar';
+      _pintarRestTextos();
       // Sello con la hora real de la serie que disparó el descanso
-      const stampEl = document.getElementById('rest-stamp');
-      if (stampEl) {
-        if (rd.ts) {
-          const t = new Date(rd.ts);
-          const hh = t.getHours().toString().padStart(2, '0');
-          const mm = t.getMinutes().toString().padStart(2, '0');
-          stampEl.textContent = 'Última serie registrada a las ' + hh + ':' + mm;
-          stampEl.style.display = 'block';
-        } else {
-          stampEl.textContent = ''; stampEl.style.display = 'none';
-        }
+      let sello = '';
+      if (rd.ts) {
+        const t = new Date(rd.ts);
+        const hh = t.getHours().toString().padStart(2, '0');
+        const mm = t.getMinutes().toString().padStart(2, '0');
+        sello = 'Última serie registrada a las ' + hh + ':' + mm;
       }
-      // En estado terminado no aplican los ±15s; ocultarlos. "Saltar" cierra el banner.
-      const minusBtn = document.getElementById('rest-minus-btn');
-      if (minusBtn) minusBtn.style.display = 'none';
-      const plusBtn = document.querySelector('.rest-actions .rest-adj[onclick="adjustRestInline(15)"]');
-      if (plusBtn) plusBtn.style.display = 'none';
+      document.getElementById('rest-stamp').textContent = sello;
     }
 
     // _clearRestBanner(): oculta el banner y restaura su layout normal (centraliza el ocultado).
-    //   Limpia S.restDone, el arco a su color rojo de descanso, los ±15s y el sello.
+    //   Limpia S.restDone, el ✓ del centro, el sello y el texto del botón.
     function _clearRestBanner() {
       S.restDone = null;
-      const ri = document.getElementById('rest-inline');
-      if (ri) { ri.style.display = 'none'; ri.classList.remove('rest-done'); }
-      const arc = document.getElementById('rest-arc');
-      if (arc) arc.style.stroke = '#f43f5e';
-      const numEl = document.getElementById('rest-num');
-      if (numEl) numEl.textContent = '—';
-      const labelEl = document.getElementById('rest-label');
-      if (labelEl) labelEl.textContent = 'DESCANSO';
-      const stampEl = document.getElementById('rest-stamp');
-      if (stampEl) { stampEl.textContent = ''; stampEl.style.display = 'none'; }
-      const minusBtn = document.getElementById('rest-minus-btn');
-      if (minusBtn) minusBtn.style.display = '';
-      const plusBtn = document.querySelector('.rest-actions .rest-adj[onclick="adjustRestInline(15)"]');
-      if (plusBtn) plusBtn.style.display = '';
+      const ri = document.getElementById('rest-inline'); if (!ri) return;
+      ri.style.display = 'none';
+      ri.classList.remove('rest-done');
+      document.getElementById('rest-num').textContent = '—';
+      document.getElementById('rest-label').textContent = 'Descanso';
+      document.getElementById('rest-stamp').textContent = '';
+      document.getElementById('rest-skip-btn').textContent = 'Saltar';
     }
 
-    // Cambia el label del banner: "Descanso biserie" | "Descanso superset" | "DESCANSO"
+    // restType: 'superset' | 'biserie' (su descanso ya viene ajustado) o nada. CAMBIO v19: los textos, _pintarRestTextos.
     function startRestInline(secs, exId, restType) {
       clearInterval(restTimer);
       // CAMBIO G2-9: iniciar una serie nueva limpia el banner TERMINADO previo (centraliza ocultado).
@@ -10270,21 +10380,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         renderSetTable(d, e);
       }
       const ri = document.getElementById('rest-inline'); ri.style.display = 'block';
-      const labelEl = document.getElementById('rest-label');
-      if (labelEl) {
-        if (restType === 'biserie') labelEl.textContent = 'DESCANSO BISERIE';
-        else if (restType === 'superset') labelEl.textContent = 'DESCANSO SUPERSET';
-        else labelEl.textContent = 'DESCANSO';
-      }
-      const exLogged = S.logged[exId] || [];
-      const exDef = d?.exercises.find(x => x.id === exId);
-      const setsLeft = (exDef?.sets || 0) - exLogged.length;
-      // CAMBIO 2026-04-29 G2 (rediseño): texto compacto. CSS aplica ellipsis si no cabe.
-      if (setsLeft > 0) {
-        document.getElementById('rest-next-info').textContent = 'Serie ' + (exLogged.length + 1) + '/' + exDef.sets + ' · ' + (resolveEx(exDef).name.replace('▸ CORE: ', '') || '');
-      } else {
-        document.getElementById('rest-next-info').textContent = '✅ Series completas';
-      }
+      _pintarRestTextos(); // CAMBIO v19: con lo que de verdad sigue (lados, par del superset o ejercicio completo)
       const arc = document.getElementById('rest-arc');
       arc.dataset.start = restSecs;
       updateRestInlineUI();
@@ -10329,14 +10425,13 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (minusBtn) {
         const disabled = (rem - 15) < minSecs;
         minusBtn.disabled = disabled;
-        minusBtn.style.opacity = disabled ? '0.35' : '1';
-        minusBtn.title = disabled ? `Mínimo ${minSecs}s` : '';
+        minusBtn.title = disabled ? `Mínimo ${minSecs} s` : ''; // CAMBIO v19: se ve apagado por CSS (:disabled)
       }
     }
     function updateRestInlineUI() {
       const rem = Math.max(0, Math.ceil((S.restEndTs - Date.now()) / 1000));
       const start = parseFloat(document.getElementById('rest-arc').dataset.start || rem) || rem;
-      const circ = 2 * Math.PI * 30;
+      const circ = 2 * Math.PI * 23; // CAMBIO v19: radio del aro nuevo
       document.getElementById('rest-arc').style.strokeDashoffset = circ * (1 - rem / start);
       document.getElementById('rest-num').textContent = fmt(rem);
       // FIX descanso manual: mantener estado del botón −15s sincronizado con el mínimo
@@ -10484,7 +10579,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (cdBandEl) { if (cdBandSub) { cdBandEl.style.display = 'block'; cdBandEl.innerHTML = '🔄 <strong>Sin banda:</strong> ' + cdBandSub; } else { cdBandEl.style.display = 'none'; } }
       // CAMBIO P3A-14: refrescar bloque amarillo de nota personal del slot del cooldown
       _refreshCooldownNoteBlock();
-      document.getElementById('cd-form-acc').innerHTML = buildFormInline(c.form, c.errors, '#38bdf8');
+      document.getElementById('cd-form-acc').innerHTML = buildFormInline(c.form, c.errors);
       const actionEl = document.getElementById('cd-action');
       const nb = document.getElementById('cd-next');
       const hasMore = S.cdStep < total - 1;
@@ -11974,8 +12069,7 @@ function _getPrevIdxFrom(d, fromIdx) {
     //      eran texto descriptivo del ejercicio (set/reps), no nota del usuario.
     //    - Agregados #wu-notes-block / #cd-notes-block antes de "Forma y errores".
     //    - Solo visibles si hay nota guardada (sin placeholder cuando vacío — el acceso al
-    //      sheet va por el header). En workout sí se conserva el placeholder histórico
-    //      "Tap para agregar tu nota personal".
+    //      sheet va por el header). Desde v19 el workout hace lo mismo.
     // 6. IDs de slot por contexto (regla preservada: nota es del slot del día, no del catálogo):
     //    - workout:  e.id (ej. "1-1")
     //    - warmup:   "wu-" + d.id + "-" + S.wuStep   (helper _wuSlotId)
