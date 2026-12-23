@@ -57,9 +57,9 @@
     }
 
     /* FIX scroll/sticky (Grupo 1): altura real de la bottom-nav, calculada en JS (_syncNavHeight).
-       Default conservador (icono+label compacto + safe-area) hasta que el JS la mida. Evita
+       Default hasta que el JS la mida: borde 1 + relleno 4 y 14 + botones de 52 (v18). Evita
        restar un valor mágico (48px) que dejaba el sticky detrás de la nav en iPhone. */
-    :root { --nav-h: 56px; }
+    :root { --nav-h: 71px; }
 
     body {
       background: var(--bg);
@@ -131,7 +131,7 @@
 
        Solución: la pantalla es un FLEX COLUMN de alto var(--app-vh) (alto del viewport expresado en
        px de LAYOUT = innerHeight/zoom, publicado por _syncNavHeight). Al escalarse por el mismo zoom,
-       coincide con el viewport real en cualquier tamaño de texto. Dentro: .hbar y .sf/.wo-sticky con
+       coincide con el viewport real en cualquier tamaño de texto. Dentro: .hbar/.ses-head y .sf/.wo-sticky con
        flex-shrink:0 (header arriba, footer SIEMPRE al fondo aunque el contenido sea corto — esto evita
        el hueco que dejaba position:sticky con poco contenido), y .ss con flex:1 + overflow-y:auto como
        ÚNICA zona scrolleable. padding-bottom reserva el alto de la nav (también en px de layout). */
@@ -146,7 +146,7 @@
       height: var(--app-vh, 100svh);  /* real: alto de viewport en espacio pre-zoom (JS lo publica) */
       min-height: 0;
       overflow: hidden;     /* el scroll vive en .ss, no en la pantalla */
-      padding-bottom: var(--nav-h, 56px);  /* reservar el alto de la bottom-nav (fixed) */
+      padding-bottom: var(--nav-h);  /* reservar el alto de la bottom-nav (fixed) */
       box-sizing: border-box;
     }
 
@@ -167,7 +167,7 @@
 
     /* Header y footer del entreno: fijos por flex (no se encogen, no scrollean). */
     #screen-warmup.screen.active .hbar,
-    #screen-workout.screen.active .hbar,
+    #screen-workout.screen.active .ses-head,
     #screen-cooldown.screen.active .hbar,
     #screen-cardio-protocol.screen.active .hbar,
     #screen-day.screen.active .hbar,
@@ -251,6 +251,142 @@
       transition: width .4s ease;
     }
 
+    /* CAMBIO v18: el SVG de un ícono del HTML fijo no agrega el alto de una línea de texto. */
+    [data-icon] > svg {
+      display: block;
+    }
+
+    /* CAMBIO v18 (rediseño paso 2b): botón de solo ícono del sistema. Lleva aria-label. */
+    .ic-btn {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      color: var(--t2);
+    }
+
+    /* CAMBIO v18: disco del día, lo único que lleva su color (--day llega de DAYS[].color).
+       Este es el tamaño del encabezado; el número va en negro en los dos temas. */
+    .day-disc {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--day);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .22);
+      font-family: var(--font-num);
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 800;
+      color: #000;
+    }
+
+    /* CAMBIO v18: encabezado de 2 filas del entreno. Fila 1: salir, día y reloj. Fila 2: anterior,
+       un segmento por ejercicio con su leyenda y «Saltar». Las demás pantallas siguen con .hbar. */
+    .ses-head {
+      flex-shrink: 0;
+      padding: 2px 4px 6px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--bd);
+    }
+
+    .ses-fila {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .ses-dia {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ses-nombre {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ses-reloj {
+      flex-shrink: 0;
+      min-width: 76px;
+      padding-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    .ses-prog {
+      flex: 1;
+      min-width: 0;
+      margin: 0 4px;
+    }
+
+    .ses-segs {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 3px;
+    }
+
+    .ses-seg {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--track);
+    }
+
+    .ses-seg.lleno {
+      background: var(--acc);
+    }
+
+    .ses-leyenda {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 14px;
+      color: var(--t3);
+      text-align: center;
+    }
+
+    .ses-saltar {
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 0 6px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--t1);
+    }
+
+    .ses-saltar:active {
+      background: var(--s2);
+    }
+
     .card {
       background: var(--s1);
       border: 1px solid var(--bd);
@@ -307,6 +443,33 @@
       min-height: 0;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
+    }
+
+    /* CAMBIO v18: 12 px entre el encabezado nuevo y el contenido del entreno (sistema.md §5). */
+    #screen-workout .ss {
+      padding-top: 12px;
+    }
+
+    /* CAMBIO v18: cuerpo de Historial, Récords y Calendario, que se desplazan por detrás de la barra
+       inferior: abajo deja libre su alto real para que se vea el final. */
+    .cuerpo-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px calc(var(--nav-h) + 16px);
+    }
+
+    #hist-list {
+      padding-top: 0;
+    }
+
+    /* Con «Borrar seleccionados» abierta (65 px encima de la barra inferior), el último entreno también se ve. */
+    #hist-list.con-borrar {
+      padding-bottom: calc(var(--nav-h) + 81px);
+    }
+
+    /* Lo mismo al final del Inicio. */
+    .hueco-nav {
+      height: calc(var(--nav-h) + 4px);
     }
 
     .sf {
@@ -601,6 +764,112 @@
       font-weight: 700;
     }
 
+    /* CAMBIO v18 (rediseño paso 2b): chip neutro, con su ícono en el acento. .chip-riesgo: todo en --danger. */
+    .chip-neu {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--s1);
+      color: var(--t1);
+      font-weight: 600;
+    }
+
+    .chip-neu svg {
+      flex-shrink: 0;
+      color: var(--acc);
+    }
+
+    .chip-riesgo,
+    .chip-riesgo svg {
+      color: var(--danger);
+    }
+
+    /* CAMBIO v18: título del ejercicio (#wo-title). Todo el bloque abre la hoja de edición. */
+    .ex-titulo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      column-gap: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .ex-titulo-txt {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ex-nombre {
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .ex-nombre-en {
+      display: none;
+      margin-top: 2px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+    }
+
+    /* Los márgenes compensan el aire del botón: el lápiz queda a la altura de la primera línea y en el margen,
+       y no hace más alto un título de una sola línea. */
+    .ex-editar {
+      margin: -6px -10px -10px 0;
+      color: var(--t3);
+    }
+
+    /* Badges y PR, a todo lo ancho: ocultos hasta que el JS los llena. El margen va en cada uno para que sin
+       ninguno no quede hueco. */
+    .ex-badges {
+      flex-basis: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      column-gap: 8px;
+    }
+
+    .ex-badges > * {
+      display: none;
+      margin-top: 6px;
+    }
+
+    .ex-chip {
+      position: relative;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    /* CAMBIO v18: cifras del ejercicio (#wo-meta). Tres columnas iguales; si un texto no cabe (letra grande),
+       la suya crece y las otras ceden. Vacía (superset) no ocupa lugar. */
+    .cifras {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(max-content, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cifras:empty {
+      display: none;
+    }
+
+    .cifra {
+      padding: 8px 12px;
+    }
+
+    .cifra-txt {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t3);
+      white-space: nowrap;
+    }
+
+    :root[data-letra="large"] .cifra {
+      padding: 8px 10px;
+    }
+
     /* CAMBIO v17: tarjeta de fase (#wo-suggestion). renderWorkout la muestra con display block o none,
        por eso los dos lados van en un contenedor flex adentro (.fase-fila). */
     .fase {
@@ -642,7 +911,8 @@
       color: var(--t3);
     }
 
-    .fase-peso {
+    .fase-peso,
+    .cifra-num {
       font-family: var(--font-num);
       font-size: 22px;
       line-height: 28px;
@@ -698,14 +968,15 @@
       grid-column: 3 / 5;
     }
 
-    /* Chip de unidad: se ve chico, pero el ::after lo hace tocable en 44×44. */
+    /* Chip de unidad: se ve chico, pero el ::after lo hace tocable en 44×44 (igual los chips del título, v18). */
     .st-unidad {
       position: relative;
       min-width: 36px;
       text-align: center;
     }
 
-    .st-unidad::after {
+    .st-unidad::after,
+    .ex-chip::after {
       content: '';
       position: absolute;
       inset: -10px -4px;
@@ -1205,6 +1476,8 @@
       font-weight: 600;
     }
 
+    /* CAMBIO v18 (rediseño paso 2b): barra inferior del sistema. Mide lo mismo en toda la app, también en el
+       entreno (se fue .bnav-compact); _syncNavHeight publica su alto real en --nav-h. */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1214,48 +1487,32 @@
       margin: 0 auto;
       background: var(--s1);
       border-top: 1px solid var(--bd);
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       z-index: 20;
-      padding-bottom: env(safe-area-inset-bottom, 0);
+      padding: 4px 8px max(14px, env(safe-area-inset-bottom, 0px));
     }
 
     .bottom-nav button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      padding: 10px 0 8px;
+      min-height: 52px;
+      padding: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 3px;
+      background: transparent;
+      border: none;
       color: var(--t3);
-      font-size: 10px;
+      font-size: 11px;
+      line-height: 14px;
       font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
     }
 
     .bottom-nav button.bnav-active {
       color: var(--acc);
+      font-weight: 700;
     }
-
-    .bottom-nav button .bnav-icon {
-      font-size: 20px;
-    }
-
-    /* CAMBIO: Bottom-nav compacta durante entrenamiento (warmup/workout/cooldown/cardio).
-       Reduce padding e icon-size para liberar espacio al contenido del entreno,
-       conservando los labels de texto para no perder identificación visual.
-       Se activa con la clase .bnav-compact que aplica/quita el JS al cambiar de pantalla. */
-    .bottom-nav.bnav-compact button {
-      padding: 4px 0 3px;
-      gap: 1px;
-    }
-    .bottom-nav.bnav-compact button .bnav-icon {
-      font-size: 17px;
-    }
-
-
 
     /* ═══ CONFIGURACIÓN — estilos ══════════════════════════════════════════════ */
 
@@ -1829,7 +2086,7 @@
       <div class="sl">SEMANA DE ENTRENAMIENTO</div>
       <div class="day-grid" id="day-grid"></div>
     </div>
-    <div style="height:70px;"></div>
+    <div class="hueco-nav"></div><!-- CAMBIO v18: alto real de la barra inferior (antes 70 px fijos) -->
   </div>
 
   <!-- DAY DETAIL -->
@@ -1933,43 +2190,49 @@
 
   <!-- WORKOUT -->
   <div id="screen-workout" class="screen">
-    <div class="hbar">
-      <button class="back-btn" onclick="woPrev()" title="Anterior">‹</button>
-      <button class="back-btn" onclick="confirmCancel()" style="font-size:16px;margin-right:4px;">✕</button>
-      <div class="prog-wrap">
-        <div class="prog-row"><span id="wo-lbl" style="color:var(--t2);"></span><span id="wo-cnt"></span></div>
-        <div class="prog-track">
-          <div id="wo-prog" class="prog-fill" style="width:0%;"></div>
+    <!-- CAMBIO v18 (rediseño paso 2b): encabezado de 2 filas. _pintarEncabezado llena el disco, el nombre del día,
+         los segmentos (#wo-prog) y la leyenda (#wo-cnt); updateSessionTimers, el reloj. Mismos onclick. -->
+    <div class="ses-head">
+      <div class="ses-fila">
+        <button class="ic-btn" onclick="confirmCancel()" aria-label="Salir del entreno" data-icon="salir" data-px="22"></button>
+        <div class="ses-dia">
+          <span id="wo-disc" class="day-disc" aria-hidden="true"></span>
+          <span id="wo-lbl" class="ses-nombre"></span>
         </div>
+        <div class="ses-reloj"><span data-icon="reloj" data-px="14" data-trazo="2.4"></span><span id="wo-timer"></span></div>
       </div>
-      <!-- CAMBIO: chip 'saltar' con el timer debajo, ambos alineados a la derecha -->
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
-        <button class="skip-chip" onclick="woSkipExercise()">saltar →</button>
-        <span id="wo-timer" style="font-size:10px;color:var(--t3);font-weight:600;"></span>
+      <div class="ses-fila">
+        <button class="ic-btn" onclick="woPrev()" aria-label="Ejercicio anterior" data-icon="anterior" data-px="22"></button>
+        <div class="ses-prog">
+          <div id="wo-prog" class="ses-segs" aria-hidden="true"></div>
+          <div id="wo-cnt" class="ses-leyenda"></div>
+        </div>
+        <button class="ses-saltar" onclick="woSkipExercise()">Saltar<span data-icon="siguiente" data-px="18"></span></button>
       </div>
     </div>
     <div class="ss">
       <!-- EXERCISE NAME -->
       <!-- CAMBIO P3A-3: header tappeable. El wrapper captura el tap; #wo-name y #wo-name-en conservan sus call sites. -->
-      <!-- CAMBIO P3B.2-2: añadir #wo-swap-badge inline al lado del nombre (poblado por renderSwapBadgeInline). -->
-      <div onclick="openExerciseEditSheetForWorkout()" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:2px;cursor:pointer;">
-        <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <div id="wo-name" style="font-size:18px;font-weight:800;line-height:1.2;"></div>
-            <span id="wo-swap-badge" style="display:none;"></span>
-            <span id="wo-equip-badge" style="display:none;"></span>
-          </div>
+      <!-- CAMBIO P3B.2-2: #wo-swap-badge poblado por renderSwapBadgeInline (y #wo-equip-badge, por renderEquipmentBadgeInline). -->
+      <!-- CAMBIO v18 (rediseño paso 2b): título sin el color del día y lápiz como botón, sin onclick propio (el clic
+           sube al contenedor). Badges y PR en su fila. En superset se oculta el bloque completo. -->
+      <div id="wo-title" class="ex-titulo" onclick="openExerciseEditSheetForWorkout()">
+        <div class="ex-titulo-txt">
+          <div id="wo-name" class="ex-nombre"></div>
           <!-- CAMBIO 2026-04-26: nombre en inglés debajo. Solo visible si nameEn existe y es distinto del español. -->
-          <div id="wo-name-en" style="font-size:11px;color:var(--t3);font-style:italic;display:none;margin-top:2px;"></div>
+          <div id="wo-name-en" class="ex-nombre-en"></div>
         </div>
-        <span style="font-size:13px;opacity:0.4;flex-shrink:0;margin-top:3px;">✏️</span>
+        <button class="ic-btn ex-editar" aria-label="Editar ejercicio" data-icon="editar" data-px="20"></button>
+        <div class="ex-badges">
+          <span id="wo-swap-badge"></span>
+          <span id="wo-equip-badge"></span>
+          <span id="wo-pr-tag" class="chip chip-acc">⭐ PR</span>
+        </div>
       </div>
-      <div id="wo-meta" style="font-size:12px;color:var(--t2);margin-bottom:8px;"></div>
+      <!-- CAMBIO v18: series, reps y descanso en 3 cifras (las pinta renderWorkout; vacío en superset) -->
+      <div id="wo-meta" class="cifras"></div>
       <!-- CAMBIO: Chip toggle Barra Libre ↔ Smith (solo visible en ejercicios con barra) -->
       <div id="wo-bar-toggle" style="display:none;margin-bottom:8px;"></div>
-      <!-- CAMBIO v16: tag de PR con el acento (fondo --acc-tint, letra --acc) en vez de dorado fijo -->
-      <span id="wo-pr-tag" class="tag" style="background:var(--acc-tint);color:var(--acc);display:none;margin-bottom:8px;">⭐
-        PR</span>
       <!-- CAMBIO v17 (rediseño paso 2a): la tarjeta de fase, la tabla de series, los discos y el timer suben
            arriba de los músculos, la nota y «Forma y errores». Mismos ids y handlers. -->
       <!-- TARJETA DE FASE (la llena renderWorkout; estilos en .card-sm y .fase) -->
@@ -2020,8 +2283,9 @@
         </div>
       </details>
       <!-- Water reminder -->
+      <!-- CAMBIO v18: baja de 60 a 100 px para no tapar ‹ ni «Saltar» del encabezado nuevo, que es más alto -->
       <div id="water-reminder"
-        style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#0ea5e9;color:#fff;padding:14px 20px;border-radius:14px;font-size:14px;font-weight:700;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.5);text-align:center;max-width:300px;">
+        style="display:none;position:fixed;top:100px;left:50%;transform:translateX(-50%);background:#0ea5e9;color:#fff;padding:14px 20px;border-radius:14px;font-size:14px;font-weight:700;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.5);text-align:center;max-width:300px;">
         💧 Toma agua — mantente hidratado
         <button onclick="document.getElementById('water-reminder').style.display='none'"
           style="display:block;margin:10px auto 0;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 24px;font-size:13px;font-weight:700;color:#fff;font-family:inherit;cursor:pointer;">OK</button>
@@ -2206,9 +2470,10 @@
         style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--t2);font-family:inherit;cursor:pointer;">Seleccionar</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 16px 12px;" id="hist-stats"></div>
-    <div style="flex:1;overflow-y:auto;padding:0 16px 80px;" id="hist-list"></div>
+    <div class="cuerpo-nav" id="hist-list"></div>
+    <!-- CAMBIO v18: justo encima de la barra inferior (antes 56 px fijos) -->
     <div id="hist-del-bar"
-      style="display:none;position:fixed;bottom:56px;left:0;right:0;max-width:430px;margin:0 auto;background:var(--s1);border-top:1px solid var(--bd);padding:10px 16px;z-index:15;">
+      style="display:none;position:fixed;bottom:var(--nav-h);left:0;right:0;max-width:430px;margin:0 auto;background:var(--s1);border-top:1px solid var(--bd);padding:10px 16px;z-index:15;">
       <button onclick="deleteSelectedWorkouts()"
         style="width:100%;background:#ef4444;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;color:#fff;font-family:inherit;cursor:pointer;">🗑
         Borrar seleccionados</button>
@@ -2220,7 +2485,7 @@
     <div class="hbar"><button class="back-btn" onclick="switchTab('home')">‹</button>
       <div style="font-size:17px;font-weight:700;">⭐ Récords Personales</div>
     </div>
-    <div style="flex:1;overflow-y:auto;padding:16px 16px 80px;" id="prs-list"></div>
+    <div class="cuerpo-nav" id="prs-list"></div>
   </div>
 
   <!-- CALENDAR -->
@@ -2228,7 +2493,7 @@
     <div class="hbar"><button class="back-btn" onclick="switchTab('home')">‹</button>
       <div style="font-size:17px;font-weight:700;">📅 Calendario</div>
     </div>
-    <div style="flex:1;overflow-y:auto;padding:16px 16px 80px;" id="cal-body"></div>
+    <div class="cuerpo-nav" id="cal-body"></div>
   </div>
 
   <!-- ═══ CONFIGURACIÓN ══════════════════════════════════════════════════════ -->
@@ -2650,13 +2915,12 @@
   </div>
 
   <!-- BOTTOM NAV -->
-  <div class="bottom-nav" id="bottom-nav">
-    <button id="bnav-history" onclick="switchTab('history')"><span class="bnav-icon">📋</span>Historial</button>
-    <button id="bnav-train" class="bnav-active" onclick="switchTab('home')"><span
-        class="bnav-icon">💪</span>Entrenar</button>
-    <!-- CAMBIO: Homologar ícono ⚙️ Config al mismo estilo que los otros tabs — sin borde, sin padding extra, mismo tamaño de ícono -->
-    <button id="bnav-config" onclick="switchTab('config')" title="Configuración"><span class="bnav-icon">⚙️</span>Config</button>
-  </div>
+  <!-- CAMBIO v18 (rediseño paso 2b): íconos de línea y aria-current en la pestaña activa (_marcarTab) -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Secciones">
+    <button id="bnav-history" onclick="switchTab('history')"><span data-icon="historial"></span>Historial</button>
+    <button id="bnav-train" class="bnav-active" aria-current="page" onclick="switchTab('home')"><span data-icon="entrenar"></span>Entrenar</button>
+    <button id="bnav-config" onclick="switchTab('config')" title="Configuración"><span data-icon="config"></span>Config</button>
+  </nav>
 
   <script>
     // ═══════════════════════════════════════════════════════════════════════════
@@ -3504,7 +3768,8 @@
     }
 
     // CAMBIO P3B.1-13: badge visual para UI futura (consumido en Prompt 3B.2).
-    // Retorna { label, color, kind } o null.
+    // Retorna { label, kind } o null. CAMBIO v18: label sin emoji (el ícono lo pone renderSwapBadgeInline) y sin
+    //   `color`, que nadie leía.
     //   kind ∈ {'puntual','permanente-nuevo','permanente-establecido'}
     //   permanente-nuevo: hay archived-swap y aún no hay logs con exRef === currentRef
     //   permanente-establecido: hay archived-swap pero ya hay logs nuevos → no mostrar badge
@@ -3512,14 +3777,14 @@
     function getSwapBadgeForSlot(slotId) {
       if (!slotId) return null;
       if (S && S.sessionSwaps && S.sessionSwaps[slotId]) {
-        return { label: '🔄 puntual', color: 'var(--t3)', kind: 'puntual' };
+        return { label: 'Puntual', kind: 'puntual' };
       }
       const arch = _getArchivedSwap(slotId);
       if (!arch) return null;
       // ¿Hay logs nuevos con el nuevo ref?
       const hasNewLogs = _hasLogsWithRef(slotId, arch.toRef);
       if (hasNewLogs) return null; // ya es el plan estándar
-      return { label: '🔄 nuevo · anota tu peso', color: 'var(--warm)', kind: 'permanente-nuevo' }; // CAMBIO registros-2 (v12): ya no se sugiere 80%
+      return { label: 'Nuevo · anota tu peso', kind: 'permanente-nuevo' }; // CAMBIO registros-2 (v12): ya no se sugiere 80%
     }
 
     // CAMBIO P3B.1-14: ¿hay logs en hist para este slotId con el exRef indicado?
@@ -3686,7 +3951,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v17', date: '23 dic 2026 · 10:10' }; // CAMBIO v17: rediseño paso 2a — tabla de series y tarjeta de fase
+    const APP_BUILD = { version: 'v18', date: '23 dic 2026 · 10:32' }; // CAMBIO v18: rediseño paso 2b — encabezado, título, cifras y barra inferior
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -6235,6 +6500,9 @@ function exportarProgreso() {
     }
 
     function fmt(s) { return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`; }
+    // CAMBIO v18 (rediseño paso 2b): reps o tiempo como se leen: «10-12» → «10–12», «30-40s» → «30–40 s».
+    //   Solo al pintar: los datos no cambian.
+    function _fmtReps(txt) { return String(txt ?? '').replace(/(\d)-(\d)/g, '$1–$2').replace(/(\d)s\b/g, '$1\u00a0s'); }
     function fmtVol(v) { return v >= 1000 ? (v / 1000).toFixed(1) + ' ton' : Math.round(v) + ' kg'; }
     // FIX: antes dividía entre 1000 y dejaba "kg" (12,450 kg salía como "12 kg"). Ahora kg completos con separador de miles; desde 100,000 kg, toneladas.
     function fmtVolShort(v) { return v < 100000 ? Math.round(v).toLocaleString('es-MX') + ' kg' : (v / 1000).toFixed(1) + ' t'; }
@@ -7072,24 +7340,19 @@ function _getPrevIdxFrom(d, fromIdx) {
       const bnav = document.getElementById('bottom-nav');
       // Esto permite a Braulio consultar Historial/Config a mitad de una sesión sin perder estado.
       const mainTabs = ['home', 'history', 'calendar', 'prs', 'day', 'config', 'warmup', 'workout', 'cooldown', 'cardio-protocol'];
-      // (icono más chico, sin label de texto) para liberar espacio al contenido del entreno.
-      const trainingScreens = ['warmup', 'workout', 'cooldown', 'cardio-protocol'];
-      const isTraining = trainingScreens.includes(name);
       // Pantallas que scrollean por sí mismas (header/footer sticky): entreno + día + config.
       //   En estas, el body se bloquea para que no haya doble scroll. El resto (home/historial/
       //   config de perfil) scrollean por el body normalmente.
       const selfScrollScreens = ['warmup', 'workout', 'cooldown', 'cardio-protocol', 'day', 'config'];
       const isSelfScroll = selfScrollScreens.includes(name);
-      if (bnav) {
-        bnav.style.display = mainTabs.includes(name) ? 'flex' : 'none';
-        bnav.classList.toggle('bnav-compact', isTraining);
-      }
+      // CAMBIO v18: la barra mide lo mismo en todas las pantallas (sin .bnav-compact); su display sale del CSS.
+      if (bnav) bnav.style.display = mainTabs.includes(name) ? '' : 'none';
       // FIX scroll/sticky (Grupo 1): bloquear el scroll del body en pantallas que scrollean solas,
       //   para que no haya un "contenedor de scroll fantasma". Home/historial no se bloquean.
       document.body.classList.toggle('training-lock', isSelfScroll);
       // FIX scroll/sticky (Grupo 1): medir la altura REAL de la bottom-nav y publicarla en --nav-h.
-      //   Se hace tras togglear .bnav-compact (cambia el alto) y en el frame siguiente para que
-      //   el layout ya esté aplicado. Así el sticky/footer se ancla justo encima de la nav real.
+      //   Se hace tras mostrar u ocultar la barra y en el frame siguiente para que el layout ya
+      //   esté aplicado. Así el sticky/footer se ancla justo encima de la nav real.
       _syncNavHeight();
       if (name === 'home') renderHome();
       if (name === 'history') renderHistory();
@@ -7128,7 +7391,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         // Factor de zoom del body (--fs-zoom).
         const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs-zoom')) || 1;
         // Altura real de la nav en px de PANTALLA (getBoundingClientRect ya refleja el zoom).
-        const navScreenPx = navVisible ? (Math.round(bnav.getBoundingClientRect().height) || 56) : 0;
+        const navScreenPx = navVisible ? (Math.round(bnav.getBoundingClientRect().height) || 71) : 0;
         // RAÍZ DEL BUG DE ZOOM: las unidades de viewport (vh/svh/dvh) NO se escalan con el zoom del
         //   body, pero los px sí. Para que la pantalla de entreno, su padding-bottom y la nav vivan
         //   TODOS en el mismo espacio (el espacio pre-zoom, donde se interpretan los px del layout),
@@ -7148,6 +7411,15 @@ function _getPrevIdxFrom(d, fromIdx) {
     }
     window.addEventListener('resize', _syncNavHeight);
     window.addEventListener('orientationchange', _syncNavHeight);
+
+    // CAMBIO v18 (rediseño paso 2b): pestaña activa de la barra inferior; la clase y aria-current van juntas.
+    function _marcarTab(btnId) {
+      document.querySelectorAll('.bottom-nav button').forEach(b => {
+        const activa = b.id === btnId;
+        b.classList.toggle('bnav-active', activa);
+        if (activa) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+    }
 
     function switchTab(name) {
       // Esto permite navegar a Historial/Config a mitad de sesión y volver sin perder progreso.
@@ -7205,9 +7477,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           }, 500);
         }
         // Actualizar tab activo
-        document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('bnav-active'));
-        const btn = document.getElementById('bnav-train');
-        if (btn) btn.classList.add('bnav-active');
+        _marcarTab('bnav-train');
         return;
       }
 
@@ -7218,11 +7488,8 @@ function _getPrevIdxFrom(d, fromIdx) {
         return;
       }
       showScreen(name);
-      document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('bnav-active'));
       // el tab "Entrenar" NO se marca como activo — se marca el tab visible. El entreno sigue en background.
-      const bnavId = 'bnav-' + (name === 'home' ? 'train' : name);
-      const btn = document.getElementById(bnavId);
-      if (btn) btn.classList.add('bnav-active');
+      _marcarTab('bnav-' + (name === 'home' ? 'train' : name));
     }
 
     let _histSelectMode = false;
@@ -7233,6 +7500,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       document.getElementById('hist-sel-btn').textContent = _histSelectMode ? 'Cancelar' : 'Seleccionar';
       document.getElementById('hist-sel-btn').style.color = _histSelectMode ? '#ef4444' : 'var(--t2)';
       document.getElementById('hist-del-bar').style.display = _histSelectMode ? 'block' : 'none';
+      document.getElementById('hist-list').classList.toggle('con-borrar', _histSelectMode); // CAMBIO v18: espacio para esa barra
       renderHistory();
     }
     function toggleHistoryItem(idx) {
@@ -7249,6 +7517,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         document.getElementById('hist-sel-btn').textContent = 'Seleccionar';
         document.getElementById('hist-sel-btn').style.color = 'var(--t2)';
         document.getElementById('hist-del-bar').style.display = 'none';
+        document.getElementById('hist-list').classList.remove('con-borrar'); // CAMBIO v18
         renderHistory(); renderHome();
       });
     }
@@ -8258,6 +8527,22 @@ function _getPrevIdxFrom(d, fromIdx) {
       </div>`;
     }
 
+    // CAMBIO v18 (rediseño paso 2b): pinta el encabezado del entreno: disco y nombre del día, un segmento por
+    //   ejercicio (lleno si está en pantalla o ya tiene todas sus series) y la leyenda. `actuales`: índices de lo
+    //   que está en pantalla; en superset, los dos del par, aunque no sean vecinos.
+    function _pintarEncabezado(d, actuales) {
+      const disco = document.getElementById('wo-disc');
+      disco.style.setProperty('--day', d.color);
+      disco.textContent = d.id;
+      document.getElementById('wo-lbl').textContent = d.name;
+      document.getElementById('wo-prog').innerHTML = d.exercises.map((ex, i) => {
+        const lleno = actuales.includes(i) || (S.logged[ex.id] || []).length >= _totalSetsFor(ex);
+        return `<span class="ses-seg${lleno ? ' lleno' : ''}"></span>`;
+      }).join('');
+      document.getElementById('wo-cnt').textContent = (actuales.length > 1 ? 'Ejercicios ' : 'Ejercicio ')
+        + actuales.map(i => i + 1).join(' y ') + ' de ' + d.exercises.length;
+    }
+
     function renderWorkout() {
       // FIX 2026-04-29 G2: NO matar el rest banner si sigue activo (S.restEndTs futuro).
       // Antes: cualquier re-render del workout (incluido al saltar ejercicio) ocultaba el banner.
@@ -8303,16 +8588,9 @@ function _getPrevIdxFrom(d, fromIdx) {
 
       // --- Render normal (sin superset) ---
       _restoreNormalWorkoutUI();
-      const exLogged = S.logged[e.id] || [];
-      // CAMBIO 2026-04-29 G1: progreso considera sides:2 (Side Plank → 6 filas, no 3)
-      const pct = Math.round(((S.exIdx + (exLogged.length / _totalSetsFor(e))) / d.exercises.length) * 100);
-      document.getElementById('wo-prog').style.background = d.color;
-      document.getElementById('wo-prog').style.width = pct + '%';
-      document.getElementById('wo-lbl').textContent = d.num + ' — ' + d.label;
-      document.getElementById('wo-cnt').textContent = (S.exIdx + 1) + ' / ' + d.exercises.length;
+      _pintarEncabezado(d, [S.exIdx]); // CAMBIO v18: disco, nombre del día, segmentos y leyenda
       // CAMBIO P1-FIX: leer name/nameEn de exR (resolveEx).
       document.getElementById('wo-name').textContent = exR.name.replace('▸ CORE: ', '');
-      document.getElementById('wo-name').style.color = d.color;
       const nameEnEl = document.getElementById('wo-name-en');
       if (nameEnEl) {
         if (exR.nameEn && exR.nameEn.trim().toLowerCase() !== exR.name.trim().toLowerCase()) {
@@ -8338,17 +8616,18 @@ function _getPrevIdxFrom(d, fromIdx) {
       const phaseReps = getPhaseReps(e.id);
       const displayReps = phaseReps ? phaseReps.str : e.reps;
       const timeBased = isTimeBased(e);
-      // CAMBIO 2026-04-29 G1: para ejercicios con sides:2 (Side Plank), mostrar total real con "(N×lado)"
-      const _totRows = _totalSetsFor(e);
-      const _setsLabel = (e.sides && e.sides >= 2) ? (_totRows + ' series (' + e.sets + '×lado)') : (e.sets + ' series');
-      if (timeBased) {
-        document.getElementById('wo-meta').textContent = _setsLabel + ' · ' + e.reps + ' · ' + fmt(e.rest) + ' descanso';
-      } else if (e.amrap) {
-        // CAMBIO Grupo E (AMRAP): sin rango objetivo, se muestra "AMRAP" en lugar de "N reps".
-        document.getElementById('wo-meta').textContent = _setsLabel + ' · AMRAP · ' + fmt(e.rest) + ' descanso';
-      } else {
-        document.getElementById('wo-meta').textContent = _setsLabel + ' · ' + displayReps + ' reps · ' + fmt(e.rest) + ' descanso';
-      }
+      // CAMBIO v18 (rediseño paso 2b): series, reps (o tiempo) y descanso en 3 cifras. Solo se pinta: el descanso es
+      //   el que de verdad va a correr, con las reglas de startRestInline (en deload no es e.rest).
+      const cifras = [
+        e.sides >= 2 ? [e.sets + ' × ' + e.sides, 'series y lados'] : [e.sets, 'series'],
+        timeBased ? [_fmtReps(e.reps), 'por serie']
+          : e.amrap ? ['Máx.', 'reps'] // AMRAP: sin rango objetivo
+          : / ligero$/.test(displayReps) ? [_fmtReps(displayReps.replace(/ ligero$/, '')), 'reps ligeras'] // deload en PHASES
+          : [_fmtReps(displayReps), 'reps'],
+        [fmt(_phaseAdjustedRest(e.rest || _restDefault, _isCompound(e), false)), 'descanso'],
+      ];
+      document.getElementById('wo-meta').innerHTML = cifras.map(([num, txt]) =>
+        `<div class="card-sm cifra"><div class="cifra-num">${_escHtml(num)}</div><div class="cifra-txt">${txt}</div></div>`).join('');
       const exLoggedForPR = S.logged[e.id] || [];
       const currentPB = pbs[e.id];
       const hasPRthisSession = exLoggedForPR.some(s => currentPB && s.weight === currentPB.weight && s.reps === currentPB.reps);
@@ -8542,30 +8821,15 @@ function _getPrevIdxFrom(d, fromIdx) {
       // CAMBIO 2026-04-29 G1: totalSets considera sides (Side Plank 6-9 → 6 filas, no 3)
       const totalSetsA = _totalSetsFor(eA);
       const totalSetsB = _totalSetsFor(eB);
-      const totalSets = totalSetsA + totalSetsB;
-      const doneSets = logA.length + logB.length;
-      const pct = Math.round(((S.exIdx + (doneSets / totalSets)) / d.exercises.length) * 100);
-      document.getElementById('wo-prog').style.background = d.color;
-      document.getElementById('wo-prog').style.width = pct + '%';
-      document.getElementById('wo-lbl').textContent = d.num + ' — ' + d.label;
-      const receiverIdx = d.exercises.findIndex(x => x.id === cfg.with);
-      document.getElementById('wo-cnt').textContent = (S.exIdx + 1) + '+' + (receiverIdx + 1) + ' / ' + d.exercises.length;
+      _pintarEncabezado(d, [S.exIdx, d.exercises.findIndex(x => x.id === cfg.with)]); // CAMBIO v18
 
-      document.getElementById('wo-name').textContent = '';
-      // FIX: ocultar también el nombre en inglés (quedaba el del ejercicio anterior); renderWorkout lo vuelve a mostrar.
-      const nameEnSS = document.getElementById('wo-name-en');
-      if (nameEnSS) nameEnSS.style.display = 'none';
+      // CAMBIO v18 (rediseño paso 2b): el bloque del título se oculta completo (nombre, inglés, lápiz, badges y PR;
+      //   antes quedaba un lápiz huérfano): cada ejercicio del par trae lo suyo y sus hojas se abren con
+      //   openNoteEditorFor(slotId). _restoreNormalWorkoutUI lo vuelve a mostrar.
+      document.getElementById('wo-title').style.display = 'none';
       document.getElementById('wo-meta').textContent = '';
-      // CAMBIO P3B.2-5: ocultar badge de swap en header principal cuando se renderiza superset.
-      //   En SS el header se vacía; el badge se vería huérfano. Los sheets de cada ejercicio
-      //   del par siguen funcionando porque se abren con openNoteEditorFor(slotId).
-      const woSwapBadge = document.getElementById('wo-swap-badge');
-      if (woSwapBadge) { woSwapBadge.style.display = 'none'; woSwapBadge.innerHTML = ''; }
-      const woEquipBadge = document.getElementById('wo-equip-badge'); // CAMBIO P4.2-5: no en SS
-      if (woEquipBadge) { woEquipBadge.style.display = 'none'; woEquipBadge.innerHTML = ''; }
       const barToggleEl = document.getElementById('wo-bar-toggle');
       if (barToggleEl) barToggleEl.style.display = 'none';
-      document.getElementById('wo-pr-tag').style.display = 'none';
       document.getElementById('wo-muscles').textContent = '';
       document.getElementById('wo-notes-block').style.display = 'none';
       document.getElementById('wo-suggestion').style.display = 'none';
@@ -9865,6 +10129,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (originalHeader) originalHeader.style.display = 'grid';
       const originalDetails = document.getElementById('wo-details');
       if (originalDetails) originalDetails.style.display = '';
+      document.getElementById('wo-title').style.display = ''; // CAMBIO v18: oculto en superset
     }
 
 
@@ -11302,15 +11567,23 @@ function _getPrevIdxFrom(d, fromIdx) {
       const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
       return m + 'm ' + String(s).padStart(2, '0') + 's';
     }
+    // CAMBIO v18 (rediseño paso 2b): reloj del entreno: «12:41» y, desde una hora, «1:02:41».
+    function _fmtReloj(ms) {
+      const s = Math.floor(ms / 1000), h = Math.floor(s / 3600);
+      return h ? h + ':' + fmt(s % 3600).padStart(5, '0') : fmt(s);
+    }
     function updateSessionTimers() {
       if (!S.wStart) return;
-      const el = fmtElapsed(Date.now() - S.wStart);
+      const ms = Date.now() - S.wStart;
+      const el = fmtElapsed(ms);
       const d = day();
       const label = d ? (d.num + ' — ' + d.label) : '';
-      ['wu-timer', 'wo-timer', 'cd-timer'].forEach(id => {
+      ['wu-timer', 'cd-timer'].forEach(id => {
         const el2 = document.getElementById(id);
         if (el2) el2.textContent = '⏱ ' + el;
       });
+      const woT = document.getElementById('wo-timer');
+      if (woT) woT.textContent = _fmtReloj(ms); // CAMBIO v18: sin emoji (el ícono va en el HTML)
       ['wu-day-lbl', 'cd-day-lbl'].forEach(id => {
         const el2 = document.getElementById(id);
         if (el2) el2.textContent = label;
@@ -11692,7 +11965,8 @@ function _getPrevIdxFrom(d, fromIdx) {
     // 4. Headers tappeables en 3 pantallas + supersets:
     //    - #wo-name, #wu-name, #cd-name envueltos en wrapper flex con hint ✏️ opacity 0.4.
     //      Los IDs y sus call sites de textContent quedan intactos (el wrapper captura el tap,
-    //      el span hijo conserva el contenido). Mantiene `style.color` en #wo-name.
+    //      el span hijo conserva el contenido). (v18: el lápiz del entreno es un
+    //      botón y #wo-name ya no lleva el color del día.)
     //    - En renderSupersetWorkout: los headers de leader y receiver del par tienen su
     //      propio onclick="openNoteEditorFor('id')" + hint ✏️ (el bloque amarillo ya existía).
     // 5. Bloques amarillos de nota en warmup y cooldown:
@@ -11999,6 +12273,12 @@ function _getPrevIdxFrom(d, fromIdx) {
       return null;
     }
 
+    // CAMBIO v18 (rediseño paso 2b): chip que acompaña al nombre (cambio de ejercicio, equipo o riesgo). Lo usan los
+    //   dos badges de abajo, en entreno y en enfriamiento. onclick: la llamada de siempre.
+    function _badgeChipHtml(icono, txt, onclick, riesgo) {
+      return `<button class="chip chip-neu ex-chip${riesgo ? ' chip-riesgo' : ''}" onclick="event.stopPropagation();${onclick}">${_icon(icono, 16)}<span>${_escHtml(txt)}</span></button>`;
+    }
+
     // CAMBIO P3B.2-14: badge inline al lado del nombre del ejercicio en workout/cooldown.
     //   No hace nada para warmup (no aceptan swap).
     //   `where` ∈ {'workout','cooldown'} mapea al id del span.
@@ -12008,12 +12288,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (!el) return;
       const badge = getSwapBadgeForSlot(slotId);
       if (!badge) { el.style.display = 'none'; el.innerHTML = ''; return; }
-      const isP = (badge.kind === 'puntual');
-      const bg = isP ? 'rgba(160,160,160,.22)' : 'rgba(245,158,11,.22)';
-      const fg = isP ? 'var(--t2)' : '#f59e0b';
       el.style.display = 'inline-block';
-      el.innerHTML = `<span onclick="event.stopPropagation();onSwapBadgeClick('${_escAttr(slotId)}')"
-        style="display:inline-block;font-size:11px;font-weight:700;background:${bg};color:${fg};padding:2px 7px;border-radius:5px;cursor:pointer;line-height:1.4;">${_escHtml(badge.label)}</span>`;
+      el.innerHTML = _badgeChipHtml('cambiar', badge.label, `onSwapBadgeClick('${_escAttr(slotId)}')`);
     }
 
     // CAMBIO P3B.2-15: handlers de UI.
@@ -12241,7 +12517,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       _showSwapToast(`Cambiado a ${vName || variantId}${wTxt}`, 'success');
     }
 
-    // CAMBIO P4.2-5: pill inline ⚙️ del equipo activo en workout (solo si NO es la default; v14: o si es riesgoso).
+    // CAMBIO P4.2-5: pill inline del equipo activo en workout (solo si NO es la default; v14: o si es riesgoso).
     //   Se coloca junto al badge de swap. Tap → abre el sheet en la sección de equipo.
     //   No se renderiza en supersets (mismo criterio que el badge de swap).
     function renderEquipmentBadgeInline(slotId, where) {
@@ -12255,11 +12531,12 @@ function _getPrevIdxFrom(d, fromIdx) {
       //   delante si además es una elección no default).
       const riskLbl = av ? _riskLabelFor(av.variant) : '';
       const isChoice = !!(av && av.source === 'user' && !av.variant.default);
+      // CAMBIO v18: chips del sistema; ícono «discos» en lugar de ⚙️ cuando lleva el nombre del equipo.
+      const onclick = `onEquipmentBadgeClick('${_escAttr(slotId)}')`;
+      const vName = av ? (av.variant.name || av.variant.id) : '';
       if (av && riskLbl) {
-        const txt = (isChoice ? '⚙️ ' + (av.variant.name || av.variant.id) + ' · ' : '') + '⚠️ ' + riskLbl;
         el.style.display = 'inline-block';
-        el.innerHTML = `<span onclick="event.stopPropagation();onEquipmentBadgeClick('${_escAttr(slotId)}')"
-        style="display:inline-block;font-size:11px;font-weight:700;background:rgba(239,68,68,.15);color:#ef4444;padding:2px 7px;border-radius:5px;cursor:pointer;line-height:1.4;">${_escHtml(txt)}</span>`;
+        el.innerHTML = _badgeChipHtml(isChoice ? 'discos' : '', (isChoice ? vName + ' · ' : '') + '⚠️\u00a0' + riskLbl, onclick, true);
         return;
       }
       // Solo si hay variante activa, es de fuente 'user' (eligió algo) y NO es la default.
@@ -12267,8 +12544,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         el.style.display = 'none'; el.innerHTML = ''; return;
       }
       el.style.display = 'inline-block';
-      el.innerHTML = `<span onclick="event.stopPropagation();onEquipmentBadgeClick('${_escAttr(slotId)}')"
-        style="display:inline-block;font-size:11px;font-weight:700;background:rgba(99,102,241,.20);color:#6366f1;padding:2px 7px;border-radius:5px;cursor:pointer;line-height:1.4;">⚙️ ${_escHtml(av.variant.name || av.variant.id)}</span>`;
+      el.innerHTML = _badgeChipHtml('discos', vName, onclick);
     }
     function onEquipmentBadgeClick(slotId) {
       if (!slotId) return;
