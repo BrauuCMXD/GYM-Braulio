@@ -550,7 +550,6 @@ Braulio no la usaba. Se quitaron `FOOD_DB`, `DIET_MEALS`, `NUTR`, `NUTR_META`, `
 - **Recorrer `history` a mano para leer el historial de un slot** — usar `_recentSessionsFor` (más nueva primero, filtra ejercicio y equipo, `skipDeload`)
 - **Escribir datos personales en `CLAUDE.md`** (medidas, salud, ubicación, gym) — es PÚBLICO; van en `CLAUDE.local.md`
 - **`background: var(--acc)` con texto encima** — un relleno de acento con texto usa `--acc-fill` y letra `--acc-on` (v16); `--acc` es para texto, íconos, bordes y aros
-
 - **Medir con `getBoundingClientRect` algo que se convertirá a px de layout** — el body lleva `zoom` y Safari no lo contaba antes de iOS 26.4: usar `offsetHeight` (px de layout) y multiplicar por `--fs-zoom` si hacen falta px de pantalla (v28, `_syncNavHeight` y `_hojaSobreTeclado`)
 - **Dejar viva la selección del Historial al salir de ahí** — guarda posiciones, no entrenos: `showScreen` la cancela (v28) para no borrar el equivocado
 
