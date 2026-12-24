@@ -44,8 +44,6 @@
       --velo: rgba(0, 0, 0, .7); /* CAMBIO v24: lo que tapa la pantalla detrás de un diálogo o una hoja (.capa) */
       --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
       --font-num: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
-      --warm: #f59e0b;
-      --cool: #38bdf8;
       /* CAMBIO v16: acento rosa en oscuro (texto, relleno, letra sobre relleno, rgb y tinte) */
       --acc: #fb7185;
       --acc-fill: #f43f5e;
@@ -132,7 +130,7 @@
 
        Solución: la pantalla es un FLEX COLUMN de alto var(--app-vh) (alto del viewport expresado en
        px de LAYOUT = innerHeight/zoom, publicado por _syncNavHeight). Al escalarse por el mismo zoom,
-       coincide con el viewport real en cualquier tamaño de texto. Dentro: .hbar/.ses-head y .sf/.wo-sticky con
+       coincide con el viewport real en cualquier tamaño de texto. Dentro: .cab/.ses-head y .wo-sticky con
        flex-shrink:0 (header arriba, footer SIEMPRE al fondo aunque el contenido sea corto — esto evita
        el hueco que dejaba position:sticky con poco contenido), y .ss con flex:1 + overflow-y:auto como
        ÚNICA zona scrolleable. padding-bottom reserva el alto de la nav (también en px de layout). */
@@ -141,6 +139,7 @@
     #screen-cooldown.screen.active,
     #screen-cardio-protocol.screen.active,
     #screen-day.screen.active,
+    #screen-nutrition.screen.active,
     #screen-config.screen.active {
       height: 100vh;        /* fallback 1 */
       height: 100svh;       /* fallback 2 (iOS) */
@@ -157,6 +156,7 @@
     #screen-cooldown.screen.active .ss,
     #screen-cardio-protocol.screen.active .ss,
     #screen-day.screen.active .ss,
+    #screen-nutrition.screen.active .ss,
     #screen-config.screen.active .ss {
       flex: 1;
       min-height: 0;
@@ -164,17 +164,6 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-    }
-
-    /* Header y footer del entreno: fijos por flex (no se encogen, no scrollean). */
-    #screen-workout.screen.active .ses-head,
-    #screen-cardio-protocol.screen.active .hbar,
-    #screen-day.screen.active .hbar,
-    #screen-workout.screen.active .sf,
-    #screen-cardio-protocol.screen.active .sf,
-    #screen-day.screen.active .sf,
-    #screen-workout.screen.active .wo-sticky {
-      flex-shrink: 0;
     }
 
     .hbar {
@@ -211,6 +200,16 @@
       font-size: 17px;
       line-height: 22px;
       font-weight: 700;
+    }
+
+    /* CAMBIO v25 (rediseño paso 7a): .cab con su avance debajo (cardio): los segmentos y la leyenda del entreno. */
+    .cab-avance {
+      flex-wrap: wrap;
+    }
+
+    .cab-prog {
+      flex: 0 0 100%;
+      padding: 0 12px 4px;
     }
 
     .back-btn {
@@ -274,6 +273,14 @@
       height: 44px;
       box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .22);
       font-size: 20px;
+    }
+
+    /* CAMBIO v25: 48, donde el día es protagonista: su pantalla y el fin del entreno. */
+    .day-disc-xl {
+      width: 48px;
+      height: 48px;
+      box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .22);
+      font-size: 22px;
     }
 
     /* CAMBIO v18: encabezado de 2 filas del entreno. Fila 1: salir, día y reloj. Fila 2: anterior, un segmento por
@@ -380,34 +387,6 @@
       padding: 16px;
     }
 
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform .1s ease;
-    }
-
-
-    .btn-outline {
-      background: var(--s2);
-      color: var(--t1);
-      border: 1px solid var(--bd);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 14px;
-      font-weight: 600;
-      width: 100%;
-      transition: transform .1s ease;
-    }
-
     /* CAMBIO v19 (rediseño paso 2c): botones del sistema: principal (52 de alto) y secundario (44). */
     .btn-pri,
     .btn-sec {
@@ -486,10 +465,13 @@
       overscroll-behavior: contain;
     }
 
-    /* CAMBIO v18: 12 px entre el encabezado de 2 filas y el contenido (sistema.md §5). */
+    /* CAMBIO v18: 12 px entre el encabezado y el contenido (sistema.md §5). CAMBIO v25: también en el día, el cardio y el análisis. */
     #screen-warmup .ss,
     #screen-workout .ss,
-    #screen-cooldown .ss {
+    #screen-cooldown .ss,
+    #screen-cardio-protocol .ss,
+    #screen-day .ss,
+    #screen-nutrition .ss {
       padding-top: 12px;
     }
 
@@ -515,13 +497,6 @@
       height: calc(var(--nav-h) + 4px);
     }
 
-    .sf {
-      padding: 16px;
-      background: var(--bg);
-      border-top: 1px solid var(--bd);
-      flex-shrink: 0;
-    }
-
     /* CAMBIO: Contenedor sticky para elementos de acción en workout (banner de descanso + botón «Siguiente»).
        Aparece arriba de la bottom-nav solo cuando hay contenido dentro. flex-shrink:0 para no colapsar en pantallas chicas.
        CAMBIO v19 (rediseño paso 2c): pone el fondo y el relleno de los dos; si salen juntos, van a 10 px. */
@@ -541,14 +516,6 @@
     /* La muestran las funciones que pintan las series, cuando ya están todas. */
     #wo-next-wrap {
       display: none;
-    }
-
-    .sl {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--t3);
-      margin-bottom: 12px;
     }
 
     /* CAMBIO v19 (rediseño paso 2c): banner de descanso del sistema, en 2 filas (antes, una sola de botones chicos).
@@ -708,7 +675,7 @@
     }
 
     /* CAMBIO v24 (rediseño paso 6): diálogos y hojas. .capa cubre la pantalla (el JS la muestra con display flex); adentro, un
-       .dialogo al centro o, con .capa-abajo, una .hoja pegada abajo. Los usan los tres de Config. */
+       .dialogo al centro o, con .capa-abajo, una .hoja pegada abajo. Los usan los tres de Config y el menú de cardio (v25). */
     .capa {
       display: none;
       position: fixed;
@@ -2373,65 +2340,191 @@
       padding: 0 8px;
     }
 
-    /* Phase step preview in day detail */
-    .step-item {
+    /* CAMBIO v25 (rediseño paso 7a): pantalla del día (openDay). Una tarjeta por parte del entreno, en el orden en que se hace:
+       calentamiento y enfriamiento plegados (.forma), ejercicios a la vista y cardio. */
+    .dia {
       display: flex;
+      flex-direction: column;
       gap: 10px;
-      margin-bottom: 10px;
-      align-items: flex-start;
+      padding-bottom: 16px;
     }
 
-    .step-icon {
-      width: 20px;
-      height: 20px;
-      border-radius: 5px;
+    .dia > * {
+      flex-shrink: 0;
+      margin-bottom: 0;
+    }
+
+    .dia-cab {
+      padding-bottom: 4px;
+    }
+
+    .dia-cab .tarj-nota {
+      margin-top: 4px;
+    }
+
+    .dia-fase {
+      padding: 10px 14px;
+    }
+
+    .dia-sec {
+      padding: 0;
+    }
+
+    /* Título de cada parte: el summary de las plegadas o un h2. */
+    .dia-tit,
+    .dia .forma summary {
+      min-height: 52px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-      font-size: 10px;
-    }
-
-    .step-name {
-      font-size: 13px;
+      font-size: 17px;
+      line-height: 22px;
       font-weight: 600;
     }
 
-    .step-note {
-      font-size: 11px;
-      color: var(--t3);
-      margin-top: 1px;
+    .dia-lista {
+      list-style: none;
+      padding: 0 14px 4px;
     }
 
-    /* Ex list in day detail */
-    .ex-row {
+    .dia-fila {
       display: flex;
-      align-items: center;
       gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--s2);
+      padding: 10px 0;
+      border-top: 1px solid var(--bd);
     }
 
-    .ex-nb {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+    .dia-num {
+      flex-shrink: 0;
+      width: 32px;
+      font-family: var(--font-num);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--t3);
+    }
+
+    /* Ejercicio: su número en un círculo de 32. En los pasos plegados va sin círculo. */
+    .dia-ex .dia-num {
+      height: 32px;
+      background: var(--s2);
+      border-radius: 50%;
+      line-height: 32px;
+      color: var(--t2);
+    }
+
+    .dia-txt {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dia-nombre {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    /* Con qué ejercicio hace par. */
+    .dia-par {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dia-par svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Nombre en inglés y, a la derecha, el récord. Si no caben en una línea, el récord baja. */
+    .dia-extra {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 12px;
+    }
+
+    .dia-lista:empty,
+    .dia-cab .tarj-nota:empty {
+      display: none;
+    }
+
+    .dia-cardio {
+      margin-top: -8px;
+      padding: 0 14px 14px;
+    }
+
+    /* CAMBIO v25: filas con el ejercicio a la izquierda y su dato a la derecha: récords y pesos al terminar, y el análisis. */
+    .fin-lista {
+      list-style: none;
+    }
+
+    .fin-fila {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--bd);
+    }
+
+    .fin-fila:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .fin-fila:last-child {
+      padding-bottom: 0;
+    }
+
+    .fin-ex {
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      line-height: 20px;
+      overflow-wrap: anywhere;
+    }
+
+    .fin-dato {
+      flex-shrink: 0;
+      max-width: 55%;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .fin-dato .tarj-nota {
+      font-weight: 400;
+    }
+
+    /* Peso que sigue en el análisis y récord del día, en número. */
+    .fin-num {
+      font-family: var(--font-num);
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tarj-txt strong {
+      font-weight: 600;
+      color: var(--t1);
+    }
+
+    /* Análisis de la sesión: el día, y cada tarjeta a 10 px. */
+    .ana-dia {
       display: flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 11px;
-      font-weight: 700;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
     }
 
-    /* Nutrition */
-    .nutr-block {
-      background: var(--s1);
-      border: 1px solid var(--bd);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 12px;
+    #nutr-body .card-lg + .card-lg {
+      margin-top: 10px;
     }
 
     /* History/PR */
@@ -2472,70 +2565,182 @@
       align-items: center;
     }
 
-    .btn:active,
-    .btn-outline:active,
     .btn-pri:not([aria-disabled="true"]):not(:disabled):active,
     .btn-sec:not(:disabled):active,
     .sem-dia:not(:disabled):active {
       transform: scale(0.97);
     }
 
-    /* Cardio protocol */
-
-
-    /* Cardio modal */
+    /* CAMBIO v25 (rediseño paso 7a): menú de cardio (.capa y .hoja; el JS le pone .show) y su timer. */
     #cardio-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
       z-index: 500;
-      background: rgba(0, 0, 0, .9);
+    }
+
+    #cardio-modal.show,
+    #done-sc.show {
+      display: flex;
+    }
+
+    .cm-cuerpo {
+      display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px));
     }
 
-    #cardio-modal.show {
-      display: flex;
-    }
-
-    .cm-inner {
-      background: var(--s1);
-      border-radius: 20px 20px 0 0;
-      width: 100%;
-      max-width: 430px;
-      padding: 24px 20px 40px;
-    }
-
-    .co-btn {
-      background: var(--s2);
-      border: 1.5px solid var(--bd);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
+    /* Opción: botón secundario de 64 con su título y su detalle. */
+    .cm-op {
+      flex-shrink: 0;
+      min-height: 64px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 14px;
       text-align: left;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 14px;
     }
 
-    /* Done screen */
+    .cm-op-tit {
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    .cm-op .tarj-dato {
+      font-weight: 400;
+    }
+
+    /* Aviso de deload: lo muestra _setupCardioModalForPhase con display block. */
+    .cm-aviso {
+      display: none;
+      flex-shrink: 0;
+      padding-bottom: 8px;
+    }
+
+    .cm-aviso-tit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    .cm-aviso-tit svg {
+      color: var(--t2);
+    }
+
+    .cm-aviso .btn-sec {
+      margin-top: 10px;
+    }
+
+    .cp-tit {
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .cp-intensidad {
+      margin-bottom: 14px;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--t2);
+    }
+
+    /* Pantalla baja: menos aire, para que lo que sigue quepa sin desplazar. */
+    @media (max-height: 699px) {
+      .cp-tit {
+        margin-top: 0;
+      }
+
+      .cp-intensidad {
+        margin-bottom: 4px;
+      }
+    }
+
+    .cp-cifras {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cp-sigue {
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* Fin del entreno: el cuerpo se desplaza y los botones quedan fijos abajo. */
     #done-sc {
       display: none;
       position: fixed;
       inset: 0;
-      background: var(--bg);
       z-index: 600;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px;
-      overflow-y: auto;
+      background: var(--bg);
     }
 
-    #done-sc.show {
+    .fin-cuerpo,
+    .fin-pie {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+
+    /* Sin barra inferior: los botones dejan libre la zona del gesto del iPhone. */
+    .fin-pie,
+    #screen-nutrition .wo-sticky {
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .fin-cuerpo {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 20px 16px 16px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .fin-cuerpo > * {
+      flex-shrink: 0;
+      margin-bottom: 0;
+    }
+
+    .fin-cab {
+      padding-bottom: 8px;
+      text-align: center;
+    }
+
+    .fin-trofeo {
+      margin-bottom: 8px;
+      font-size: 56px;
+      line-height: 60px;
+    }
+
+    .fin-dia {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    .fin-dia .tarj-tit {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Tiempo, volumen y ejercicios: cada columna según su texto. */
+    .fin-cifras {
+      grid-template-columns: repeat(3, auto);
+    }
+
+    .fin-cifras .cifra-num {
+      white-space: normal;
     }
 
     /* Nav */
@@ -3306,93 +3511,70 @@
   </div>
 
   <!-- CARDIO MODAL -->
-  <!-- FIX G4-16: el wrapper de este modal se borro por accidente en G4-4 al insertar los modales
-       del panel semanal. El cm-inner quedo huerfano (sin contenedor con display:none), por eso el
-       modal aparecia siempre visible. Nota: el comentario previo (G4-15) anidaba marcadores de
-       comentario HTML y se renderizaba como texto; aqui se evita ese error. -->
-  <div id="cardio-modal">
-    <div class="cm-inner">
-      <!-- CAMBIO 7: banner deload — oculto por default, _setupCardioModalForPhase lo muestra
-           cuando la fase activa es 'dl'. Sugiere saltar HIIT o cambiar a LISS, sin bloquear. -->
-      <div id="cardio-deload-banner" style="display:none;background:#22c55e1a;border:1px solid #22c55e44;border-radius:10px;padding:10px 12px;margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#22c55e;margin-bottom:4px;">🔄 SEMANA DE DESCARGA</div>
-        <div style="font-size:13px;color:var(--t1);line-height:1.4;margin-bottom:8px;">Considera saltar HIIT o cambiar a LISS para preservar la recuperación.</div>
-        <button onclick="selectCardio('liss')" style="background:#22c55e;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;">Cambiar a LISS</button>
+  <!-- CAMBIO v25 (rediseño paso 7a): hoja del sistema (.capa y .hoja) y cada opción, un botón de 64 con título y detalle. Los minutos son la
+       suma de los intervalos (getCardioIntervals): el menú decía 20-25 y el timer ~27; son 24. -->
+  <div id="cardio-modal" class="capa capa-abajo" role="dialog" aria-modal="true" aria-labelledby="cm-tit">
+    <div class="hoja">
+      <div class="hoja-cab">
+        <h2 id="cm-tit" class="dlg-tit">¿Cuánto tiempo tienes para el cardio?</h2>
+        <p class="tarj-dato">Elige según tu día de hoy.</p>
       </div>
-      <div style="font-size:11px;color:var(--t3);letter-spacing:1px;margin-bottom:6px;">CARDIO POST-ENTRENO</div>
-      <div style="font-size:20px;font-weight:800;margin-bottom:6px;">¿Cuánto tiempo tienes?</div>
-      <div style="font-size:13px;color:var(--t2);margin-bottom:20px;">Elige según tu disponibilidad de hoy</div>
-      <button class="co-btn" onclick="selectCardio('liss')">
-        <div style="font-size:28px;">🚴</div>
-        <div>
-          <div style="font-size:15px;font-weight:700;">20-25 min — LISS Elíptica</div>
-          <div style="font-size:12px;color:var(--t3);">Zona 2 · Quema grasa óptima</div>
+      <div class="hoja-cuerpo cm-cuerpo">
+        <!-- CAMBIO 7: aviso de deload — oculto por default, _setupCardioModalForPhase lo muestra cuando la fase activa es 'dl'.
+             Sugiere saltar HIIT o cambiar a LISS, sin bloquear. -->
+        <div id="cardio-deload-banner" class="cm-aviso">
+          <p class="cm-aviso-tit"><span data-icon="info" data-px="20"></span>Semana de deload</p>
+          <p class="tarj-dato">Considera saltar el HIIT o cambiar a LISS para cuidar tu recuperación.</p>
+          <button class="btn-sec" onclick="selectCardio('liss')">Cambiar a LISS</button>
         </div>
-      </button>
-      <button class="co-btn" onclick="selectCardio('hiit')">
-        <div style="font-size:28px;">⚡</div>
-        <div>
-          <div style="font-size:15px;font-weight:700;">~14 min — HIIT Elíptica</div>
-          <div style="font-size:12px;color:var(--t3);">5 intervalos · Máxima eficiencia</div>
-        </div>
-      </button>
-      <button class="co-btn" onclick="selectCardio('skip')">
-        <div style="font-size:28px;">⏭️</div>
-        <div>
-          <div style="font-size:15px;font-weight:700;">No hoy — saltar cardio</div>
-          <div style="font-size:12px;color:var(--t3);">Ir directo a enfriamiento</div>
-        </div>
-      </button>
-      <!-- CAMBIO: Botón para volver al último ejercicio sin avanzar a cardio ni enfriamiento -->
-      <button class="co-btn" onclick="closeCardioModal()">
-        <div style="font-size:28px;">↩️</div>
-        <div>
-          <div style="font-size:15px;font-weight:700;">Regresar al entrenamiento</div>
-          <div style="font-size:12px;color:var(--t3);">Volver al último ejercicio</div>
-        </div>
-      </button>
+        <button class="btn-sec cm-op" onclick="selectCardio('liss')">
+          <span class="cm-op-tit">LISS, 24 min</span>
+          <span class="tarj-dato">Elíptica en zona 2, quema de grasa óptima</span>
+        </button>
+        <button class="btn-sec cm-op" onclick="selectCardio('hiit')">
+          <span class="cm-op-tit">HIIT, 14 min</span>
+          <span class="tarj-dato">Elíptica con 5 intervalos, máxima eficiencia</span>
+        </button>
+        <button class="btn-sec cm-op" onclick="selectCardio('skip')">
+          <span class="cm-op-tit">Hoy no, saltar el cardio</span>
+          <span class="tarj-dato">Vas directo al enfriamiento</span>
+        </button>
+        <!-- CAMBIO: Botón para volver al último ejercicio sin avanzar a cardio ni enfriamiento -->
+        <button class="btn-sec cm-op" onclick="closeCardioModal()">
+          <span class="cm-op-tit">Volver al entreno</span>
+          <span class="tarj-dato">Regresas al último ejercicio</span>
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- DONE SCREEN -->
-  <div id="done-sc">
-    <div style="font-size:56px;margin-bottom:16px;">🏆</div>
-    <div id="done-tag" style="font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:8px;"></div>
-    <div id="done-name" style="font-size:26px;font-weight:800;margin-bottom:4px;"></div>
-    <div id="done-focus" style="font-size:14px;color:var(--t2);margin-bottom:24px;"></div>
-    <div style="display:flex;gap:36px;margin-bottom:24px;">
-      <div style="text-align:center;">
-        <div id="done-time" style="font-size:28px;font-weight:800;"></div>
-        <div style="font-size:10px;color:var(--t3);margin-top:2px;">TIEMPO</div>
+  <!-- CAMBIO v25 (rediseño paso 7a): fin del entreno; lo llena finishWorkout. Los botones van fijos abajo: antes, con la lista de
+       recomendaciones, el 🏆 quedaba cortado arriba y los botones fuera de la pantalla. -->
+  <div id="done-sc" role="dialog" aria-modal="true" aria-labelledby="done-name">
+    <div class="fin-cuerpo">
+      <div class="fin-cab">
+        <div class="fin-trofeo" aria-hidden="true">🏆</div>
+        <div class="fin-dia">
+          <span id="done-disc" class="day-disc day-disc-xl" aria-hidden="true"></span>
+          <h1 id="done-name" class="tarj-tit"></h1>
+        </div>
+        <p id="done-focus" class="tarj-txt"></p>
       </div>
-      <div style="text-align:center;">
-        <div id="done-vol" style="font-size:28px;font-weight:800;"></div>
-        <div style="font-size:10px;color:var(--t3);margin-top:2px;">VOLUMEN</div>
-      </div>
-      <div style="text-align:center;">
-        <div id="done-exc" style="font-size:28px;font-weight:800;"></div>
-        <div style="font-size:10px;color:var(--t3);margin-top:2px;">EJERC.</div>
-      </div>
+      <div id="done-cifras" class="cifras fin-cifras"></div>
+      <section id="done-prs" class="card-lg tarj"></section><!-- récords de hoy (_recordsDeHoy); vacía no sale -->
+      <section id="done-weight-recs" class="card-lg tarj"></section><!-- peso para la próxima vez; vacía no sale -->
+      <section class="card-lg tarj">
+        <h2 class="tarj-etq">Después del entreno</h2>
+        <p class="tarj-txt"><strong>Hidratación:</strong> toma 500–700 ml de agua en los próximos 30 min.</p>
+        <p class="tarj-txt"><strong>Caminata:</strong> 10 min de caminata suave para bajar el pulso y activar la recuperación.</p>
+        <p class="tarj-txt"><strong>Descanso:</strong> si entrenas de noche, duerme mínimo 7 horas para recuperar.</p>
+      </section>
     </div>
-    <!-- Mandatory post-workout recommendations -->
-    <div id="done-tips"
-      style="background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:16px;max-width:320px;width:100%;text-align:left;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:10px;">📋 DESPUÉS DEL
-        ENTRENO</div>
-      <div style="font-size:13px;color:var(--t1);margin-bottom:8px;">💧 <strong>Hidratación</strong> — Toma 500-700ml de
-        agua en los próximos 30 min.</div>
-      <div style="font-size:13px;color:var(--t1);margin-bottom:8px;">🚶 <strong>Caminata</strong> — 10 min de caminata
-        suave para bajar la FC y activar la recuperación.</div>
-      <div style="font-size:13px;color:var(--t1);">💤 <strong>Descanso</strong> — Si entrenas de noche, duerme mínimo 7
-        horas para recuperar.</div>
+    <div class="wo-sticky fin-pie">
+      <button onclick="showNutrition()" class="btn-pri">Análisis de la sesión</button>
+      <button onclick="goHome()" class="btn-sec">Volver al inicio</button>
     </div>
-    <!-- Weight recommendations -->
-    <div id="done-weight-recs"
-      style="display:none;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:16px;max-width:320px;width:100%;text-align:left;">
-    </div>
-    <button id="done-nutr-btn" onclick="showNutrition()" class="btn" style="max-width:320px;margin-bottom:12px;">📊
-      Análisis de la sesión</button>
-    <button onclick="goHome()" class="btn-outline" style="max-width:320px;">Volver al inicio</button>
   </div>
 
 
@@ -3502,50 +3684,36 @@
   </div>
 
   <!-- DAY DETAIL -->
+  <!-- CAMBIO v25 (rediseño paso 7a): qué día es, la fase y cada parte del entreno en su orden. La llena openDay. -->
   <div id="screen-day" class="screen">
-    <div class="hbar">
-      <button class="back-btn" onclick="switchTab('home')">‹</button>
-      <div style="flex:1;">
-        <div id="dd-num" style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:2px;">
+    <header class="cab">
+      <button class="ic-btn" onclick="switchTab('home')" aria-label="Volver"><span data-icon="anterior" data-px="22"></span></button>
+      <h1 id="dd-num" class="cab-tit"></h1>
+    </header>
+    <div class="ss dia">
+      <div class="sig-cab dia-cab">
+        <span id="dd-disc" class="day-disc day-disc-xl" aria-hidden="true"></span>
+        <div class="sig-txt">
+          <h2 id="dd-name" class="tarj-tit"></h2>
+          <p id="dd-focus" class="tarj-txt"></p>
+          <p id="dd-last" class="tarj-nota"></p>
         </div>
-        <div id="dd-name" style="font-size:17px;font-weight:800;"></div>
       </div>
-      <div id="dd-last" style="text-align:right;display:none;">
-        <div id="dd-last-vol" style="font-size:14px;font-weight:700;"></div>
-        <div id="dd-last-t" style="font-size:11px;color:var(--t3);"></div>
-      </div>
+      <div id="dd-phase-info" class="card-lg dia-fase"></div>
+      <details id="dd-wu" class="card-lg forma"></details>
+      <section class="card-lg dia-sec">
+        <h2 id="dd-ex-lbl" class="dia-tit"></h2>
+        <ol id="dd-ex-list" class="dia-lista"></ol>
+      </section>
+      <section id="dd-cardio" class="card-lg dia-sec">
+        <h2 id="dd-cardio-tit" class="dia-tit"></h2>
+        <p class="tarj-txt dia-cardio">Al terminar los ejercicios eliges cuál hacer, o lo saltas.</p>
+      </section>
+      <details id="dd-cd" class="card-lg forma"></details>
     </div>
-    <div class="ss">
-      <div style="margin-bottom:20px;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:var(--warm);"></div>
-          <div class="sl" style="margin-bottom:0;">CALENTAMIENTO <span style="color:var(--warm);">+ ISOMETRÍA</span>
-          </div>
-        </div>
-        <div id="dd-wu" class="card" style="border-color:#f59e0b33;"></div>
-      </div>
-      <div style="margin-bottom:20px;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-          <div id="dd-dot" style="width:10px;height:10px;border-radius:50%;"></div>
-          <div class="sl" style="margin-bottom:0;" id="dd-ex-lbl"></div>
-        </div>
-        <div id="dd-phase-info"
-          style="display:none;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px;">
-        </div>
-        <div id="dd-ex-list" class="card"></div>
-      </div>
-      <div style="margin-bottom:20px;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:var(--cool);"></div>
-          <div class="sl" style="margin-bottom:0;">ENFRIAMIENTO <span style="color:var(--cool);">+ ISOMETRÍA</span>
-          </div>
-        </div>
-        <div id="dd-cd" class="card" style="border-color:#38bdf833;"></div>
-      </div>
-      <div id="dd-cardio" style="display:none;margin-bottom:20px;"></div>
+    <div class="wo-sticky">
+      <button id="dd-start" onclick="startWorkout()" class="btn-pri"><span data-icon="iniciar" data-px="20"></span>Empezar</button>
     </div>
-    <div class="sf"><button id="dd-start" onclick="startWorkout()" class="btn">▶ INICIAR
-        SESIÓN</button></div>
   </div>
 
   <!-- WARMUP -->
@@ -3797,65 +3965,33 @@
   </div>
 
   <!-- CARDIO PROTOCOL — INTERVAL TIMER -->
+  <!-- CAMBIO v25 (rediseño paso 7a): encabezado simple con su avance y el timer grande del entreno (_timerHtml). El color de cada
+       intensidad pasó a texto. Lo pinta _paintCardioInterval. -->
   <div id="screen-cardio-protocol" class="screen">
-    <div style="background:var(--s1);padding:12px 16px 8px;border-bottom:1px solid var(--bd);flex-shrink:0;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <!-- CAMBIO: Botón ‹ para salir del cardio con confirmación -->
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button class="back-btn" onclick="confirmBackFromCardio()" style="background:none;border:none;color:var(--t1);font-size:22px;line-height:1;padding:0 4px;cursor:pointer;">‹</button>
-          <span id="cp-session-name" style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--t3);"></span>
-        </div>
-        <span id="cp-interval-cnt" style="font-size:11px;color:var(--t3);"></span>
+    <header class="cab cab-avance">
+      <button class="ic-btn" onclick="confirmBackFromCardio()" aria-label="Volver a las opciones de cardio"><span data-icon="anterior" data-px="22"></span></button>
+      <h1 id="cp-session-name" class="cab-tit"></h1>
+      <div class="cab-prog">
+        <div id="cp-prog" class="ses-segs" aria-hidden="true"></div>
+        <div id="cp-interval-cnt" class="ses-leyenda"></div>
       </div>
-      <div style="height:4px;background:var(--bd);border-radius:4px;overflow:hidden;">
-        <div id="cp-prog" style="height:100%;border-radius:4px;width:0%;transition:width .4s;"></div>
-      </div>
+    </header>
+    <div class="ss" id="cp-body"></div>
+    <div class="wo-sticky">
+      <button onclick="confirmFinishCardio()" class="btn-sec">Ir a enfriamiento<span data-icon="siguiente" data-px="18"></span></button>
     </div>
-    <div class="ss"
-      style="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:28px;">
-      <!-- Big circle timer -->
-      <div style="position:relative;width:196px;height:196px;margin-bottom:16px;flex-shrink:0;">
-        <svg width="196" height="196" viewBox="0 0 196 196" style="display:block;">
-          <circle cx="98" cy="98" r="86" fill="none" stroke="#2a2a3a" stroke-width="9" />
-          <circle id="cp-arc" cx="98" cy="98" r="86" fill="none" stroke="#ef4444" stroke-width="9"
-            stroke-dasharray="540.4" stroke-dashoffset="0"
-            style="transform:rotate(-90deg);transform-origin:98px 98px;transition:stroke-dashoffset .5s linear;stroke-linecap:round;" />
-        </svg>
-        <div
-          style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-          <div id="cp-timer" style="font-size:54px;font-weight:800;line-height:1;letter-spacing:-2px;">0:00</div>
-          <div id="cp-phase-lbl"
-            style="font-size:10px;color:var(--t3);letter-spacing:1.5px;margin-top:4px;text-align:center;padding:0 16px;">
-          </div>
-        </div>
-      </div>
-      <!-- Intensity -->
-      <div id="cp-intensity" style="font-size:22px;font-weight:800;margin-bottom:20px;"></div>
-      <!-- Metrics -->
-      <div style="display:flex;gap:48px;margin-bottom:14px;">
-        <div style="text-align:center;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:4px;">RPM</div>
-          <div id="cp-rpm" style="font-size:30px;font-weight:800;"></div>
-        </div>
-        <div style="text-align:center;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:4px;">CARGA</div>
-          <div id="cp-load" style="font-size:30px;font-weight:800;"></div>
-        </div>
-      </div>
-      <!-- Next interval -->
-      <div id="cp-next" style="font-size:12px;color:var(--t3);text-align:center;padding:0 20px;"></div>
-    </div>
-    <div class="sf"><button onclick="confirmFinishCardio()" class="btn-outline">🧊 Ir a enfriamiento</button></div>
   </div>
 
-  <!-- NUTRITION -->
+  <!-- NUTRITION (análisis de la sesión) -->
   <div id="screen-nutrition" class="screen">
-    <div class="hbar">
-      <button class="back-btn" onclick="backFromNutrition()">‹</button>
-      <div style="font-size:17px;font-weight:700;">📊 Post-Entreno</div>
-    </div>
+    <header class="cab">
+      <button class="ic-btn" onclick="backFromNutrition()" aria-label="Volver"><span data-icon="anterior" data-px="22"></span></button>
+      <h1 class="cab-tit">Análisis de la sesión</h1>
+    </header>
     <div class="ss" id="nutr-body"></div>
-    <div class="sf"><button onclick="goHome()" class="btn" style="background:#22c55e;">✓ Volver al inicio</button></div>
+    <div class="wo-sticky">
+      <button onclick="goHome()" class="btn-pri">Volver al inicio</button>
+    </div>
   </div>
 
   <!-- HISTORY -->
@@ -5206,7 +5342,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v24', date: '23 dic 2026 · 16:43' }; // CAMBIO v24: rediseño paso 6 — Config
+    const APP_BUILD = { version: 'v25', date: '23 dic 2026 · 20:26' }; // CAMBIO v25: rediseño paso 7a — día, cardio, fin del entreno y análisis
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -8445,7 +8581,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       // Pantallas que scrollean por sí mismas (header/footer sticky): entreno + día + config.
       //   En estas, el body se bloquea para que no haya doble scroll. El resto (home/historial/
       //   config de perfil) scrollean por el body normalmente.
-      const selfScrollScreens = ['warmup', 'workout', 'cooldown', 'cardio-protocol', 'day', 'config'];
+      const selfScrollScreens = ['warmup', 'workout', 'cooldown', 'cardio-protocol', 'day', 'nutrition', 'config'];
       const isSelfScroll = selfScrollScreens.includes(name);
       // CAMBIO v18: la barra mide lo mismo en todas las pantallas (sin .bnav-compact); su display sale del CSS.
       if (bnav) bnav.style.display = mainTabs.includes(name) ? '' : 'none';
@@ -8460,8 +8596,10 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (name === 'history') renderHistory();
       if (name === 'prs') renderPRs();
       if (name === 'calendar') renderCalendar();
-      // CAMBIO v24 (rediseño paso 6): Config abre desde arriba y al día: la unidad también se cambia en la tabla de series.
-      if (name === 'config') { document.querySelector('#screen-config .ss').scrollTop = 0; loadConfigGrupo2(); _pintarDatos(); }
+      // CAMBIO v24 (rediseño paso 6): Config abre al día: la unidad también se cambia en la tabla de series.
+      if (name === 'config') { loadConfigGrupo2(); _pintarDatos(); }
+      // CAMBIO v25 (rediseño paso 7a): el día, el cardio y el análisis también abren desde arriba (heredaban el desplazamiento de la última vez).
+      if (['day', 'cardio-protocol', 'nutrition', 'config'].includes(name)) el.querySelector('.ss').scrollTop = 0;
     }
 
     // FIX scroll/sticky + zoom (Grupo 1): ajusta la altura de la pantalla de entreno activa para que
@@ -8800,81 +8938,67 @@ function _getPrevIdxFrom(d, fromIdx) {
       return '? (primera sesión)';
     }
 
+    // CAMBIO v25 (rediseño paso 7a): textos y piezas de la pantalla del día. Solo leen.
+    // El foco del día, o '' si repite el nombre («Espalda y Bíceps»).
+    function _focoAparte(d) { const f = _focoTxt(d); return f.toLowerCase() === d.name.toLowerCase() ? '' : f; }
+    // El par de un ejercicio, sea el líder o el receptor: { otro, cfg, lider }; null si va solo.
+    function _parDe(ex, d) {
+      const otro = getSupersetPartner(ex, d);
+      if (otro) return { otro, cfg: getSupersetConfig(ex), lider: true };
+      const lider = d.exercises.find(x => (getSupersetConfig(x) || {}).with === ex.id);
+      return lider ? { otro: lider, cfg: getSupersetConfig(lider), lider: false } : null;
+    }
+    // «3:00 de descanso»: el que de verdad corre después de cada serie. En deload y en un par no es ex.rest.
+    function _descansoTxt(ex, par) {
+      const secs = !par ? _phaseAdjustedRest(ex.rest || _restDefault, _isCompound(ex), false)
+        : par.lider ? par.cfg.internal : _phaseAdjustedRest(par.cfg.between, false, true);
+      return secs ? fmt(secs) + '\u00a0de\u00a0descanso' : 'sin\u00a0descanso';
+    }
+    function _filaExDiaHtml(ex, i, d) {
+      const par = _parDe(ex, d), ingles = _inglesTxt(resolveEx(ex, d)), pb = pbs[ex.id];
+      return `<li class="dia-fila dia-ex">
+        <span class="dia-num" aria-hidden="true">${i + 1}</span>
+        <div class="dia-txt">
+          <p class="dia-nombre">${_escHtml(_nombreEx(ex))}</p>
+          <p class="tarj-dato">${_seriesTxt(ex)}, ${_descansoTxt(ex, par)}</p>
+          ${par ? `<p class="tarj-dato dia-par">${_icon('superset', 14)}<span>${par.cfg.type === 'biserie' ? 'Biserie' : 'Superset'} con ${_escHtml(_nombreEx(par.otro))}</span></p>` : ''}
+          ${ingles || pb ? `<p class="tarj-nota dia-extra">${ingles ? `<span>${_escHtml(ingles)}</span>` : ''}${pb ? `<span>Récord: ${pb.weight}\u00a0kg</span>` : ''}</p>` : ''}
+        </div>
+      </li>`;
+    }
+    // «Calentamiento, 6 pasos», plegado; adentro, cada paso con su instrucción. pasos: ya resueltos; nota(paso) → su texto.
+    function _pintarPasosDia(id, titulo, pasos, nota) {
+      const el = document.getElementById(id), iso = /^\[ISO(-CD)?\] /;
+      el.open = false; el.hidden = !pasos.length;
+      el.innerHTML = `<summary>${titulo}, ${_plural(pasos.length, 'paso')}<span class="forma-chev">${_icon('siguiente', 18)}</span></summary>
+        <ol class="dia-lista">${pasos.map((w, i) => {
+          const n = nota(w), txt = !iso.test(w.name) ? n : 'Isométrico' + (n && n !== 'Serie de activación' ? '. ' + n : '');
+          return `<li class="dia-fila"><span class="dia-num" aria-hidden="true">${i + 1}</span><div class="dia-txt">
+            <p class="dia-nombre">${_escHtml(w.name.replace(iso, ''))}</p>${txt ? `<p class="tarj-dato">${_escHtml(_fmtNota(txt))}</p>` : ''}</div></li>`;
+        }).join('')}</ol>`;
+    }
+
     function openDay(id) {
       S.dayId = id; const d = day(); const last = history.find(h => h.dayId === id);
-      document.getElementById('dd-num').textContent = d.num;
-      const _week = getCurrentWeek(); const _phase = getCurrentPhase();
-      const ddPhaseEl = document.getElementById('dd-phase-info');
-      if (ddPhaseEl) {
-        ddPhaseEl.style.display = 'block'; ddPhaseEl.style.borderColor = _phase.color + '44';
-        // FIX: F4 — fase + reps SIEMPRE (son independientes del peso), pero el sufijo
-        //   "% del 1RM" solo tiene sentido si el perfil tiene marcas de 1RM. Para perfiles
-        //   tipo Jimena (ormData:{}, ejercicios needs1RM:true) ese texto no significa nada,
-        //   así que se omite. Braulio (16 ORM) lo conserva igual que antes.
-        // CAMBIO registros-1 (v12): ambos perfiles calculan su 1RM desde sus registros (mismo motor) →
-        //   el % de la fase aplica igual a los dos.
-        const _pctSuffix = (_phase.pct && _phase.pct !== '—') ? ` · ${_phase.pct} de tu 1RM` : '';
-        ddPhaseEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
-      <div><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:${_phase.color};">SEM ${_week} — ${_phase.name.toUpperCase()}</div>
-      <div style="font-size:13px;color:var(--t2);margin-top:2px;">${_phase.reps} reps${_pctSuffix}</div></div>
-      <div style="font-size:22px;">${_week === 7 ? '🔄' : '📊'}</div></div>`;
-      } document.getElementById('dd-num').style.color = d.color;
-      document.getElementById('dd-name').textContent = d.name + ' — ' + d.focus;
-      document.getElementById('dd-dot').style.background = d.color;
-      document.getElementById('dd-ex-lbl').textContent = 'EJERCICIOS — ' + d.exercises.length;
-      document.getElementById('dd-start').style.background = d.color;
-      const dl = document.getElementById('dd-last');
-      if (last) { dl.style.display = 'block'; document.getElementById('dd-last-vol').textContent = fmtVolShort(last.totalVol); document.getElementById('dd-last-vol').style.color = d.color; document.getElementById('dd-last-t').textContent = last.elapsed + ' min'; }
-      else { dl.style.display = 'none'; }
-      let wuH = ''; d.warmup.forEach(_w => { const w = resolveEx(_w, d);
-        // CAMBIO P2-9 (corregido v2): en preview saltamos pasos con _skipDynamic
-        // (día vacío, 1er ex sin patrón motor de carga progresiva).
-        if (w._skipDynamic) return;
-        const iso = w.name.startsWith('[ISO]');
-        const isAct = w.type === 'activation' || w.warmupStep === 'activation' || w.warmupStep === 'rampup';
-        const actPct = w.activationPct || 50;
-        // Texto del preview alineado con renderWarmup (paso 4 → ramp-up del 1er ex).
-        let noteParsed;
-        if (isAct) {
-          if (w._isDynamic && w._dynActExId) {
-            const kind = w._dynFirstExKind || 'weighted';
-            if (kind === 'bodyweight') {
-              noteParsed = '1×5 reps · peso corporal';
-            } else if (kind === 'timeAndWeight') {
-              noteParsed = '1 × ' + (w.val || '20s') + ' · al ' + actPct + '%: ' + getActKg(w._dynActExId, actPct) + ' (suma)'; // FIX mancuernas-suma
-            } else {
-              noteParsed = '1×5 · al ' + actPct + '%: ' + getActKg(w._dynActExId, actPct);
-            }
-          } else if (w.activationFor) {
-            noteParsed = 'Al ' + actPct + '%: ' + getActKg(w.activationFor, actPct);
-          } else {
-            noteParsed = w.note || '';
-          }
-        } else {
-          noteParsed = w.note || '';
-        }
-        wuH += `<div class="step-item"><div class="step-icon" style="background:${iso ? '#f59e0b22' : 'var(--s2)'};">${iso ? '⚡' : isAct ? '🎯' : '·'}</div><div><div class="step-name" style="color:${iso ? '#f59e0b' : 'var(--t2)'}">${w.name.replace('[ISO] ', '')}</div><div class="step-note">${noteParsed}</div></div></div>`;
-      });
-      document.getElementById('dd-wu').innerHTML = wuH;
-      let exH = ''; d.exercises.forEach((_e, i) => {
-        // CAMBIO P1-FIX: bug original de la regresión. _e tiene _ref hacia EX_CATALOG; resolver para
-        // leer name/nameEn de la ficha. id/sets/reps/rest siguen viviendo en _e (override del slot).
-        const e = resolveEx(_e);
-        const isCore = e.name.startsWith('▸'); const pb = pbs[_e.id];
-        const pr = getPhaseReps(_e.id); const dReps = pr ? pr.str : _e.reps;
-        const enLabel = (e.nameEn && e.nameEn.trim().toLowerCase() !== e.name.trim().toLowerCase())
-          ? `<div style="font-size:10px;color:var(--t3);font-style:italic;margin-top:1px;">${e.nameEn}</div>` : '';
-        exH += `<div class="ex-row"><div class="ex-nb" style="background:${isCore ? 'var(--s2)' : d.color + '22'};color:${isCore ? 'var(--t3)' : d.color};">${i + 1}</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;color:${isCore ? 'var(--t3)' : 'var(--t1)'}">${e.name.replace('▸ CORE: ', '')}</div>${enLabel}<div style="font-size:11px;color:var(--t3);">${_e.sets}×${dReps} · ${fmt(_e.rest)} desc.</div></div>${pb ? `<div style="font-size:12px;color:${d.color};">★ ${pb.weight}kg</div>` : ''}</div>`;
-      });
-      document.getElementById('dd-ex-list').innerHTML = exH;
-      let cdH = ''; d.cooldown.forEach(_c => { const c = resolveEx(_c);
-        const iso = c.name.startsWith('[ISO-CD]');
-        cdH += `<div class="step-item"><div class="step-icon" style="background:${iso ? '#38bdf822' : 'var(--s2)'};">${iso ? '❄' : '·'}</div><div><div class="step-name" style="color:${iso ? '#38bdf8' : 'var(--t2)'}">${c.name.replace('[ISO-CD] ', '')}</div><div class="step-note">${c.note}</div></div></div>`;
-      });
-      document.getElementById('dd-cd').innerHTML = cdH;
-      const cb = document.getElementById('dd-cardio');
-      if (d.cardio) { const _cr = resolveCardio(d); cb.style.display = 'block'; cb.innerHTML = `<div class="card"><div class="sl" style="margin-bottom:8px;">CARDIO POST-ENTRENO</div><div style="font-size:14px;font-weight:700;">${_cr.type}</div><div style="font-size:13px;color:var(--t2);margin-top:4px;">Se te preguntará al finalizar el entreno.</div></div>`; }
-      else { cb.style.display = 'none'; }
+      const pon = (elId, txt) => { document.getElementById(elId).textContent = txt; };
+      const disco = document.getElementById('dd-disc');
+      disco.style.setProperty('--day', d.color); disco.textContent = d.id;
+      pon('dd-num', 'Día ' + d.id); pon('dd-name', d.name); pon('dd-focus', _focoAparte(d));
+      const fecha = last && new Date(last.id).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace('.', '').replace(' ', '\u00a0');
+      pon('dd-last', last ? `Última vez${last.partial ? ' (parcial)' : ''}: ${fmtVolShort(last.totalVol)} en ${last.elapsed}\u00a0min, el\u00a0${fecha}` : '');
+      // La fase que de verdad aplica (_currentPhaseKey): la elegida en Config o la del ciclo; sin ninguna, Acumulación.
+      const fase = PHASES.find(p => p.key === _currentPhaseKey());
+      document.getElementById('dd-phase-info').innerHTML = CYCLE_START
+        ? _phaseCardHtml(fase, `${_repsTxt(fase.reps)}, ${_pctTxt(fase)} de tu 1RM`)
+        : _phaseCardHtml({ name: 'Sin ciclo iniciado' }, 'Se usan las reps de ' + fase.name);
+      // CAMBIO P2-9: los pasos con _skipDynamic (día vacío o 1er ejercicio sin carga progresiva) no salen.
+      _pintarPasosDia('dd-wu', 'Calentamiento', d.warmup.map(w => resolveEx(w, d)).filter(w => !w._skipDynamic), _notaPaso);
+      pon('dd-ex-lbl', d.exercises.length ? _plural(d.exercises.length, 'ejercicio') : 'Sin ejercicios');
+      document.getElementById('dd-ex-list').innerHTML = d.exercises.map((ex, i) => _filaExDiaHtml(ex, i, d)).join('');
+      const cardio = resolveCardio(d);
+      document.getElementById('dd-cardio').hidden = !cardio;
+      if (cardio) pon('dd-cardio-tit', String(cardio.type || 'Cardio').replace(/^[^\p{L}]+/u, ''));
+      _pintarPasosDia('dd-cd', 'Enfriamiento', d.cooldown.map(c => resolveEx(c, d)), c => c.note || '');
       showScreen('day');
     }
 
@@ -8949,6 +9073,27 @@ function _getPrevIdxFrom(d, fromIdx) {
       else _pintarBotonPaso('wu', true);
     }
 
+    // CAMBIO v25 (rediseño paso 7a): la instrucción de un paso de calentamiento. Salió de renderWarmup sin cambios para que la lista del
+    //   día diga lo mismo (tenía su propia copia, con «Al 50%: ? (primera sesión)» en 26 pasos).
+    // CAMBIO P2-8 (corregido v2): en una activación, el texto depende de cómo se carga el primer ejercicio del día (_dynFirstExKind).
+    //   Una activación escrita a mano (Día 4, Remo Polea Muy Ligero) trae en activationFor el id del ejercicio del que sale el peso.
+    //   FIX v21: en las fichas del catálogo ese campo es una lista de músculos y no hay peso que calcular: va su nota.
+    function _notaPaso(w) {
+      if (w.type !== 'activation' && w.warmupStep !== 'activation' && w.warmupStep !== 'rampup') return w.note || '';
+      const pct = w.activationPct || 50;
+      // CAMBIO v21: sin registros dice de dónde sale el peso.
+      const alPct = (exId, extra = '') => { const kg = getActKg(exId, pct); return ` al ${pct}%` + (kg.startsWith('?') ? ' de tu peso de trabajo de hoy' : `: ${kg}${extra}`); };
+      if (w._isDynamic && w._dynActExId) {
+        const kind = w._dynFirstExKind || 'weighted';
+        if (kind === 'bodyweight') return '1 × 5 reps con tu peso corporal';
+        // Caminata de granjero: 50% del peso (SUMA de las dos, FIX mancuernas-suma) y la mitad del tiempo (w.val, ej. "20s")
+        if (kind === 'timeAndWeight') return `1 × ${w.val || '20s'}${alPct(w._dynActExId, ' en total')}`;
+        return '1 × 5 reps' + alPct(w._dynActExId);
+      }
+      if (typeof w.activationFor === 'string') return getActKg(w.activationFor, pct).startsWith('?') && w.note ? w.note : 'Serie de activación' + alPct(w.activationFor);
+      return w.note || 'Serie de activación'; // sin un peso de dónde calcular
+    }
+
     function renderWarmup() {
       clearInterval(phaseTimer);
       const d = day();
@@ -8978,31 +9123,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         }
         return;
       }
-      // CAMBIO P2-10: isAct incluye warmupStep:'rampup' (paso 4): lleva el peso de hoy en la instrucción.
-      const isAct = w.type === 'activation' || w.warmupStep === 'activation' || w.warmupStep === 'rampup';
-      let noteText = w.note || '';
-      if (isAct) {
-        // CAMBIO P2-8 (corregido v2): el texto depende de cómo se carga el primer ejercicio del día (_dynFirstExKind). Una
-        //   activación escrita a mano (Día 4, Remo Polea Muy Ligero) trae en w.activationFor el id del ejercicio del que sale el
-        //   peso. FIX v21: en las fichas del catálogo ese campo es una lista de músculos y no hay peso que calcular: 26 pasos
-        //   decían «al 50%: ? (primera sesión)» y tapaban su nota.
-        // CAMBIO v21: en frase, y sin registros dice de dónde sale el peso en vez de «? (primera sesión)».
-        const actPct2 = w.activationPct || 50;
-        const alPct = (exId, sinDato, extra = '') => { const kg = getActKg(exId, actPct2); return ` al ${actPct2}%` + (kg.startsWith('?') ? sinDato : `: ${kg}${extra}`); };
-        const deHoy = ' de tu peso de trabajo de hoy';
-        if (w._isDynamic && w._dynActExId) {
-          const kind = w._dynFirstExKind || 'weighted';
-          if (kind === 'bodyweight') noteText = '1 × 5 reps con tu peso corporal';
-          // Caminata de granjero: 50% del peso (SUMA de las dos, FIX mancuernas-suma) y la mitad del tiempo (w.val, ej. "20s")
-          else if (kind === 'timeAndWeight') noteText = `1 × ${w.val || '20s'}${alPct(w._dynActExId, deHoy, ' en total')}`;
-          else noteText = '1 × 5 reps' + alPct(w._dynActExId, deHoy);
-        } else if (typeof w.activationFor === 'string') {
-          noteText = getActKg(w.activationFor, actPct2).startsWith('?') && w.note ? w.note : 'Serie de activación' + alPct(w.activationFor, deHoy);
-        } else {
-          noteText = w.note || 'Serie de activación'; // sin un peso de dónde calcular
-        }
-      }
-      _pintarPaso('wu', d, w, noteText);
+      _pintarPaso('wu', d, w, _notaPaso(w));
       // CAMBIO P2-7: dato curioso (benefits) del catálogo, si lo hay
       const dato = (w.kind === 'warmup' || w.kind === 'iso') && w.benefits ? w.benefits : '', datoEl = document.getElementById('wu-benefits');
       datoEl.textContent = dato;
@@ -9594,6 +9715,12 @@ function _getPrevIdxFrom(d, fromIdx) {
 
     // CAMBIO v19 (rediseño paso 2c): nombre de un ejercicio del día para textos (sigue swaps).
     function _nombreEx(ex) { return resolveEx(ex).name.replace('▸ CORE: ', ''); }
+    // CAMBIO v25: el nombre en inglés de una ficha resuelta, o '' si no hay o es igual al español.
+    function _inglesTxt(exR) { return exR.nameEn && exR.nameEn.trim().toLowerCase() !== exR.name.trim().toLowerCase() ? exR.nameEn : ''; }
+    // CAMBIO v25: tarjetas de cifras [número, etiqueta]: las del ejercicio y las del fin del entreno.
+    function _cifrasHtml(cifras) {
+      return cifras.map(([num, txt]) => `<div class="card-sm cifra"><div class="cifra-num">${_escHtml(num)}</div><div class="cifra-txt">${txt}</div></div>`).join('');
+    }
 
     // CAMBIO v19: pinta el botón «Siguiente» (#wo-next-btn). Cada pantalla calcula qué sigue; aquí solo se pinta.
     //   sig: el ejercicio que sigue, o null al acabar el día (cardio o enfriamiento).
@@ -9675,7 +9802,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       const timeBased = isTimeBased(e), indicacion = timeBased || e.timeAndWeight ? _execChipHtml(exR, 14, 'par-ind') : '';
       const nameEnEl = document.getElementById('wo-name-en');
       if (nameEnEl) {
-        const ingles = exR.nameEn && exR.nameEn.trim().toLowerCase() !== exR.name.trim().toLowerCase() ? exR.nameEn : '';
+        const ingles = _inglesTxt(exR);
         nameEnEl.innerHTML = _escHtml(ingles) + indicacion;
         nameEnEl.style.display = ingles || indicacion ? 'flex' : 'none';
       }
@@ -9704,8 +9831,7 @@ function _getPrevIdxFrom(d, fromIdx) {
           : [_fmtReps(displayReps), 'reps'],
         [fmt(_phaseAdjustedRest(e.rest || _restDefault, _isCompound(e), false)), 'descanso'],
       ];
-      document.getElementById('wo-meta').innerHTML = cifras.map(([num, txt]) =>
-        `<div class="card-sm cifra"><div class="cifra-num">${_escHtml(num)}</div><div class="cifra-txt">${txt}</div></div>`).join('');
+      document.getElementById('wo-meta').innerHTML = _cifrasHtml(cifras);
       const exLoggedForPR = S.logged[e.id] || [];
       const currentPB = pbs[e.id];
       const hasPRthisSession = exLoggedForPR.some(s => currentPB && s.weight === currentPB.weight && s.reps === currentPB.reps);
@@ -9899,8 +10025,7 @@ function _getPrevIdxFrom(d, fromIdx) {
     //   CAMBIO v21: `abierta` = «Forma y errores» estaba abierta antes de repintar (data-ex la identifica).
     function _ssBloqueHtml(ex, letra, filas, abierta) {
       const exR = resolveEx(ex), nombre = _escHtml(_nombreEx(ex)), nota = _notaTxt(ex);
-      const ingles = exR.nameEn && exR.nameEn.trim().toLowerCase() !== exR.name.trim().toLowerCase() ? exR.nameEn : '';
-      const ficha = [ingles, _musculosTxt(exR.muscles)].filter(Boolean).map(t => `<div>${_escHtml(t)}</div>`).join('');
+      const ficha = [_inglesTxt(exR), _musculosTxt(exR.muscles)].filter(Boolean).map(t => `<div>${_escHtml(t)}</div>`).join('');
       return `<section class="par-bloque" aria-label="Ejercicio ${letra}">
         <div class="par-enc" onclick="openNoteEditorFor('${ex.id}')">
           <span class="par-letra">${letra}</span>
@@ -11415,31 +11540,27 @@ function _getPrevIdxFrom(d, fromIdx) {
     // FIX restaurar sesión (Grupo 1): pinta los labels del intervalo de cardio SIN tocar endTs.
     //   Lo usan startCardioInterval (tras fijar endTs) y la restauración de sesión (que ya tiene
     //   endTs absoluto persistido y no debe recalcularlo).
+    // CAMBIO v25 (rediseño paso 7a): timer grande del sistema y, en texto, lo que antes decía el color de cada intensidad. Los datos del
+    //   intervalo no cambian (viajan en b5-sess): solo se leen distinto. Los minutos del título son la suma de los intervalos: el
+    //   nombre guardado dice ~27 en LISS y son 24.
+    const INTENSIDAD_TXT = { 'Fácil': 'Ritmo fácil', 'Máximo 🔥': 'Esfuerzo máximo', 'Recuperación': 'Ritmo de recuperación' };
+    function _intensidadTxt(txt) { return INTENSIDAD_TXT[txt] || _fmtReps(txt).replace(/^FC: (.+) bpm$/, 'Pulso de $1 por minuto'); }
     function _paintCardioInterval(idx) {
       const ivals = _cState.intervals;
       const iv = ivals[idx];
       if (!iv) return;
-      document.getElementById('cp-arc').dataset.start = iv.secs;
-      document.getElementById('cp-arc').style.stroke = iv.color;
-      document.getElementById('cp-phase-lbl').textContent = iv.name.toUpperCase();
-      document.getElementById('cp-phase-lbl').style.color = iv.color;
-      document.getElementById('cp-intensity').textContent = iv.intensity;
-      document.getElementById('cp-intensity').style.color = iv.color;
-      document.getElementById('cp-rpm').textContent = iv.rpm;
-      document.getElementById('cp-rpm').style.color = iv.color;
-      document.getElementById('cp-load').textContent = iv.load;
-      document.getElementById('cp-load').style.color = iv.color;
-      const pct = Math.round((idx / ivals.length) * 100);
-      document.getElementById('cp-prog').style.width = pct + '%';
-      document.getElementById('cp-prog').style.background = iv.color;
-      document.getElementById('cp-interval-cnt').textContent = (idx + 1) + ' / ' + ivals.length;
-      const nxt = ivals[idx + 1];
-      document.getElementById('cp-next').textContent = nxt
-        ? 'siguiente: ' + nxt.name + ' · ' + nxt.rpm + ' RPM · Carga ' + nxt.load
-        : '¡Último intervalo! Buen trabajo 💪';
-      // Repintar el nombre de la sesión por si venimos de un restore (cp-session-name pudo quedar vacío).
-      const sn = document.getElementById('cp-session-name');
-      if (sn && _cState.name) sn.textContent = _cState.name;
+      const nombre = x => _escHtml(x.name.replace(/ — (.)/, (_, c) => ', ' + c.toLowerCase())); // «Zona 2 — Bloque 1» → «Zona 2, bloque 1»
+      const cifra = (num, txt) => `<div class="card-lg paso-reps"><div class="paso-reps-num">${num}</div><div class="paso-reps-txt">${txt}</div></div>`;
+      const tipo = (/^(HIIT|LISS)\b/.exec(_cState.name) || [])[0], min = Math.round(ivals.reduce((a, x) => a + x.secs, 0) / 60);
+      document.getElementById('cp-session-name').textContent = `${tipo ? tipo + ' en elíptica' : 'Cardio'}, ${min}\u00a0min`;
+      document.getElementById('cp-prog').innerHTML = ivals.map((_, i) => `<span class="ses-seg${i <= idx ? ' lleno' : ''}"></span>`).join('');
+      document.getElementById('cp-interval-cnt').textContent = `Paso ${idx + 1} de ${ivals.length}`;
+      const nxt = ivals[idx + 1], cuerpo = document.getElementById('cp-body');
+      cuerpo.innerHTML = `<h2 class="tarj-tit cp-tit">${nombre(iv)}</h2><p class="cp-intensidad">${_escHtml(_intensidadTxt(iv.intensity))}</p>
+        ${_timerHtml({ id: 'cp-timer', secs: iv.secs, total: iv.secs })}
+        <div class="cp-cifras">${cifra(_fmtReps(iv.rpm), 'rpm')}${cifra(_fmtReps(iv.load), 'carga')}</div>
+        <p class="tarj-txt cp-sigue">${nxt ? `Sigue <strong>${nombre(nxt)}</strong>, ${_fmtReps(nxt.rpm)} rpm y carga ${_fmtReps(nxt.load)}.` : 'Es el último paso del cardio. Después sigue el enfriamiento del entreno.'}</p>`;
+      cuerpo.scrollTop = 0;
     }
 
     function startCardioInterval() {
@@ -11470,9 +11591,8 @@ function _getPrevIdxFrom(d, fromIdx) {
 
     function updateCardioTimer() {
       const rem = Math.max(0, Math.ceil((_cState.endTs - Date.now()) / 1000));
-      const start = parseFloat(document.getElementById('cp-arc').dataset.start || rem) || rem;
-      document.getElementById('cp-arc').style.strokeDashoffset = (2 * Math.PI * 86) * (1 - rem / start);
-      document.getElementById('cp-timer').textContent = fmt(rem);
+      const iv = _cState.intervals[_cState.idx];
+      _moverTimer('cp-timer', rem, iv ? iv.secs : rem); // CAMBIO v25: el timer grande (antes, un aro propio)
     }
 
     let _cardioBackCancelCb = null;
@@ -11622,6 +11742,21 @@ function _getPrevIdxFrom(d, fromIdx) {
       return `<div style="display:inline-flex;align-items:center;background:var(--s2);border:1px solid var(--bd);border-radius:999px;padding:2px 10px;font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--t3);">PARCIAL · ${pct}%</div>`;
     }
 
+    // CAMBIO v25 (rediseño paso 7a): récords que salieron en este entreno, [nombre, peso, reps]: el del slot (pbs) es una serie de hoy y no
+    //   estaba ya en otro entreno guardado (igualarlo no cuenta). `hoy` = id del entreno recién guardado. Solo lee.
+    function _recordsDeHoy(d, hoy) {
+      return d.exercises.filter(ex => {
+        const pb = pbs[ex.id];
+        return pb && (S.logged[ex.id] || []).some(s => s.weight === pb.weight && s.reps === pb.reps)
+          && !history.some(h => h.id !== hoy && (h.exDetail || []).some(x => x.slotId === ex.id && (x.sets || []).some(s => s.w === pb.weight && s.r === pb.reps)));
+      }).map(ex => [(pbs[ex.id].name || _nombreEx(ex)).replace('▸ CORE: ', ''), pbs[ex.id].weight, pbs[ex.id].reps]);
+    }
+    // «Mantén 30kg (prom. 12 reps)» → «Mantén 30 kg» y, debajo, «promedio 12 reps». El texto guardado (b5-…-recs) no cambia.
+    function _recHtml(rec) {
+      const [, peso, nota] = /^(.*?)kg(?: \((.*)\))?$/.exec(rec);
+      return `${peso}\u00a0kg${nota ? `<div class="tarj-nota">${nota.replace('prom. ', 'promedio ').replace('min ', 'mínimo ')}</div>` : ''}`;
+    }
+
     function finishWorkout() {
       // FIX timer persist: limpiar todas las claves time-based huérfanas antes de terminar
       _tbClearAll();
@@ -11637,13 +11772,16 @@ function _getPrevIdxFrom(d, fromIdx) {
       const _persist = _persistWorkoutToHistory();
       const elapsed = _persist ? _persist.elapsed : 1;
       const totalVol = _persist ? _persist.totalVol : 0;
-      document.getElementById('done-tag').textContent = d.num + ' — ' + d.label; document.getElementById('done-tag').style.color = d.color;
+      // CAMBIO v25 (rediseño paso 7a): disco y nombre del día, tres cifras y los récords de hoy.
+      const disco = document.getElementById('done-disc');
+      disco.style.setProperty('--day', d.color); disco.textContent = d.id;
       document.getElementById('done-name').textContent = d.name;
-      document.getElementById('done-focus').textContent = d.focus;
-      document.getElementById('done-time').textContent = elapsed + 'm'; document.getElementById('done-time').style.color = d.color;
-      document.getElementById('done-vol').textContent = fmtVolShort(totalVol); document.getElementById('done-vol').style.color = d.color;
-      document.getElementById('done-exc').textContent = d.exercises.length; document.getElementById('done-exc').style.color = d.color;
-      document.getElementById('done-nutr-btn').style.background = d.color;
+      document.getElementById('done-focus').textContent = _focoAparte(d);
+      document.getElementById('done-cifras').innerHTML = _cifrasHtml([[elapsed + '\u00a0min', 'tiempo'], [fmtVolShort(totalVol), 'volumen'],
+        [d.exercises.length, d.exercises.length === 1 ? 'ejercicio' : 'ejercicios']]);
+      const prs = _recordsDeHoy(d, _persist && _persist.sess.id);
+      document.getElementById('done-prs').innerHTML = prs.length ? `<h2 class="tarj-etq">⭐ ${prs.length === 1 ? 'Récord nuevo' : 'Récords nuevos'}</h2>
+        <ul class="fin-lista">${prs.map(([nombre, kg, reps]) => `<li class="fin-fila"><span class="fin-ex">${_escHtml(nombre)}</span><span class="fin-num">${kg}\u00a0kg × ${reps}</span></li>`).join('')}</ul>` : '';
       let recsH = '';
       // FIX peso-fase (síntoma 3 "Rec. anterior"): en DELOAD la doble progresión está congelada
       //   (checkDoubleProgression retorna false). Antes este bloque SÍ computaba "Sube/Mantén/Baja"
@@ -11670,18 +11808,16 @@ function _getPrevIdxFrom(d, fromIdx) {
         const minReps = Math.min(...logged.map(s => s.reps));
         const allHitTop = logged.every(s => s.reps >= hiRep);
         const allHitMin = logged.every(s => s.reps >= loRep);
-        let icon = '', rec = '', color = 'var(--t2)';
+        let icon = '', rec = ''; // CAMBIO v25: sin color; el ícono ya solo se guarda
         if (allHitTop) {
-          icon = '⬆️'; rec = 'Sube a ' + (Math.round((lastWeight + _step) * 2) / 2) + 'kg'; color = '#22c55e';
+          icon = '⬆️'; rec = 'Sube a ' + (Math.round((lastWeight + _step) * 2) / 2) + 'kg';
         } else if (allHitMin) {
-          icon = '✅'; rec = 'Mantén ' + lastWeight + 'kg (prom. ' + avgReps + ' reps)'; color = 'var(--t2)';
+          icon = '✅'; rec = 'Mantén ' + lastWeight + 'kg (prom. ' + avgReps + ' reps)';
         } else if (minReps < loRep) {
-          icon = '⬇️'; rec = 'Baja a ' + (Math.round((lastWeight - _step) * 2) / 2) + 'kg (min ' + minReps + ' reps)'; color = '#f59e0b';
+          icon = '⬇️'; rec = 'Baja a ' + (Math.round((lastWeight - _step) * 2) / 2) + 'kg (min ' + minReps + ' reps)';
         }
         if (rec) {
-          recsH += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);">
-        <div style="font-size:12px;flex:1;">${icon} ${resolveEx(ex).name.replace('▸ CORE: ', '')}</div>
-        <div style="font-size:12px;font-weight:600;color:${color};text-align:right;">${rec}</div></div>`;
+          recsH += `<li class="fin-fila"><span class="fin-ex">${_escHtml(_nombreEx(ex))}</span><div class="fin-dato">${_recHtml(rec)}</div></li>`;
           if (!_savedRecs) _savedRecs = {};
           // FIX revisión: la rec guarda ref/variante → solo se muestra si el slot (o su hermano) tiene ese
           //   mismo ejercicio y equipo activos (renderWorkout).
@@ -11694,12 +11830,10 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (_savedRecs) try { localStorage.setItem(_pkey('recs'), JSON.stringify(_savedRecs)); } catch { }
       S.sessionSwaps = {}; // FIX revisión: ver CAMBIO P3B.1-4 arriba (ya guardado y recomendado)
       S.equipmentMode = {}; // CAMBIO P4.1: limpiar cache de equipo (storage per-perfil persiste)
-      const recsEl = document.getElementById('done-weight-recs');
-      if (recsH && recsEl) {
-        recsEl.style.display = 'block';
-        recsEl.innerHTML = `<div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--t3);margin-bottom:10px;">📊 RECOMENDACIONES PRÓXIMO ENTRENO</div>` + recsH;
-      } else if (recsEl) { recsEl.style.display = 'none'; }
-      document.getElementById('done-sc').classList.add('show');
+      document.getElementById('done-weight-recs').innerHTML = recsH ? `<h2 class="tarj-etq">Para la próxima vez</h2><ul class="fin-lista">${recsH}</ul>` : '';
+      const fin = document.getElementById('done-sc');
+      fin.classList.add('show');
+      fin.querySelector('.fin-cuerpo').scrollTop = 0;
     }
     function goHome() { document.getElementById('done-sc').classList.remove('show'); switchTab('home'); }
 
@@ -12294,11 +12428,11 @@ function _getPrevIdxFrom(d, fromIdx) {
       const wkMs = (S.wkEnd && S.wkStart) ? (S.wkEnd - S.wkStart) : (Date.now() - S.wStart);
       const elapsed = Math.max(1, Math.floor(wkMs / 60000));
 
-      let timeColor = '#22c55e', timeMsg = '', timeTip = '';
-      if (elapsed < 45) { timeColor = '#f59e0b'; timeMsg = 'Sesión corta (' + elapsed + ' min)'; timeTip = 'Menos de 45 min puede indicar volumen insuficiente o descansos demasiado cortos. Verifica que completaste todas las series.'; }
-      else if (elapsed <= 80) { timeColor = '#22c55e'; timeMsg = 'Tiempo óptimo ✓ (' + elapsed + ' min)'; timeTip = '65-80 min es el rango ideal. El cortisol se mantiene bajo y la síntesis proteica es máxima. ¡Bien hecho!'; }
-      else if (elapsed <= 95) { timeColor = '#f59e0b'; timeMsg = 'Sesión ligeramente larga (' + elapsed + ' min)'; timeTip = 'Intenta reducir los descansos de aislamiento a 45-60s. Los compuestos mantén 2-3 min.'; }
-      else { timeColor = '#ef4444'; timeMsg = 'Sesión demasiado larga (' + elapsed + ' min)'; timeTip = 'Más de 90-95 min eleva el cortisol y compromete la síntesis proteica. Reduce el descanso entre ejercicios de aislamiento o elimina 1-2 ejercicios de apoyo.'; }
+      // FIX v25 (texto): de 45 a 64 min salía «Tiempo óptimo» y debajo «65-80 min es el rango ideal». Manda el criterio de siempre: de 45 a 80.
+      const [timeMsg, timeTip] = elapsed < 45 ? ['Sesión corta', 'Menos de 45 min puede indicar poco volumen o descansos demasiado cortos. Verifica que completaste todas las series.']
+        : elapsed <= 80 ? ['Tiempo óptimo', 'De 45 a 80 min es el rango ideal: el cortisol se mantiene bajo y la síntesis proteica es máxima. ¡Bien hecho!']
+        : elapsed <= 95 ? ['Sesión un poco larga', 'Intenta reducir los descansos de aislamiento a 45–60 s. En los compuestos mantén 2–3 min.']
+        : ['Sesión demasiado larga', 'Más de 95 min eleva el cortisol y compromete la síntesis proteica. Reduce el descanso entre ejercicios de aislamiento o elimina 1 o 2 ejercicios de apoyo.'];
 
       let weightRecs = '';
       const exs = d.exercises || [];
@@ -12313,30 +12447,23 @@ function _getPrevIdxFrom(d, fromIdx) {
           //   sin 1RM (Jimena) y deja de etiquetar como compuestos los aislamientos con 1RM
           //   de Braulio (Pushdown/Ext OH/Curls), que ahora muestran su nota de aislamiento.
           const isCompound = _isCompound(ex);
-          const incNote = isCompound ? '' : '<div style="font-size:10px;color:#f59e0b;margin-top:2px;">⚠ Aislamiento — mantén reps en ' + ex.reps + '</div>';
-          weightRecs += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);">
-      <div style="font-size:13px;">${resolveEx(ex).name.replace('▸ CORE: ', '')}</div>
-      <div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:#22c55e;">⬆️ +2.5 kg → ${Math.round((lastSet.weight + 2.5) * 2) / 2} kg</div><div style="font-size:11px;color:var(--t3);">Doble progresión lograda</div>${incNote}</div></div>`; // CAMBIO P1-FIX: name desde catálogo
+          // CAMBIO v25 (rediseño paso 7a): el peso que sigue, en número; la regla va una sola vez, al final de la tarjeta.
+          weightRecs += `<li class="fin-fila"><div class="fin-ex">${_escHtml(_nombreEx(ex))}${isCompound ? '' : `<div class="tarj-dato">Aislamiento: mantén las reps en ${_fmtReps(ex.reps)}</div>`}</div>
+            <div class="fin-dato"><div class="fin-num">${Math.round((lastSet.weight + 2.5) * 2) / 2}\u00a0kg</div><div class="tarj-nota">+2.5\u00a0kg</div></div></li>`;
         }
       });
 
-      let bH = `<div style="margin-bottom:4px;font-size:11px;color:var(--t3);letter-spacing:1px;">${d.num} — ${d.name.toUpperCase()}</div>`;
-
-      bH += `<div class="nutr-block" style="border-color:${timeColor}44;margin-bottom:12px;">
-    <div style="font-size:24px;margin-bottom:6px;">⏱</div>
-    <div style="font-size:15px;font-weight:700;color:${timeColor};margin-bottom:6px;">${timeMsg}</div>
-    <div style="font-size:13px;color:var(--t2);line-height:1.6;">${timeTip}</div>
-  </div>`;
-
-      if (weightRecs) {
-        bH += `<div class="nutr-block" style="margin-bottom:12px;">
-    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#22c55e;margin-bottom:12px;">⬆️ INCREMENTOS SUGERIDOS PRÓXIMA SESIÓN</div>
-    ${weightRecs}
-    <div style="font-size:11px;color:var(--t3);margin-top:10px;">Regla: si llegaste al tope del rango en TODAS las series → sube 2.5 kg la próxima vez.</div>
-  </div>`;
-      }
-
-      document.getElementById('nutr-body').innerHTML = bH;
+      document.getElementById('nutr-body').innerHTML = `<p class="ana-dia"><span class="day-disc day-disc-md" style="--day:${d.color}" aria-hidden="true">${d.id}</span>${_escHtml(d.name)}</p>
+        <section class="card-lg tarj">
+          <h2 class="tarj-etq">Duración</h2>
+          <p class="tarj-tit">${timeMsg}, ${elapsed}\u00a0min</p>
+          <p class="tarj-txt">${timeTip}</p>
+        </section>
+        ${weightRecs ? `<section class="card-lg tarj">
+          <h2 class="tarj-etq">Incrementos sugeridos para la próxima sesión</h2>
+          <ul class="fin-lista">${weightRecs}</ul>
+          <p class="tarj-dato">Doble progresión: si llegaste al tope del rango en todas las series, sube 2.5 kg la próxima vez.</p>
+        </section>` : ''}`;
       showScreen('nutrition');
     }
 
