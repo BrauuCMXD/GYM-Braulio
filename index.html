@@ -17,7 +17,6 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>Gym Braulio</title>
-  <!-- BUILD: 2026-04-01-19:15 -->
   <style>
     * {
       box-sizing: border-box;
@@ -41,16 +40,15 @@
       --t2: #b8b8b8;
       --t3: #8c8c8c;
       --danger: #f87171;
+      --danger-on: #000000; /* CAMBIO v27: letra sobre un relleno de --danger */
       --velo: rgba(0, 0, 0, .7); /* CAMBIO v24: lo que tapa la pantalla detrás de un diálogo o una hoja (.capa) */
       --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
       --font-num: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
-      /* CAMBIO v16: acento rosa en oscuro (texto, relleno, letra sobre relleno, rgb y tinte) */
+      /* CAMBIO v16: acento rosa en oscuro (texto, relleno, letra sobre relleno y tinte) */
       --acc: #fb7185;
       --acc-fill: #f43f5e;
       --acc-on: #000000;
-      --acc-rgb: 244,63,94;
       --acc-tint: rgba(244,63,94,.16);
-      --acc-bg: rgba(244,63,94,.16);
       /* FIX: variable de escala de texto; se actualiza vía setFontSize() */
       --fs-zoom: 1;
     }
@@ -658,7 +656,7 @@
     }
 
     /* CAMBIO v24 (rediseño paso 6): diálogos y hojas. .capa cubre la pantalla (el JS la muestra con display flex); adentro, un
-       .dialogo al centro o, con .capa-abajo, una .hoja pegada abajo. Los usan los tres de Config y el menú de cardio (v25). */
+       .dialogo al centro o, con .capa-abajo, una .hoja pegada abajo. Los usan los tres de Config, el menú de cardio (v25), showConfirm y la hoja de edición (v27). */
     .capa {
       display: none;
       position: fixed;
@@ -697,6 +695,8 @@
     .dlg-ico {
       flex-shrink: 0;
       color: var(--acc);
+      font-size: 28px; /* CAMBIO v27: el emoji de los que celebran mide lo mismo que el ícono */
+      line-height: 1;
     }
 
     .dlg-ico > svg {
@@ -743,6 +743,32 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    /* CAMBIO v27 (rediseño paso 7c): en un diálogo los dos botones miden lo mismo. */
+    .dlg-btns .btn-sec {
+      min-height: 52px;
+      border-radius: 14px;
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    /* CAMBIO v27: el de showConfirm va encima de todos y su texto trae saltos de línea. .dlg-peligro: su botón borra, descarta o cancela el entreno. */
+    #confirm-modal {
+      z-index: 960;
+    }
+
+    #confirm-body {
+      white-space: pre-line;
+    }
+
+    .dlg-peligro .dlg-ico {
+      color: var(--danger);
+    }
+
+    .dlg-peligro .btn-pri {
+      background: var(--danger);
+      color: var(--danger-on);
     }
 
     .hoja {
@@ -1690,11 +1716,13 @@
       -webkit-appearance: none;
     }
 
-    .st-input::placeholder {
+    .st-input::placeholder,
+    .ees-nota::placeholder {
       color: var(--t3);
     }
 
-    .st-input:focus {
+    .st-input:focus,
+    .ees-nota:focus {
       border-color: var(--acc);
       box-shadow: 0 0 0 1px var(--acc);
     }
@@ -2760,8 +2788,267 @@
     .btn-pri:not([aria-disabled="true"]):not(:disabled):active,
     .btn-sec:not(:disabled):active,
     .sem-dia:not(:disabled):active,
-    .hist-fila:active {
+    .hist-fila:active,
+    button.ees-op:active {
       transform: scale(0.97);
+    }
+
+    /* CAMBIO v27 (rediseño paso 7c): hoja de edición del ejercicio: equipo, nota y cambio de ejercicio. Se abre a media serie, así que el
+       equipo va primero; con el teclado abierto, la hoja se apoya en él (_hojaSobreTeclado). */
+    #exercise-edit-sheet {
+      z-index: 700;
+    }
+
+    .ees-cab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 4px 8px 16px;
+    }
+
+    .ees-cab .dlg-tit {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ees-cuerpo {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-top: 12px;
+    }
+
+    .ees-sec {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ees-sec > div:empty {
+      display: none;
+    }
+
+    .ees-tit {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    .ees-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Un equipo o un ejercicio para elegir. .actual: el que está en uso. .ees-op-fuera: ya está en otro lugar del día. */
+    .ees-op {
+      width: 100%;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--s2);
+      border: none;
+      border-radius: 12px;
+      text-align: left;
+    }
+
+    .ees-op.actual {
+      box-shadow: inset 0 0 0 2px var(--acc);
+    }
+
+    .ees-op > svg {
+      flex-shrink: 0;
+      color: var(--acc);
+    }
+
+    .ees-op-txt {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ees-op-nom {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    .ees-op-fuera,
+    .ees-op-fuera .tarj-dato {
+      color: var(--t3);
+    }
+
+    .ees-op .dlg-mas {
+      flex-shrink: 0;
+      align-self: center;
+      margin: -6px -8px -6px 0;
+    }
+
+    .ees-op > .forma-chev {
+      color: var(--t3);
+    }
+
+    .ees-op[aria-expanded="true"] > .forma-chev {
+      transform: rotate(90deg);
+    }
+
+    /* Ejercicio abierto: debajo de su botón, la nota del coach y los cambios, en la misma tarjeta. */
+    .ees-abierta {
+      background: var(--s2);
+      border-radius: 12px;
+      scroll-margin: 12px;
+    }
+
+    .ees-mas {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 14px 14px;
+    }
+
+    .ees-cambios {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .ees-cambios button {
+      padding: 0 8px;
+    }
+
+    .ees-cambios .btn-sec {
+      background: var(--s1);
+    }
+
+    /* Los dos juntos, del mismo tamaño de letra: «En mi rutina» cabe en un renglón a 320 px con letra grande. */
+    .ees-cambios .btn-sec + .btn-pri {
+      padding: 0 4px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    /* Renglón con ícono: nivel recomendado, deload y con quién va en superset. */
+    .ees-aviso {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ees-aviso svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--t3);
+    }
+
+    /* Crece con la nota donde el navegador lo permite; si no, se desplaza por dentro. */
+    .ees-nota {
+      display: block;
+      width: 100%;
+      min-height: 82px;
+      max-height: 162px;
+      padding: 10px 12px;
+      background: var(--s2);
+      border: 1px solid var(--bdin);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t1);
+      outline: none;
+      resize: none;
+      field-sizing: content;
+      -webkit-appearance: none;
+    }
+
+    /* Con el teclado abierto: la hoja usa todo lo que queda libre y la nota, hasta 4 renglones, para que quepa con «Guardar». El margen
+       de «Guardar» hace que, al ponerlo a la vista, también se vea la nota. */
+    .con-teclado .hoja {
+      max-height: 100%;
+    }
+
+    .con-teclado .ees-nota {
+      max-height: 102px;
+    }
+
+    #ees-note-save {
+      scroll-margin: 142px 0 12px;
+    }
+
+    /* CAMBIO v27: aviso breve (_showSwapToast), con los colores del tema al revés. Arriba de todo, para no tapar el nombre del ejercicio
+       (es lo que acaba de cambiar) ni la hoja de edición. .toast-riesgo: lo elegido es riesgoso para el perfil. */
+    .toast {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      z-index: 1100;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      max-width: 398px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      background: var(--t1);
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+
+    .toast > svg {
+      flex-shrink: 0;
+    }
+
+    .toast-riesgo {
+      background: var(--danger);
+      color: var(--danger-on);
+    }
+
+    /* CAMBIO v27: recordatorio de agua (startWaterReminder lo enseña 90 s). Va debajo del encabezado del entreno: no tapa ‹ ni «Saltar». */
+    .agua {
+      display: none;
+      position: fixed;
+      top: 104px;
+      left: 16px;
+      right: 16px;
+      z-index: 50;
+      align-items: center;
+      gap: 10px;
+      max-width: 398px;
+      margin: 0 auto;
+      padding: 8px 8px 8px 14px;
+      background: var(--s1);
+      border: 1px solid var(--bdin);
+      border-radius: 14px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    .agua [data-icon] {
+      flex-shrink: 0;
+      color: var(--acc);
+    }
+
+    .agua-txt {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .agua .btn-sec {
+      flex-shrink: 0;
+      width: auto;
+      padding: 0 16px;
     }
 
     /* CAMBIO v25 (rediseño paso 7a): menú de cardio (.capa y .hoja; el JS le pone .show) y su timer. */
@@ -3608,7 +3895,8 @@
       .cfg-arrow,
       .cfg-seg button,
       .cfg-toggle-track,
-      .cfg-toggle-track::after {
+      .cfg-toggle-track::after,
+      .toast {
         transition: none;
       }
     }
@@ -3617,19 +3905,20 @@
 
 <body>
 
-  <!-- CUSTOM CONFIRM MODAL (iOS PWA compatible) -->
-  <div id="confirm-modal"
-    style="display:none;position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.88);flex-direction:column;align-items:center;justify-content:center;padding:24px;">
-    <div
-      style="background:var(--s1);border-radius:18px;width:100%;max-width:340px;padding:28px 24px;text-align:center;">
-      <div id="confirm-icon" style="font-size:36px;margin-bottom:12px;">⚠️</div>
-      <div id="confirm-title" style="font-size:18px;font-weight:800;margin-bottom:8px;"></div>
-      <div id="confirm-body" style="font-size:14px;color:var(--t2);margin-bottom:24px;line-height:1.5;"></div>
-      <button id="confirm-ok"
-        style="width:100%;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;color:#fff;background:#ef4444;margin-bottom:10px;"
-        onclick="confirmOK()"></button>
-      <button onclick="confirmClose()"
-        style="width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;font-size:15px;font-weight:600;color:var(--t1);">Cancelar</button>
+  <!-- DIÁLOGO DE CONFIRMAR — el de toda la app (showConfirm); alert y confirm nativos no van en la PWA.
+       CAMBIO v27 (rediseño paso 7c): con las clases del sistema; el ícono y el rojo los decide showConfirm. El display va en línea desde
+       el inicio porque la prueba de entrenos (flujo.mjs) lo lee ahí para saber si está abierto. -->
+  <div id="confirm-modal" class="capa" style="display:none" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <div class="dialogo">
+      <div class="dlg-cab">
+        <span id="confirm-icon" class="dlg-ico" aria-hidden="true"></span>
+        <h2 id="confirm-title" class="dlg-tit"></h2>
+      </div>
+      <div id="confirm-body" class="dlg-txt"></div>
+      <div class="dlg-btns">
+        <button id="confirm-ok" class="btn-pri" onclick="confirmOK()"></button>
+        <button class="btn-sec" onclick="confirmClose()">Cancelar</button>
+      </div>
     </div>
   </div>
 
@@ -3799,70 +4088,46 @@
   </div>
 
 
-  <!-- EXERCISE EDIT SHEET — CAMBIO P3A-1: sheet unificado para editar ejercicio durante entreno. -->
-  <!--   Reemplaza al antiguo note-edit-sheet. Contiene 3 secciones:                              -->
-  <!--     1. 📝 Nota personal (funcional, iteración 3A)                                          -->
-  <!--     2. 🔄 Cambiar ejercicio (activa — Prompt 3B.2)                                      -->
-  <!--     3. ⚙️ Cambiar equipo (activa — Prompt 4.2)                                            -->
-  <div id="exercise-edit-sheet"
-    style="display:none;position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.88);flex-direction:column;align-items:center;justify-content:flex-end;"
+  <!-- HOJA DE EDICIÓN del ejercicio (openExerciseEditSheet): equipo, nota y cambio de ejercicio, en ese orden. En calentamiento y
+       enfriamiento solo sale la nota. CAMBIO v27 (rediseño paso 7c): hoja del sistema; se cierra con ✕ o tocando fuera, como siempre. -->
+  <div id="exercise-edit-sheet" class="capa capa-abajo" role="dialog" aria-modal="true" aria-labelledby="ees-exname"
     onclick="if(event.target===this)closeExerciseEditSheet()">
-    <div
-      style="background:var(--s1);border-radius:20px 20px 0 0;width:100%;max-width:430px;display:flex;flex-direction:column;max-height:88vh;">
-      <!-- Header con nombre del ejercicio + cerrar -->
-      <div style="background:#f59e0b;border-radius:20px 20px 0 0;padding:14px 16px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#fff;opacity:0.8;margin-bottom:2px;">EDITAR EJERCICIO</div>
-          <div id="ees-exname" style="font-size:15px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
-        </div>
-        <button onclick="closeExerciseEditSheet()"
-          style="background:rgba(255,255,255,.22);border:none;border-radius:8px;width:32px;height:32px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;line-height:1;">×</button>
+    <div class="hoja">
+      <div class="hoja-cab ees-cab">
+        <h2 id="ees-exname" class="dlg-tit"></h2>
+        <button class="ic-btn" onclick="closeExerciseEditSheet()" aria-label="Cerrar"><span data-icon="salir" data-px="22"></span></button>
       </div>
-      <!-- Body scrollable -->
-      <div style="padding:16px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;">
-
-        <!-- ═══ CAMBIO P4.3: ORDEN NUEVO → 1.Equipo · 2.Notas · 3.Cambiar ejercicio ═══ -->
-
-        <!-- SECCIÓN 1: ⚙️ Cambiar equipo (P4.2 UI · P4.3 reordenada arriba + diseño limpio) -->
-        <!--   Render dinámico por renderEquipmentSectionInSheet(). Oculta entera si <2         -->
-        <!--   variantes seguras o en warmup/cooldown/_activation:"auto".                       -->
-        <div id="ees-equipment-section" style="display:none;margin-bottom:18px;">
-          <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--t2);margin-bottom:10px;">⚙️ CAMBIAR EQUIPO</div>
-          <div id="ees-equipment-list"></div>
-          <div id="ees-equipment-footer" style="margin-top:8px;font-size:10px;color:var(--t3);text-align:center;"></div>
-        </div>
-
-        <!-- SECCIÓN 2: 📝 Nota personal -->
-        <div style="margin-bottom:14px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--t2);">📝 NOTA PERSONAL</div>
-            <span style="font-size:10px;color:var(--t3);">privada</span>
+      <div class="hoja-cuerpo ees-cuerpo">
+        <!-- Equipo: renderEquipmentSectionInSheet. No sale con menos de 2 opciones. -->
+        <section id="ees-equipment-section" class="ees-sec">
+          <h3 class="ees-tit">Equipo</h3>
+          <div id="ees-equipment-list" class="ees-lista"></div>
+        </section>
+        <!-- Nota personal; sin nota guardada trae el consejo del coach. «Borrar nota» solo sale si hay una guardada. -->
+        <section class="ees-sec">
+          <div class="tarj-fila">
+            <h3 id="ees-nota-tit" class="ees-tit">Nota</h3>
+            <span class="tarj-nota">Privada</span>
           </div>
-          <textarea id="ees-note-input" placeholder="Agrega un recordatorio..."
-            style="width:100%;min-height:60px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--t1);outline:none;-webkit-appearance:none;font-family:inherit;line-height:1.4;resize:vertical;box-sizing:border-box;"></textarea>
-          <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
-            <button onclick="saveExerciseEditNote()"
-              style="background:#f59e0b;border:none;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;">Guardar</button>
-            <button id="ees-note-delete" onclick="deleteExerciseEditNote()"
-              style="display:none;background:transparent;border:none;font-size:11px;color:#ef4444;cursor:pointer;padding:6px 8px;">🗑 Borrar</button>
-          </div>
-        </div>
-
-        <!-- Separador -->
-        <div style="height:1px;background:var(--bd);margin:6px 0 16px;"></div>
-
-        <!-- SECCIÓN 3: 🔄 Cambiar ejercicio (swaps) -->
-        <div id="ees-swap-section" style="margin-bottom:16px;">
-          <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:var(--t2);margin-bottom:8px;">🔄 CAMBIAR EJERCICIO</div>
-          <div id="ees-swap-banner" style="display:none;margin-bottom:10px;"></div>
-          <div id="ees-swap-warn" style="display:none;margin-bottom:10px;"></div>
-          <div id="ees-swap-ss-note" style="display:none;margin-bottom:10px;"></div>
-          <div id="ees-swap-list"></div>
-          <div id="ees-swap-footer" style="margin-top:10px;font-size:10px;color:var(--t3);text-align:center;"></div>
-        </div>
+          <textarea id="ees-note-input" class="ees-nota" placeholder="Agrega un recordatorio" aria-labelledby="ees-nota-tit"></textarea>
+          <button id="ees-note-save" class="btn-pri" onclick="saveExerciseEditNote()">Guardar</button>
+          <button id="ees-note-delete" class="btn-sec btn-peligro" onclick="deleteExerciseEditNote()"><span data-icon="borrar" data-px="20"></span>Borrar nota</button>
+        </section>
+        <!-- Cambiar ejercicio: renderSwapSectionInSheet -->
+        <section id="ees-swap-section" class="ees-sec">
+          <h3 class="ees-tit">Cambiar ejercicio</h3>
+          <div id="ees-swap-banner"></div><!-- el cambio activo, con «Deshacer» -->
+          <div id="ees-swap-warn"></div><!-- en deload -->
+          <div id="ees-swap-ss-note"></div><!-- si va en superset o biserie -->
+          <div id="ees-swap-list" class="ees-lista"></div>
+          <div id="ees-swap-footer" class="tarj-nota"></div><!-- cuántas faltan en el catálogo -->
+        </section>
       </div>
     </div>
   </div>
+
+  <!-- Aviso breve de que se aplicó un cambio de equipo o de ejercicio (_showSwapToast). CAMBIO v27: fuera de la pantalla del entreno. -->
+  <div id="swap-toast" class="toast" role="status"></div>
 
   <!-- HOME — CAMBIO v23 (rediseño paso 5): lo llena renderHome. -->
   <div id="screen-home" class="screen active">
@@ -4020,7 +4285,6 @@
       <!-- CAMBIO v18: series, reps y descanso en 3 cifras (las pinta renderWorkout; vacío en superset) -->
       <div id="wo-meta" class="cifras"></div>
       <!-- CAMBIO: Chip toggle Barra Libre ↔ Smith (solo visible en ejercicios con barra) -->
-      <div id="wo-bar-toggle" style="display:none;margin-bottom:8px;"></div>
       <!-- CAMBIO v17 (rediseño paso 2a): la tarjeta de fase, la tabla de series, los discos y el timer suben
            arriba de los músculos, la nota y «Forma y errores». Mismos ids y handlers. -->
       <!-- TARJETA DE FASE (la llena renderWorkout; estilos en .card-sm y .fase) -->
@@ -4057,13 +4321,11 @@
         <summary><span data-icon="forma" data-px="18"></span>Forma y errores<span class="forma-chev" data-icon="siguiente" data-px="18"></span></summary>
         <div id="wo-form-acc" class="forma-cont"></div>
       </details>
-      <!-- Water reminder -->
-      <!-- CAMBIO v18: baja de 60 a 100 px para no tapar ‹ ni «Saltar» del encabezado nuevo, que es más alto -->
-      <div id="water-reminder"
-        style="display:none;position:fixed;top:100px;left:50%;transform:translateX(-50%);background:#0ea5e9;color:#fff;padding:14px 20px;border-radius:14px;font-size:14px;font-weight:700;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.5);text-align:center;max-width:300px;">
-        💧 Toma agua — mantente hidratado
-        <button onclick="document.getElementById('water-reminder').style.display='none'"
-          style="display:block;margin:10px auto 0;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 24px;font-size:13px;font-weight:700;color:#fff;font-family:inherit;cursor:pointer;">OK</button>
+      <!-- Recordatorio de agua (startWaterReminder). CAMBIO v27: tarjeta del sistema -->
+      <div id="water-reminder" class="agua" role="status">
+        <span data-icon="agua" data-px="22"></span>
+        <span class="agua-txt">Toma agua y mantente hidratado</span>
+        <button class="btn-sec" onclick="document.getElementById('water-reminder').style.display='none'">Listo</button>
       </div>
     </div>
     <!-- CAMBIO 2026-04-29 G3: cuenta regresiva 3-2-1-¡Ya!, encima de todo, para ponerse en posición antes de un timer (hoy, la
@@ -4072,11 +4334,6 @@
       <div class="cuenta-tit">Prepárate</div>
       <div id="countdown-num" class="cuenta-num">3</div>
     </div>
-    <!-- CAMBIO P3B.2-TOAST: toast inline arriba para feedback de swap aplicado.
-         Necesario porque en warmup/cooldown el nombre del main no se ve, y al aplicar un
-         swap visualmente "no pasa nada" hasta entrar al workout. _showSwapToast(msg) lo
-         muestra 3s y oculta solo. Reutilizable para otros casos futuros (e.g. switch). -->
-    <div id="swap-toast" style="display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:1100;background:rgba(34,197,94,.95);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center;line-height:1.35;pointer-events:none;transition:opacity .25s,transform .25s;"></div>
     <!-- CAMBIO: Contenedor sticky arriba de la bottom-nav.
          Contiene el banner de descanso y el botón SIGUIENTE EJERCICIO, que siempre quedan visibles
          sin importar dónde esté el scroll. Si ambos están ocultos, se oculta el contenedor completo
@@ -5020,9 +5277,9 @@
       const cat = EX_CATALOG[ref];
       return _riskLabelFor(cat.variants.find(v => v.default) || cat.variants[0]);
     }
-    // CAMBIO v14: "riesgoso por escoliosis" para el toast (minúscula inicial tras el guion).
+    // CAMBIO v14: "riesgoso por escoliosis" para el toast. CAMBIO v27: sin ⚠️; el aviso trae su ícono.
     function _riskToastText(name, label) {
-      return '⚠️ ' + name + ' — ' + label.charAt(0).toLowerCase() + label.slice(1);
+      return name + ': ' + label.charAt(0).toLowerCase() + label.slice(1);
     }
 
     // FIX Lote 7.2 (filtro de swaps por conditions): ¿el ref destino tiene al menos
@@ -5537,7 +5794,7 @@
     //   en EX_CATALOG. Los IDs cortos ('1-1', 'wu-1-N', 'cd-1-N') NO cambian — son las
     //   keys estables de ORM_DATA, notas, historial. Activaciones dinámicas usan
     //   _activation:'auto' como placeholder (resolución real en Prompt 2).
-    let DAYS = [{"id":1,"num":"DÍA 1","name":"Empuje A","emoji":"💪","focus":"Pecho · Hombros · Tríceps","label":"EMPUJE A","color":"#f43f5e","dayType":"push","warmup":[{"_ref":"bicicleta-eliptica"},{"_ref":"circulos-brazos-progresivos"},{"_ref":"rotacion-externa-de-hombro"},{"_ref":"y-t-w-en-banco-inclinado"},{"_ref":"lagartijas-con-pausa"},{"_activation":"auto","id":"wu-1-6"}],"exercises":[{"_ref":"press-banca-barra","id":"1-1","sets":4,"reps":"6-8","rest":180},{"_ref":"press-inclinado-mancuernas","id":"1-2","sets":3,"reps":"10-12","rest":90},{"_ref":"aperturas-cable","id":"1-3","sets":3,"reps":"12-15","rest":75},{"_ref":"press-hombros-maquina","id":"1-4","sets":3,"reps":"10-12","rest":90},{"_ref":"elevaciones-laterales-mancuernas","id":"1-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"1-6","internal":15,"between":60,"type":"superset"}},{"_ref":"pushdown-triceps","id":"1-6","sets":3,"reps":"10-15","rest":60},{"_ref":"extension-triceps-oh","id":"1-7","sets":3,"reps":"10-15","rest":60,"tip":"⚡ EMPIEZA BRAZO DERECHO. Unilateral con cuerda/asa. Codo fijo al techo."}],"cooldown":[{"_ref":"estiramiento-pectoral-en-poste"},{"_ref":"estiramiento-cruzado-deltoides-posterior"},{"_ref":"estiramiento-triceps-sobre-cabeza"},{"_ref":"iso-cd-flexion-de-hombro-isometrica"},{"_ref":"gato-vaca-suave","note":"Movilidad torácica y lumbar."},{"_ref":"respiracion-diafragmatica","note":"2 min. Inhala 4s, aguanta 4s, exhala 6s. Activa el sistema parasimpático."}],"cardio":null},{"id":2,"num":"DÍA 2","name":"Jalón A","emoji":"🏋️","focus":"Espalda Ancho · Bíceps","label":"JALÓN A","color":"#3b82f6","dayType":"pull","warmup":[{"_ref":"remo-ligero-activacion-escapular"},{"_ref":"iso-aperturas-con-banda"},{"_ref":"rotaciones-torso"},{"_ref":"pallof-press-isometrico-cable"},{"_activation":"auto","id":"wu-2-5"}],"exercises":[{"_ref":"jalon-pecho-ancho","id":"2-1","sets":4,"reps":"8-10","rest":150},{"_ref":"remo-polea-neutro","id":"2-2","sets":3,"reps":"10-12","rest":90},{"_ref":"jalon-pecho-supino","id":"2-3","sets":3,"reps":"10-12","rest":90},{"_ref":"remo-mancuerna-1brazo","id":"2-4","sets":3,"reps":"10-12","rest":75,"tip":"⚡ EMPIEZA LADO DERECHO SIEMPRE. Jala hacia la cadera, no al hombro."},{"_ref":"jalon-cara-cuerda","id":"2-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"2-10","internal":15,"between":60,"type":"superset"}},{"_ref":"curl-predicador","id":"2-10","sets":3,"reps":"10-15","rest":75,"cue":"Codos fijos sobre el cojín. Sube controlado, pausa 1s, excéntrica 2-3s."},{"_ref":"bayesian-curl","id":"2-6","sets":3,"reps":"10-12","rest":75,"tip":"⚡ EMPIEZA BRAZO DERECHO SIEMPRE. Brazo completamente extendido atrás."},{"_ref":"curl-barra","id":"2-7","sets":3,"reps":"10-15","rest":75},{"_ref":"curl-martillo","id":"2-8","sets":2,"reps":"12-15","rest":15,"superset":{"with":"2-9","internal":15,"between":60,"type":"superset"},"tip":"💡 SUPERSET: al terminar ve directo al Curl Invertido sin descanso."},{"_ref":"curl-invertido","id":"2-9","sets":2,"reps":"12-15","rest":60}],"cooldown":[{"_ref":"estiramiento-dorsal-en-polea"},{"_ref":"estiramiento-biceps-pared","note":"Brazo extendido en pared, rota el cuerpo hacia afuera."},{"_ref":"iso-cd-flexion-codo-isometrica","note":"3×30s. Empuja hacia arriba contra la parte inferior de una mesa con el antebrazo. Fortalece tendón distal del bíceps."},{"_ref":"postura-del-nino"},{"_ref":"rotaciones-cuello-suaves","note":"Lento y controlado. Sin forzar el rango."}],"cardio":"_shared"},{"id":3,"num":"DÍA 3","name":"Piernas A","emoji":"🦵","focus":"Cuádriceps · Isquios · Gemelos","label":"PIERNAS A","color":"#22c55e","dayType":"legs","warmup":[{"_ref":"bicicleta-estatica"},{"_ref":"mckenzie-press-up"},{"_ref":"pallof-press-isometrico-cable"},{"_ref":"balanceo-piernas-adelante-atras"},{"_ref":"circulos-cadera"},{"_ref":"iso-sentadilla-pared"},{"_ref":"iso-extension-terminal-rodilla"},{"_ref":"puente-gluteo-con-pausa"},{"_activation":"auto","id":"wu-3-9"}],"exercises":[{"_ref":"hack-squat","id":"3-1","sets":4,"reps":"6-8","rest":180,"tip":"💡 Adaptación permanente por escoliosis — no sugerir volver a sentadilla libre. Espalda pegada al respaldo, pies centrados en la plataforma."},{"_ref":"prensa-piernas","id":"3-2","sets":3,"reps":"10-12","rest":120},{"_ref":"extension-cuadriceps","id":"3-3","sets":3,"reps":"12-15","rest":75},{"_ref":"abduccion-cadera","id":"3-4","sets":3,"reps":"15-20","rest":15,"superset":{"with":"3-7","internal":15,"between":60,"type":"superset"}},{"_ref":"rdl-plataforma","id":"3-5","sets":3,"reps":"8-10","rest":120,"tip":"💡 Plataforma con discos — carga progresiva real (127 kg 1RM). Rodillas semi-flexionadas fijas. Sube cuando sientas estiramiento en isquios."},{"_ref":"curl-isquios-sentado","id":"3-6","sets":3,"reps":"10-12","rest":75},{"_ref":"elevacion-talones-pie","id":"3-7","sets":4,"reps":"12-15","rest":60},{"_ref":"plancha-frontal","id":"3-8","sets":3,"reps":"45-60s","rest":0,"superset":{"with":"3-9","internal":0,"between":45,"type":"biserie"}},{"_ref":"toes-to-bar","id":"3-9","sets":3,"reps":"8-12","rest":45,"cue":"Colgado, piernas juntas a la barra. Sin kipping. Excéntrica controlada."}],"cooldown":[{"_ref":"estiramiento-cuadriceps-de-pie","note":"Mantén la rodilla alineada."},{"_ref":"estiramiento-isquios"},{"_ref":"iso-cd-isometrico-rodilla-pared","note":"3×45s. Empuja la pared con el pie (extensión). Fortalece el tendón rotuliano."},{"_ref":"postura-paloma","note":"45 segundos por lado."},{"_ref":"estiramiento-gemelo-pared","note":"Pie trasero con talón en suelo."},{"_ref":"respiracion-profunda","note":"90 seg. Recuperación del sistema nervioso."}],"cardio":null},{"id":4,"num":"DÍA 4","name":"Empuje B","emoji":"💪","focus":"Hombros · Pecho · Tríceps","label":"EMPUJE B","color":"#f97316","dayType":"push","warmup":[{"name":"Remo Polea Muy Ligero","type":"activation","val":"15","note":"Al 20% de tu peso de Press Hombros. Activa antagonistas.","activationFor":"4-1","activationPct":20,"img":"row","muscles":"Escápula · Antagonistas","form":["Peso mínimo — 20-30% del trabajo","Enfoca en sentir la escápula retraerse al final","Espalda erguida, sin inclinar el torso","Activa los antagonistas del pecho antes de presionar"],"errors":["Inclinar el torso — pierde el foco en la activación escapular","Usar el peso de calentamiento como si fuera un set real"]},{"_ref":"iso-aperturas-con-banda"},{"_ref":"rotacion-externa-de-hombro"},{"_ref":"jalon-cara-banda"},{"_ref":"y-t-w-en-banco-inclinado"},{"_activation":"auto","id":"wu-4-6"}],"exercises":[{"_ref":"press-hombros-maquina","id":"4-1","sets":4,"reps":"6-8","rest":180,"tip":"💡 Ejercicio principal del día. Sin arquear lumbar. No bloquear codos."},{"_ref":"press-inclinado-maquina","id":"4-2","sets":3,"reps":"10-12","rest":90},{"_ref":"press-banca-cerrado","id":"4-3","sets":3,"reps":"10-12","rest":90},{"_ref":"elevaciones-laterales-cable","id":"4-4","sets":4,"reps":"15-20","rest":15,"superset":{"with":"4-6","internal":15,"between":60,"type":"superset"}},{"_ref":"press-plano-mancuernas","id":"4-6","sets":3,"reps":"10-12","rest":90},{"_ref":"aperturas-inversas-cable","id":"4-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"4-7","internal":15,"between":60,"type":"superset"}},{"_ref":"extension-triceps-oh","id":"4-7","sets":3,"reps":"10-15","rest":60,"tip":"⚡ EMPIEZA BRAZO DERECHO. Unilateral con cuerda/asa. Codo fijo al techo."}],"cooldown":[{"_ref":"estiramiento-cruzado-deltoides-posterior"},{"_ref":"estiramiento-pectoral-en-poste"},{"_ref":"iso-cd-flexion-de-hombro-isometrica"},{"_ref":"enhebrar-aguja","note":"Rotación torácica en cuadrupedia."},{"_ref":"estiramiento-triceps-sobre-cabeza"}],"cardio":"_shared"},{"id":5,"num":"DÍA 5","name":"Jalón B","emoji":"🏋️","focus":"Espalda Grosor · Bíceps · Trampas","label":"JALÓN B","color":"#a855f7","dayType":"pull","warmup":[{"_ref":"remo-suave-maquina"},{"_ref":"iso-aperturas-con-banda"},{"_ref":"mckenzie-press-up"},{"_ref":"pallof-press-isometrico-cable"},{"_ref":"rotacion-externa-de-hombro"},{"_activation":"auto","id":"wu-5-6"}],"exercises":[{"_ref":"remo-chest-supported","id":"5-1","sets":4,"reps":"6-8","rest":180,"tip":"💡 Adaptación permanente por escoliosis — no sugerir volver al Smith. El 1RM 84 kg es referencia del Smith — registrar 1RM real en la 1ª sesión."},{"_ref":"remo-cable-ancho","id":"5-2","sets":3,"reps":"10-12","rest":90},{"_ref":"jalon-pecho-neutro","id":"5-3","sets":3,"reps":"10-12","rest":90},{"_ref":"extension-espalda","id":"5-4","sets":3,"reps":"15","rest":75},{"_ref":"encogimientos-mancuernas","id":"5-5","sets":3,"reps":"12-15","rest":60},{"_ref":"bayesian-curl","id":"5-6","sets":3,"reps":"10-12","rest":75,"tip":"⚡ EMPIEZA BRAZO DERECHO SIEMPRE. Máximo estiramiento con brazo atrás."},{"_ref":"curl-invertido","id":"5-7","sets":3,"reps":"12-20","rest":60},{"_ref":"caminata-granjero","id":"5-8","sets":3,"reps":"40s","rest":90,"timeAndWeight":true},{"_ref":"plancha-lateral","id":"5-9","sets":3,"reps":"30-40s","rest":45,"sides":2,"cue":"Codo bajo hombro. Cadera arriba, línea recta. 30-40s por lado."}],"cooldown":[{"_ref":"estiramiento-dorsal-en-polea"},{"_ref":"estiramiento-romboides-abrazo","note":"Abraza el torso como si te abrochases el cinturón de la espalda."},{"_ref":"iso-cd-isometrico-biceps","note":"3×30s. Antebrazo debajo de una mesa, empuja hacia arriba. Fortalece tendón distal."},{"_ref":"cobra-perro-arriba","note":"Abre el pecho y estira los flexores de cadera."},{"_ref":"postura-del-nino"}],"cardio":null},{"id":6,"num":"DÍA 6","name":"Piernas B","emoji":"🦵","focus":"Cadena Posterior · Glúteos · Core","label":"PIERNAS B","color":"#06b6d4","dayType":"legs","warmup":[{"_ref":"bicicleta-estatica"},{"_ref":"puente-gluteo-con-pausa"},{"_ref":"caminata-lateral-banda"},{"_ref":"pallof-press-isometrico-cable"},{"_ref":"bisagra-cadera-palo"},{"_ref":"iso-sentadilla-pared","val":30,"sets":2,"note":"2×30s. Rodilla estable antes de cargar."},{"_activation":"auto","id":"wu-6-7"}],"exercises":[{"_ref":"hip-thrust-barra","id":"6-1","sets":4,"reps":"8-10","rest":150,"tip":"💡 Aprieta glúteos 2s arriba — NO hiperextender la lumbar. Almohadilla en caderas."},{"_ref":"rdl-plataforma","id":"6-2","sets":3,"reps":"10-12","rest":120,"tip":"💡 Mismo ejercicio que 3-5 (1RM 127 kg unificado). Plataforma con discos. Rodillas semi-flexionadas fijas."},{"_ref":"sentadilla-bulgara","id":"6-3","sets":6,"reps":"8-10","rest":60,"tip":"⚡ EMPIEZA PIERNA DERECHA. Alterna: 🦵D → 🦵I → 🦵D → 🦵I → 🦵D → 🦵I. Peso = suma de las dos mancuernas."},{"_ref":"curl-isquios-tumbado","id":"6-4","sets":3,"reps":"12-15","rest":75},{"_ref":"abduccion-cadera","id":"6-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"6-7","internal":15,"between":60,"type":"superset"}},{"_ref":"elevacion-talones-pie","id":"6-6","sets":4,"reps":"12-15","rest":60},{"_ref":"soleo-sentado","id":"6-7","sets":3,"reps":"15-20","rest":60},{"_ref":"rueda-abdominal","id":"6-8","sets":3,"reps":"12-15","rest":0,"superset":{"with":"6-9","internal":0,"between":45,"type":"biserie"},"bodyweight":true},{"_ref":"plancha-lateral","id":"6-9","sets":3,"reps":"30-40s","rest":45,"sides":2,"cue":"Codo bajo hombro. Cadera arriba, línea recta. 30-40s por lado."}],"cooldown":[{"_ref":"estiramiento-gluteo-figura-4","note":"Tumbado boca arriba, tobillo en la rodilla contraria."},{"_ref":"estiramiento-isquios","note":"Pierna extendida con banda en el pie, sin redondear la espalda. La banda permite estirar sin comprometer la postura."},{"_ref":"iso-cd-isometrico-gluteo","note":"3×40s. Glute bridge estático. Fortalece tendón proximal del isquiotibial."},{"_ref":"estiramiento-flexor-cadera-estocada","note":"Rodilla trasera en el suelo, inclínate hacia adelante."},{"_ref":"respiracion-profunda-supino","note":"2 min. Inhala por la nariz, exhala lento por la boca."}],"cardio":null}];
+    let DAYS = [{"id":1,"num":"DÍA 1","name":"Empuje A","emoji":"💪","focus":"Pecho · Hombros · Tríceps","label":"EMPUJE A","color":"#f43f5e","dayType":"push","warmup":[{"_ref":"bicicleta-eliptica"},{"_ref":"circulos-brazos-progresivos"},{"_ref":"rotacion-externa-de-hombro"},{"_ref":"y-t-w-en-banco-inclinado"},{"_ref":"lagartijas-con-pausa"},{"_activation":"auto","id":"wu-1-6"}],"exercises":[{"_ref":"press-banca-barra","id":"1-1","sets":4,"reps":"6-8","rest":180},{"_ref":"press-inclinado-mancuernas","id":"1-2","sets":3,"reps":"10-12","rest":90},{"_ref":"aperturas-cable","id":"1-3","sets":3,"reps":"12-15","rest":75},{"_ref":"press-hombros-maquina","id":"1-4","sets":3,"reps":"10-12","rest":90},{"_ref":"elevaciones-laterales-mancuernas","id":"1-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"1-6","internal":15,"between":60,"type":"superset"}},{"_ref":"pushdown-triceps","id":"1-6","sets":3,"reps":"10-15","rest":60},{"_ref":"extension-triceps-oh","id":"1-7","sets":3,"reps":"10-15","rest":60,"tip":"⚡ EMPIEZA BRAZO DERECHO. Unilateral con cuerda/asa. Codo fijo al techo."}],"cooldown":[{"_ref":"estiramiento-pectoral-en-poste"},{"_ref":"estiramiento-cruzado-deltoides-posterior"},{"_ref":"estiramiento-triceps-sobre-cabeza"},{"_ref":"iso-cd-flexion-de-hombro-isometrica"},{"_ref":"gato-vaca-suave","note":"Movilidad torácica y lumbar."},{"_ref":"respiracion-diafragmatica","note":"2 min. Inhala 4s, aguanta 4s, exhala 6s. Activa el sistema parasimpático."}],"cardio":null},{"id":2,"num":"DÍA 2","name":"Jalón A","emoji":"🏋️","focus":"Espalda Ancho · Bíceps","label":"JALÓN A","color":"#3b82f6","dayType":"pull","warmup":[{"_ref":"remo-ligero-activacion-escapular"},{"_ref":"iso-aperturas-con-banda"},{"_ref":"rotaciones-torso"},{"_ref":"pallof-press-isometrico-cable"},{"_activation":"auto","id":"wu-2-5"}],"exercises":[{"_ref":"jalon-pecho-ancho","id":"2-1","sets":4,"reps":"8-10","rest":150},{"_ref":"remo-polea-neutro","id":"2-2","sets":3,"reps":"10-12","rest":90},{"_ref":"jalon-pecho-supino","id":"2-3","sets":3,"reps":"10-12","rest":90},{"_ref":"remo-mancuerna-1brazo","id":"2-4","sets":3,"reps":"10-12","rest":75,"tip":"⚡ EMPIEZA LADO DERECHO SIEMPRE. Jala hacia la cadera, no al hombro."},{"_ref":"jalon-cara-cuerda","id":"2-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"2-10","internal":15,"between":60,"type":"superset"}},{"_ref":"curl-predicador","id":"2-10","sets":3,"reps":"10-15","rest":75,"cue":"Codos fijos sobre el cojín. Sube controlado, pausa 1s, excéntrica 2-3s."},{"_ref":"bayesian-curl","id":"2-6","sets":3,"reps":"10-12","rest":75,"tip":"⚡ EMPIEZA BRAZO DERECHO SIEMPRE. Brazo completamente extendido atrás."},{"_ref":"curl-barra","id":"2-7","sets":3,"reps":"10-15","rest":75},{"_ref":"curl-martillo","id":"2-8","sets":2,"reps":"12-15","rest":15,"superset":{"with":"2-9","internal":15,"between":60,"type":"superset"},"tip":"💡 SUPERSET: al terminar ve directo al Curl Invertido sin descanso."},{"_ref":"curl-invertido","id":"2-9","sets":2,"reps":"12-15","rest":60}],"cooldown":[{"_ref":"estiramiento-dorsal-en-polea"},{"_ref":"estiramiento-biceps-pared","note":"Brazo extendido en pared, rota el cuerpo hacia afuera."},{"_ref":"iso-cd-flexion-codo-isometrica","note":"3×30s. Empuja hacia arriba contra la parte inferior de una mesa con el antebrazo. Fortalece tendón distal del bíceps."},{"_ref":"postura-del-nino"},{"_ref":"rotaciones-cuello-suaves","note":"Lento y controlado. Sin forzar el rango."}],"cardio":"_shared"},{"id":3,"num":"DÍA 3","name":"Piernas A","emoji":"🦵","focus":"Cuádriceps · Isquios · Gemelos","label":"PIERNAS A","color":"#22c55e","dayType":"legs","warmup":[{"_ref":"bicicleta-estatica"},{"_ref":"mckenzie-press-up"},{"_ref":"pallof-press-isometrico-cable"},{"_ref":"balanceo-piernas-adelante-atras"},{"_ref":"circulos-cadera"},{"_ref":"iso-sentadilla-pared"},{"_ref":"iso-extension-terminal-rodilla"},{"_ref":"puente-gluteo-con-pausa"},{"_activation":"auto","id":"wu-3-9"}],"exercises":[{"_ref":"hack-squat","id":"3-1","sets":4,"reps":"6-8","rest":180,"tip":"💡 Adaptación permanente por escoliosis — no sugerir volver a sentadilla libre. Espalda pegada al respaldo, pies centrados en la plataforma."},{"_ref":"prensa-piernas","id":"3-2","sets":3,"reps":"10-12","rest":120},{"_ref":"extension-cuadriceps","id":"3-3","sets":3,"reps":"12-15","rest":75},{"_ref":"abduccion-cadera","id":"3-4","sets":3,"reps":"15-20","rest":15,"superset":{"with":"3-7","internal":15,"between":60,"type":"superset"}},{"_ref":"rdl-plataforma","id":"3-5","sets":3,"reps":"8-10","rest":120,"tip":"💡 Plataforma con discos — carga progresiva real. Rodillas semi-flexionadas fijas. Sube cuando sientas estiramiento en isquios."},{"_ref":"curl-isquios-sentado","id":"3-6","sets":3,"reps":"10-12","rest":75},{"_ref":"elevacion-talones-pie","id":"3-7","sets":4,"reps":"12-15","rest":60},{"_ref":"plancha-frontal","id":"3-8","sets":3,"reps":"45-60s","rest":0,"superset":{"with":"3-9","internal":0,"between":45,"type":"biserie"}},{"_ref":"toes-to-bar","id":"3-9","sets":3,"reps":"8-12","rest":45,"cue":"Colgado, piernas juntas a la barra. Sin kipping. Excéntrica controlada."}],"cooldown":[{"_ref":"estiramiento-cuadriceps-de-pie","note":"Mantén la rodilla alineada."},{"_ref":"estiramiento-isquios"},{"_ref":"iso-cd-isometrico-rodilla-pared","note":"3×45s. Empuja la pared con el pie (extensión). Fortalece el tendón rotuliano."},{"_ref":"postura-paloma","note":"45 segundos por lado."},{"_ref":"estiramiento-gemelo-pared","note":"Pie trasero con talón en suelo."},{"_ref":"respiracion-profunda","note":"90 seg. Recuperación del sistema nervioso."}],"cardio":null},{"id":4,"num":"DÍA 4","name":"Empuje B","emoji":"💪","focus":"Hombros · Pecho · Tríceps","label":"EMPUJE B","color":"#f97316","dayType":"push","warmup":[{"name":"Remo Polea Muy Ligero","type":"activation","val":"15","note":"Al 20% de tu peso de Press Hombros. Activa antagonistas.","activationFor":"4-1","activationPct":20,"img":"row","muscles":"Escápula · Antagonistas","form":["Peso mínimo — 20-30% del trabajo","Enfoca en sentir la escápula retraerse al final","Espalda erguida, sin inclinar el torso","Activa los antagonistas del pecho antes de presionar"],"errors":["Inclinar el torso — pierde el foco en la activación escapular","Usar el peso de calentamiento como si fuera un set real"]},{"_ref":"iso-aperturas-con-banda"},{"_ref":"rotacion-externa-de-hombro"},{"_ref":"jalon-cara-banda"},{"_ref":"y-t-w-en-banco-inclinado"},{"_activation":"auto","id":"wu-4-6"}],"exercises":[{"_ref":"press-hombros-maquina","id":"4-1","sets":4,"reps":"6-8","rest":180,"tip":"💡 Ejercicio principal del día. Sin arquear lumbar. No bloquear codos."},{"_ref":"press-inclinado-maquina","id":"4-2","sets":3,"reps":"10-12","rest":90},{"_ref":"press-banca-cerrado","id":"4-3","sets":3,"reps":"10-12","rest":90},{"_ref":"elevaciones-laterales-cable","id":"4-4","sets":4,"reps":"15-20","rest":15,"superset":{"with":"4-6","internal":15,"between":60,"type":"superset"}},{"_ref":"press-plano-mancuernas","id":"4-6","sets":3,"reps":"10-12","rest":90},{"_ref":"aperturas-inversas-cable","id":"4-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"4-7","internal":15,"between":60,"type":"superset"}},{"_ref":"extension-triceps-oh","id":"4-7","sets":3,"reps":"10-15","rest":60,"tip":"⚡ EMPIEZA BRAZO DERECHO. Unilateral con cuerda/asa. Codo fijo al techo."}],"cooldown":[{"_ref":"estiramiento-cruzado-deltoides-posterior"},{"_ref":"estiramiento-pectoral-en-poste"},{"_ref":"iso-cd-flexion-de-hombro-isometrica"},{"_ref":"enhebrar-aguja","note":"Rotación torácica en cuadrupedia."},{"_ref":"estiramiento-triceps-sobre-cabeza"}],"cardio":"_shared"},{"id":5,"num":"DÍA 5","name":"Jalón B","emoji":"🏋️","focus":"Espalda Grosor · Bíceps · Trampas","label":"JALÓN B","color":"#a855f7","dayType":"pull","warmup":[{"_ref":"remo-suave-maquina"},{"_ref":"iso-aperturas-con-banda"},{"_ref":"mckenzie-press-up"},{"_ref":"pallof-press-isometrico-cable"},{"_ref":"rotacion-externa-de-hombro"},{"_activation":"auto","id":"wu-5-6"}],"exercises":[{"_ref":"remo-chest-supported","id":"5-1","sets":4,"reps":"6-8","rest":180,"tip":"💡 Adaptación permanente por escoliosis — no sugerir volver al Smith."},{"_ref":"remo-cable-ancho","id":"5-2","sets":3,"reps":"10-12","rest":90},{"_ref":"jalon-pecho-neutro","id":"5-3","sets":3,"reps":"10-12","rest":90},{"_ref":"extension-espalda","id":"5-4","sets":3,"reps":"15","rest":75},{"_ref":"encogimientos-mancuernas","id":"5-5","sets":3,"reps":"12-15","rest":60},{"_ref":"bayesian-curl","id":"5-6","sets":3,"reps":"10-12","rest":75,"tip":"⚡ EMPIEZA BRAZO DERECHO SIEMPRE. Máximo estiramiento con brazo atrás."},{"_ref":"curl-invertido","id":"5-7","sets":3,"reps":"12-20","rest":60},{"_ref":"caminata-granjero","id":"5-8","sets":3,"reps":"40s","rest":90,"timeAndWeight":true},{"_ref":"plancha-lateral","id":"5-9","sets":3,"reps":"30-40s","rest":45,"sides":2,"cue":"Codo bajo hombro. Cadera arriba, línea recta. 30-40s por lado."}],"cooldown":[{"_ref":"estiramiento-dorsal-en-polea"},{"_ref":"estiramiento-romboides-abrazo","note":"Abraza el torso como si te abrochases el cinturón de la espalda."},{"_ref":"iso-cd-isometrico-biceps","note":"3×30s. Antebrazo debajo de una mesa, empuja hacia arriba. Fortalece tendón distal."},{"_ref":"cobra-perro-arriba","note":"Abre el pecho y estira los flexores de cadera."},{"_ref":"postura-del-nino"}],"cardio":null},{"id":6,"num":"DÍA 6","name":"Piernas B","emoji":"🦵","focus":"Cadena Posterior · Glúteos · Core","label":"PIERNAS B","color":"#06b6d4","dayType":"legs","warmup":[{"_ref":"bicicleta-estatica"},{"_ref":"puente-gluteo-con-pausa"},{"_ref":"caminata-lateral-banda"},{"_ref":"pallof-press-isometrico-cable"},{"_ref":"bisagra-cadera-palo"},{"_ref":"iso-sentadilla-pared","val":30,"sets":2,"note":"2×30s. Rodilla estable antes de cargar."},{"_activation":"auto","id":"wu-6-7"}],"exercises":[{"_ref":"hip-thrust-barra","id":"6-1","sets":4,"reps":"8-10","rest":150,"tip":"💡 Aprieta glúteos 2s arriba — NO hiperextender la lumbar. Almohadilla en caderas."},{"_ref":"rdl-plataforma","id":"6-2","sets":3,"reps":"10-12","rest":120,"tip":"💡 Mismo ejercicio que 3-5. Plataforma con discos. Rodillas semi-flexionadas fijas."},{"_ref":"sentadilla-bulgara","id":"6-3","sets":6,"reps":"8-10","rest":60,"tip":"⚡ EMPIEZA PIERNA DERECHA. Alterna: 🦵D → 🦵I → 🦵D → 🦵I → 🦵D → 🦵I. Peso = suma de las dos mancuernas."},{"_ref":"curl-isquios-tumbado","id":"6-4","sets":3,"reps":"12-15","rest":75},{"_ref":"abduccion-cadera","id":"6-5","sets":3,"reps":"15-20","rest":15,"superset":{"with":"6-7","internal":15,"between":60,"type":"superset"}},{"_ref":"elevacion-talones-pie","id":"6-6","sets":4,"reps":"12-15","rest":60},{"_ref":"soleo-sentado","id":"6-7","sets":3,"reps":"15-20","rest":60},{"_ref":"rueda-abdominal","id":"6-8","sets":3,"reps":"12-15","rest":0,"superset":{"with":"6-9","internal":0,"between":45,"type":"biserie"},"bodyweight":true},{"_ref":"plancha-lateral","id":"6-9","sets":3,"reps":"30-40s","rest":45,"sides":2,"cue":"Codo bajo hombro. Cadera arriba, línea recta. 30-40s por lado."}],"cooldown":[{"_ref":"estiramiento-gluteo-figura-4","note":"Tumbado boca arriba, tobillo en la rodilla contraria."},{"_ref":"estiramiento-isquios","note":"Pierna extendida con banda en el pie, sin redondear la espalda. La banda permite estirar sin comprometer la postura."},{"_ref":"iso-cd-isometrico-gluteo","note":"3×40s. Glute bridge estático. Fortalece tendón proximal del isquiotibial."},{"_ref":"estiramiento-flexor-cadera-estocada","note":"Rodilla trasera en el suelo, inclínate hacia adelante."},{"_ref":"respiracion-profunda-supino","note":"2 min. Inhala por la nariz, exhala lento por la boca."}],"cardio":null}];
 
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -5547,7 +5804,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v26', date: '23 dic 2026 · 21:33' }; // CAMBIO v26: rediseño paso 7b — historial, detalle, calendario, semana y récords
+    const APP_BUILD = { version: 'v27', date: '23 dic 2026 · 21:58' }; // CAMBIO v27: rediseño paso 7c — hoja de edición, diálogos, avisos y limpieza
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -6766,12 +7023,12 @@
       dark: {
         '--bg': '#000000', '--s1': '#141414', '--s2': '#232323',
         '--bd': '#2a2a2a', '--track': '#2a2a2a', '--bdin': '#3a3a3a', '--bd2': '#6e6e6e',
-        '--t1': '#f5f5f5', '--t2': '#b8b8b8', '--t3': '#8c8c8c', '--danger': '#f87171',
+        '--t1': '#f5f5f5', '--t2': '#b8b8b8', '--t3': '#8c8c8c', '--danger': '#f87171', '--danger-on': '#000000',
       },
       light: {
         '--bg': '#eceef1', '--s1': '#ffffff', '--s2': '#e4e6ea',
         '--bd': '#d5d8dd', '--track': '#d5d8dd', '--bdin': '#c3c7cd', '--bd2': '#7c8088',
-        '--t1': '#121417', '--t2': '#454a52', '--t3': '#5f646c', '--danger': '#b91c1c',
+        '--t1': '#121417', '--t2': '#454a52', '--t3': '#5f646c', '--danger': '#b91c1c', '--danger-on': '#ffffff',
       },
     };
 
@@ -6930,14 +7187,12 @@
       localStorage.setItem('b5-theme', theme);
       _marcarOpcion('.cfg-theme-btn', 'theme', theme);
       const accent = localStorage.getItem('b5-accent') || '#f43f5e';
-      _applyAccentVars(accent); // FIX: también --acc-rgb y --acc-bg (antes el tinte salía siempre rosa)
+      _applyAccentVars(accent);
     }
 
-    // FIX: --acc-rgb y --acc-bg se usaban con fallback rosa pero nadie las definía, así que el tinte
-    //   del acento era siempre rosa. Las tres variables salen del mismo hex; si no es #rrggbb, rosa default.
-    // CAMBIO v16 (rediseño paso 1): acento por tema. Con el hex guardado (fila de ACENTOS; rosa si no
-    //   está) y el tema de b5-theme pone --acc (texto), --acc-fill (relleno), --acc-on (letra sobre el
-    //   relleno), --acc-rgb (de la clave de la fila), --acc-tint (.16 oscuro / .10 claro) y --acc-bg = --acc-tint.
+    // CAMBIO v16 (rediseño paso 1): acento por tema. Con el hex guardado (fila de ACENTOS; rosa si no está) y el tema de b5-theme pone
+    //   --acc (texto), --acc-fill (relleno), --acc-on (letra sobre el relleno) y --acc-tint (.16 oscuro / .10 claro).
+    //   CAMBIO v27: sin --acc-rgb ni --acc-bg, que ya nadie leía.
     function _applyAccentVars(hex) {
       const key = String(hex || '').toLowerCase();
       const rowKey = ACENTOS[key] ? key : '#f43f5e';
@@ -6949,9 +7204,7 @@
       root.setProperty('--acc', accText);
       root.setProperty('--acc-fill', accFill);
       root.setProperty('--acc-on', accOn);
-      root.setProperty('--acc-rgb', r + ',' + g + ',' + b);
       root.setProperty('--acc-tint', tint);
-      root.setProperty('--acc-bg', tint);
       _pintarMuestras(rowKey, theme);
     }
 
@@ -6966,7 +7219,7 @@
     }
 
     function setAccent(hex) {
-      _applyAccentVars(hex); // FIX: --acc + --acc-rgb + --acc-bg
+      _applyAccentVars(hex);
       localStorage.setItem('b5-accent', hex);
       _marcarOpcion('.cfg-accent-dot', 'accent', hex);
     }
@@ -7169,7 +7422,7 @@
       _irApplyFn  = applyFn;
       _irRevertFn = revertFn;
       _irTipo = tipo || null;
-      document.getElementById('ir-icon').innerHTML = _icon(icon, 24);
+      document.getElementById('ir-icon').innerHTML = _icon(icon, 28); // CAMBIO v27: como en showConfirm
       document.getElementById('ir-title').textContent = titulo;
       const [texto, ...puntos] = cuerpo.split('\n• ');
       document.getElementById('ir-body').innerHTML = `<p>${_escHtml(texto)}</p>`
@@ -7401,7 +7654,7 @@
         showConfirm(
           '🔄',
           'Reinicio de ciclo',
-          'Acumulación arranca con pesos conservadores. Para cada ejercicio, sugeriremos un peso que permita 12-15 reps con RPE 7-8 (3-4 reps en reserva). No se arranca con el peso final del ciclo de fuerza anterior.',
+          'Acumulación arranca con pesos conservadores. Para cada ejercicio, sugeriremos un peso que permita 12–15 reps con RPE 7–8 (3–4 reps en reserva). No se arranca con el peso final del ciclo de fuerza anterior.',
           'Entendido, ajustar pesos',
           () => {
             // OK → aplicar fase + setear flag pending
@@ -7817,8 +8070,8 @@ function exportarProgreso() {
       try { prog = _workoutProgress((d && d.state && d.state.logged) || {}, d && d.dayId); } catch (_) {}
       if (!prog.done || prog.done <= 0) { try { clearSession(); } catch (_) {} return; }
       const fechaStr = (function () { try { return new Date(d.ts).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }); } catch (_) { return ''; } })();
-      const cuerpo = (d.dayNum || 'Día ?') + (fechaStr ? ' · ' + fechaStr : '') + '\n' +
-        'Registraste ' + prog.done + ' de ' + prog.total + ' series (' + prog.pct + '%) pero no terminaste el enfriamiento.';
+      const cuerpo = 'Día ' + _numDia(d) + (fechaStr ? ' · ' + fechaStr : '') + '\n' +
+        'Registraste ' + prog.done + ' de ' + prog.total + ' series (' + prog.pct + '\u00a0%) pero no terminaste el enfriamiento.';
       showConfirm('💾', '¿Guardar este entreno?', cuerpo, 'Sí, guardar',
         () => {
           // Cargar S desde el estado persistido para que day()/resolveEx resuelvan el día y los swaps.
@@ -7846,7 +8099,7 @@ function exportarProgreso() {
         if ((Date.now() - d.ts) >= 240 * 60000) { _offerSavePendingSession(d); return; }
         const elapsed = Math.floor((Date.now() - d.ts) / 60000);
         showConfirm('▶️', 'Sesión en curso',
-          (d.dayNum || 'Día ?') + ' · ' + elapsed + ' min transcurridos.\n¿Continuar donde lo dejaste?',
+          'Día ' + _numDia(d) + ' · ' + elapsed + ' min transcurridos.\n¿Continuar donde lo dejaste?',
           'Sí, continuar', () => {
             Object.assign(S, d.state);
             // CAMBIO G2-5: sembrar S.restDone desde lo persistido (top-level del payload) para que
@@ -7950,7 +8203,6 @@ function exportarProgreso() {
     // CAMBIO v23: las reps con su nombre: «8–10 reps»; «12-15 ligero» (deload en PHASES) → «12–15 reps ligeras».
     function _repsTxt(reps) { return _fmtReps(reps.replace(/ ligero$/, '')) + (/ ligero$/.test(reps) ? ' reps ligeras' : ' reps'); }
     function _plural(n, uno) { return `${n}\u00a0${uno}${n === 1 ? '' : 's'}`; } // «1 entreno», «28 entrenos», sin separarse al final del renglón
-    function fmtVol(v) { return v >= 1000 ? (v / 1000).toFixed(1) + ' ton' : Math.round(v) + ' kg'; }
     // FIX: antes dividía entre 1000 y dejaba "kg" (12,450 kg salía como "12 kg"). Ahora kg completos con separador de miles; desde 100,000 kg, toneladas.
     function fmtVolShort(v) { return v < 100000 ? Math.round(v).toLocaleString('es-MX') + ' kg' : (v / 1000).toFixed(1) + ' t'; }
     function toLbs(kg) { return Math.round(kg * 2.2046 * 10) / 10; }
@@ -8166,7 +8418,7 @@ function exportarProgreso() {
         _waterCount++;
         playBeep(660, 0.2, 2);
         const banner = document.getElementById('water-reminder');
-        if (banner) { banner.style.display = 'block'; setTimeout(() => { banner.style.display = 'none'; }, 90000); }
+        if (banner) { banner.style.display = 'flex'; setTimeout(() => { banner.style.display = 'none'; }, 90000); }
       }, 15 * 60000); // Every 15 minutes
     }
     function stopWaterReminder() { clearInterval(_waterTimer); }
@@ -8359,7 +8611,7 @@ function exportarProgreso() {
       const saved = getNoteForExercise(exId);
       if (input) input.value = saved || tip || '';
       // Botón "Borrar nota" solo visible si hay nota guardada (no para tip pre-poblado)
-      if (delBtn) delBtn.style.display = saved ? 'block' : 'none';
+      if (delBtn) delBtn.style.display = saved ? '' : 'none';
       // CAMBIO P3B.2-7: render de la sección "Cambiar ejercicio". Decide internamente si se
       //   muestra (workout main con _ref), se vacía (legacy sin _ref) o se oculta entera
       //   (warmup, cooldown, _activation:"auto").
@@ -8373,7 +8625,9 @@ function exportarProgreso() {
       //   warmup / cooldown / _activation:"auto").
       try { renderEquipmentSectionInSheet(exId, ctx); } catch (err) { console.warn('[renderEquipmentSectionInSheet]', err); }
       const sheet = document.getElementById('exercise-edit-sheet');
-      if (sheet) sheet.style.display = 'flex';
+      if (!sheet) return;
+      sheet.style.display = 'flex';
+      sheet.querySelector('.hoja-cuerpo').scrollTop = 0; // CAMBIO v27: siempre abre desde arriba, en el equipo
     }
 
     // ─── WRAPPERS DE CONTEXTO (usados por onclick de headers/bloques amarillos) ────
@@ -8415,7 +8669,7 @@ function exportarProgreso() {
       if (!_editSheetExId) { closeExerciseEditSheet(); return; }
       const editedId = _editSheetExId;
       // showConfirm de cortesía — borrar es destructivo
-      showConfirm('🗑', 'Borrar nota', '¿Eliminar esta nota personal? No se puede deshacer.', 'BORRAR', () => {
+      showConfirm('🗑', 'Borrar nota', '¿Eliminar esta nota personal? No se puede deshacer.', 'Sí, borrar', () => {
         setNoteForExercise(editedId, '');
         _migratedTipsThisSession[editedId] = true;
         closeExerciseEditSheet();
@@ -8428,6 +8682,19 @@ function exportarProgreso() {
       _editSheetExId = null;
       _editSheetContext = null;
     }
+    // CAMBIO v27 (rediseño paso 7c): en el iPhone el teclado no encoge la pantalla: la tapa, y a veces la recorre. Con la hoja abierta, esta
+    //   función la deja en el espacio que sí se ve y, al salir el teclado, pone a la vista la nota con «Guardar». Va en px del layout, como
+    //   --app-vh (el body lleva zoom).
+    function _hojaSobreTeclado(ev) {
+      const sheet = document.getElementById('exercise-edit-sheet'), nota = document.getElementById('ees-note-input'), vv = window.visualViewport;
+      const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs-zoom')) || 1;
+      const tapado = sheet.getBoundingClientRect().bottom - vv.height; // lo que no se ve, arriba y abajo
+      const conTeclado = vv.scale < 1.01 && tapado > 120;
+      sheet.classList.toggle('con-teclado', conTeclado);
+      sheet.style.padding = conTeclado ? `${vv.offsetTop / zoom}px 0 ${Math.max(0, tapado - vv.offsetTop) / zoom}px` : '';
+      if (conTeclado && ev.type === 'resize' && document.activeElement === nota) document.getElementById('ees-note-save').scrollIntoView({ block: 'nearest' });
+    }
+    if (window.visualViewport) ['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, _hojaSobreTeclado));
 
     // _refreshNoteUIFor(exId) — re-renderiza la UI según el contexto activo:
     //   - Si la pantalla activa es warmup → refrescar bloque amarillo de warmup
@@ -8505,14 +8772,26 @@ function exportarProgreso() {
     // CAMBIO 9: 6º arg opcional cancelCb. Si se cierra sin pulsar OK (X o tap fuera),
     //   se ejecuta cancelCb. Backward-compatible: las llamadas existentes con 5 args
     //   no cambian de comportamiento.
+    // CAMBIO v27 (rediseño paso 7c): cada llamada sigue mandando su emoji y aquí sale su ícono de línea. Los de celebrar (💪) no están en la
+    //   tabla y se quedan como emoji.
+    const CONFIRM_ICONOS = {
+      '⚠': 'aviso', '🗑': 'borrar', '↩': 'anterior', '🔄': 'reiniciar', '🔁': 'cambiar', '✅': 'hecha', '⏭': 'siguiente', '▶': 'iniciar',
+      '💾': 'datos', '⏳': 'datos', '👤': 'perfil', '🏃': 'reloj', 'ℹ': 'info', '🚧': 'info', '📋': 'info',
+    };
+    // El botón de aceptar va en acento; en rojo (con su ícono) solo si borra, descarta o cancela un entreno: lo dice su propio texto.
+    const CONFIRM_PELIGRO = /^sí, cancelar$|\b(borrar|descartar)\b/i;
     function showConfirm(icon, title, body, okLabel, cb, cancelCb) {
       _confirmCallback = cb;
       _confirmCancelCallback = cancelCb || null;
-      document.getElementById('confirm-icon').textContent = icon;
+      const modal = document.getElementById('confirm-modal'), ico = document.getElementById('confirm-icon'), cuerpo = document.getElementById('confirm-body');
+      const nombre = CONFIRM_ICONOS[icon.replace(/\uFE0F/g, '')];
+      if (nombre) ico.innerHTML = _icon(nombre, 28); else ico.textContent = icon;
       document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-body').textContent = body;
+      cuerpo.textContent = body;
       document.getElementById('confirm-ok').textContent = okLabel;
-      document.getElementById('confirm-modal').style.display = 'flex';
+      modal.classList.toggle('dlg-peligro', CONFIRM_PELIGRO.test(okLabel));
+      modal.style.display = 'flex';
+      cuerpo.scrollTop = 0; // si el texto no cabe se desplaza: empieza desde arriba
     }
     function confirmOK() {
       document.getElementById('confirm-modal').style.display = 'none';
@@ -8548,7 +8827,7 @@ function exportarProgreso() {
 
       // Con progreso → confirm de salida con opción de GUARDAR.
       showConfirm('⚠️', '¿Salir del entrenamiento?',
-        'Llevas ' + prog.done + ' de ' + prog.total + ' series (' + prog.pct + '%).',
+        'Llevas ' + prog.done + ' de ' + prog.total + ' series (' + prog.pct + '\u00a0%).',
         'Guardar y salir',
         () => {
           // Guardar parcial ANTES de limpiar (el helper lee S.logged/S.dayId), luego limpiar + home.
@@ -8564,7 +8843,7 @@ function exportarProgreso() {
         // "Cancelar" NO descarta: abre el SEGUNDO confirm explícito de descarte total.
         () => {
           showConfirm('🗑️', '¿Descartar el entrenamiento?',
-            'Se perderá todo el progreso de esta sesión (' + prog.done + ' series). No se puede deshacer.',
+            'Se perderá todo el progreso de esta sesión (' + _plural(prog.done, 'serie') + '). No se puede deshacer.',
             'Sí, descartar',
             _descartar,
             // Cerrar este segundo modal (Cancelar / X / tap fuera) → volver al entrenamiento.
@@ -9998,15 +10277,6 @@ function _getPrevIdxFrom(d, fromIdx) {
       //   getSwapBadgeForSlot retorna null si no hay swap → renderSwapBadgeInline oculta el span.
       try { renderSwapBadgeInline(e.id, 'workout'); } catch (err) { }
       try { renderEquipmentBadgeInline(e.id, 'workout'); } catch (err) { } // CAMBIO P4.2-5
-	const barToggleEl = document.getElementById('wo-bar-toggle');
-	if (barToggleEl) {
-	// CAMBIO P4.1: toggle Libre/Smith RETIRADO. Lo reemplaza el switch de variantes
-	//   (sección "⚙️ Cambiar equipo" del exercise-edit-sheet, UI en 4.2). El backend de
-	//   variantes ya está activo (getActiveVariant / applyVariantSwitch); aquí solo se oculta
-	//   el toggle viejo para evitar dos UIs en conflicto.
-	barToggleEl.style.display = 'none';
-	barToggleEl.innerHTML = '';
-	}
       const phaseReps = getPhaseReps(e.id);
       const displayReps = phaseReps ? phaseReps.str : e.reps;
       // CAMBIO v18 (rediseño paso 2b): series, reps (o tiempo) y descanso en 3 cifras. Solo se pinta: el descanso es
@@ -10250,8 +10520,6 @@ function _getPrevIdxFrom(d, fromIdx) {
       //   openNoteEditorFor(slotId). _restoreNormalWorkoutUI lo vuelve a mostrar.
       document.getElementById('wo-title').style.display = 'none';
       document.getElementById('wo-meta').textContent = '';
-      const barToggleEl = document.getElementById('wo-bar-toggle');
-      if (barToggleEl) barToggleEl.style.display = 'none';
       document.getElementById('wo-muscles').textContent = '';
       document.getElementById('wo-notes-block').style.display = 'none';
       document.getElementById('wo-suggestion').style.display = 'none';
@@ -11586,13 +11854,13 @@ function _getPrevIdxFrom(d, fromIdx) {
       // CAMBIO P1-FIX: name vive en EX_CATALOG (entry tiene _ref).
       const name = resolveEx(ex).name.replace('▸ CORE: ', '');
       if (isCompound) {
-        showConfirm('💪', '¡Doble Progresión!',
-          `Completaste TODAS las series de ${name} en el tope del rango (${usePhase.reps} reps).\n\n⬆️ Próximo entreno: sube ~2.5 kg.`,
-          '✓ Entendido', () => { renderWorkout(); });
+        showConfirm('💪', '¡Doble progresión!',
+          `Completaste todas las series de ${name} en el tope del rango (${_fmtReps(usePhase.reps)} reps).\n\nPróximo entreno: sube ~2.5 kg.`,
+          'Entendido', () => { renderWorkout(); });
       } else {
-        showConfirm('💪', '¡Doble Progresión!',
-          `Completaste TODAS las series de ${name} al tope (${ex.reps} reps).\n\n⬆️ Próximo entreno: sube ~2.5 kg.\n\n⚠️ Este es un ejercicio de aislamiento — mantén SIEMPRE tus reps en el rango ${ex.reps}. Nunca bajes de ahí para meter más peso.`,
-          '✓ Entendido', () => { renderWorkout(); });
+        showConfirm('💪', '¡Doble progresión!',
+          `Completaste todas las series de ${name} al tope (${_fmtReps(ex.reps)} reps).\n\nPróximo entreno: sube ~2.5 kg.\n\nEs un ejercicio de aislamiento: mantén siempre tus reps en el rango ${_fmtReps(ex.reps)}. Nunca bajes de ahí para meter más peso.`,
+          'Entendido', () => { renderWorkout(); });
       }
     }
     function skipRest() { endRest(false); } // CAMBIO G2-12: Saltar = viaTimeout false
@@ -12478,7 +12746,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (keysToTry.length === 0) { closeWeekOverrideMenu(); return; }
       // CAMBIO G4-18: cerrar el override-menu antes del confirm (ver nota en setWeekOverride).
       closeWeekOverrideMenu();
-      showConfirm('↩️', '¿Quitar marca?', `El día ${dayMeta.id}, ${dayMeta.name}, volverá a estar pendiente.`, 'Sí, quitar', () => {
+      showConfirm('🔄', '¿Quitar marca?', `El día ${dayMeta.id}, ${dayMeta.name}, volverá a estar pendiente.`, 'Sí, quitar', () => {
         keysToTry.forEach(k => { delete all[k]; });
         _saveWeekOverrides(all);
         _renderWeekPanel();
@@ -13014,15 +13282,6 @@ function _getPrevIdxFrom(d, fromIdx) {
       return activePhases.includes(S.phase) && !!S.dayId;
     }
 
-    // CAMBIO P3B.2-9: color del pill % según rango.
-    //   ≥90 verde, 80-89 ámbar, <80 gris. Devuelve {bg, fg}.
-    function _swapColorForMatch(pct) {
-      const n = parseInt(pct, 10) || 0;
-      if (n >= 90) return { bg: 'rgba(34,197,94,.15)', fg: '#22c55e' };       // --cool-ish verde
-      if (n >= 80) return { bg: 'rgba(245,158,11,.15)', fg: '#f59e0b' };      // --warm ámbar
-      return { bg: 'rgba(160,160,160,.15)', fg: 'var(--t3)' };
-    }
-
     // CAMBIO P3B.2-10: slot entry desde un exId considerando el contexto.
     //   Workout: busca en d.exercises por id.
     //   Warmup/cooldown: retornan null (no aceptan swap).
@@ -13079,7 +13338,7 @@ function _getPrevIdxFrom(d, fromIdx) {
 
       // 2. Slot sin _ref (legacy inline)
       if (data.noCatalog) {
-        list.innerHTML = '<div style="font-size:12px;color:var(--t3);font-style:italic;text-align:center;padding:14px 8px;">Este ejercicio no tiene alternativas catalogadas aún.</div>';
+        list.innerHTML = '<p class="tarj-dato">Este ejercicio no tiene alternativas catalogadas aún.</p>';
         return;
       }
 
@@ -13093,24 +13352,18 @@ function _getPrevIdxFrom(d, fromIdx) {
           ? 'Cambiado solo para hoy'
           : 'Cambiado en tu rutina';
         banner.style.display = 'block';
+        // CAMBIO v27: tarjeta del ejercicio en uso, como la del equipo activo
         banner.innerHTML = `
-          <div style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.32);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;">
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:#f59e0b;margin-bottom:2px;text-transform:uppercase;">🔄 ${_escHtml(typeText)}</div>
-              <div style="font-size:13px;font-weight:700;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escHtml(activeName)}</div>
-            </div>
-            <button onclick="onRevertSwapClick('${_escAttr(exId)}')"
-              style="background:transparent;border:1px solid #f59e0b;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;color:#f59e0b;cursor:pointer;flex-shrink:0;">↩ Deshacer</button>
+          <div class="ees-op actual">
+            <span class="ees-op-txt"><span class="tarj-dato">${_escHtml(typeText)}</span><span class="ees-op-nom">${_escHtml(activeName)}</span></span>
+            <button class="dlg-mas" onclick="onRevertSwapClick('${_escAttr(exId)}')">Deshacer</button>
           </div>`;
       }
 
       // 4. Advertencia de deload con lenguaje claro
       if (typeof _isDeload === 'function' && _isDeload()) {
         warn.style.display = 'block';
-        warn.innerHTML = `
-          <div style="background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.28);border-radius:10px;padding:8px 12px;font-size:11px;color:var(--t2);line-height:1.45;">
-            💡 Estás en semana de descarga. Mejor espera a la próxima fase para cambiar tu rutina.
-          </div>`;
+        warn.innerHTML = `<p class="tarj-dato ees-aviso">${_icon('info', 16)}<span>Estás en semana de descarga. Mejor espera a la próxima fase para cambiar tu rutina.</span></p>`;
       }
 
       // 5. Nota de superset
@@ -13129,22 +13382,20 @@ function _getPrevIdxFrom(d, fromIdx) {
           const partner = (d.exercises || []).find(s => s.id === partnerId);
           const partnerName = partner ? (resolveEx(partner, d).name || partnerId) : partnerId;
           ssNote.style.display = 'block';
-          ssNote.innerHTML = `
-            <div style="background:rgba(160,160,160,.08);border-left:3px solid var(--t3);padding:8px 12px;font-size:11px;color:var(--t2);line-height:1.45;border-radius:0 8px 8px 0;">
-              Va en superserie con <strong>${_escHtml(partnerName)}</strong>. El cambio solo afecta este ejercicio.
-            </div>`;
+          const par = cfg && cfg.with ? cfg : getSupersetConfig(partner); // CAMBIO v27: con el nombre que lleva en el entreno
+          ssNote.innerHTML = `<p class="tarj-dato ees-aviso">${_icon('superset', 16)}<span>Va en ${par && par.type === 'biserie' ? 'biserie' : 'superset'} con <strong>${_escHtml(partnerName)}</strong>. El cambio solo afecta este ejercicio.</span></p>`;
         }
       }
 
       // 6. Lista de items
       if (data.available.length === 0) {
         if (data.pending > 0) {
-          list.innerHTML = `<div style="font-size:12px;color:var(--t3);font-style:italic;text-align:center;padding:14px 8px;">Aún no hay alternativas para este ejercicio.<br><span style="font-size:10px;">(${data.pending} en preparación)</span></div>`;
+          list.innerHTML = `<p class="tarj-dato">Aún no hay alternativas para este ejercicio (${data.pending} en preparación).</p>`;
         } else { // CAMBIO v14: sin rama "ninguna es recomendable para ti" (los riesgosos ya se listan)
-          list.innerHTML = `<div style="font-size:12px;color:var(--t3);font-style:italic;text-align:center;padding:14px 8px;">Este ejercicio no tiene alternativas.</div>`;
+          list.innerHTML = '<p class="tarj-dato">Este ejercicio no tiene alternativas.</p>';
         }
       } else {
-        let h = '<div style="font-size:11px;color:var(--t3);margin-bottom:8px;line-height:1.4;">Estos ejercicios trabajan lo mismo. Toca uno para verlo.</div>';
+        let h = '<p class="tarj-dato">Estos ejercicios trabajan lo mismo. Toca uno para verlo.</p>';
         data.available.forEach(item => { h += renderSwapItemHTML(item, slot); });
         list.innerHTML = h;
       }
@@ -13158,101 +13409,45 @@ function _getPrevIdxFrom(d, fromIdx) {
       }
     }
 
-    // CAMBIO P3B.2-12 (rediseñada): item de la lista con lenguaje claro.
-    //   - Match % → texto natural ("Muy parecido" / "Parecido" / "Variante")
-    //   - Tipo perm/pnt → ya no se muestra como badge; solo influye en qué botones aparecen
-    //   - Niveles P/I/A → eliminados; queda warning "Requiere experiencia" si aplica
-    //   - Nota técnica del coach → colapsada; solo visible al expandir el item
-    // CAMBIO P3B.2-LANG: texto explícito para principiantes ("Mismo músculo, técnica casi igual"
-    //   en lugar de "Muy parecido"; "Cambiar solo hoy" / "Cambiar en mi rutina").
+    // CAMBIO P3B.2-12: un ejercicio de la lista, en lenguaje claro: qué tan parecido es (sin %), para qué nivel y, si aplica, su riesgo.
+    // CAMBIO v27 (rediseño paso 7c): la tarjeta completa es un botón; al abrirla, debajo salen la nota del coach y los cambios, uno junto
+    //   al otro. Los colores por parecido se van: ya lo dice el texto.
     function renderSwapItemHTML(item, slot) {
-      const isActive = (_swapExpandedRef === item.ref);
+      const abierto = (_swapExpandedRef === item.ref);
       const blocked = !!item.inAnotherSlot;
+      const parecido = item.match >= 90 ? 'Mismo músculo, técnica casi igual'
+        : item.match >= 80 ? 'Mismo músculo, técnica distinta' : 'Trabaja músculos parecidos';
 
-      // Texto explícito para principiantes (sin jerga ni %)
-      let matchText, matchColor;
-      if (item.match >= 90) { matchText = 'Mismo músculo, técnica casi igual'; matchColor = '#22c55e'; }
-      else if (item.match >= 80) { matchText = 'Mismo músculo, técnica distinta'; matchColor = '#f59e0b'; }
-      else { matchText = 'Trabaja músculos parecidos'; matchColor = 'var(--t3)'; }
-
-      // Indicadores secundarios
-      //   warnLevel: el ejercicio no está recomendado para el nivel del usuario actual.
-      //   Mostrar texto con palabras completas (Principiantes/Intermedios/Avanzados) según
-      //   los niveles que SÍ aplican al swap, en lugar de letras P/I/A.
-      let warnNote = '';
+      // warnLevel: no es para el nivel del perfil. Se dice con palabras completas para cuáles sí.
+      let nivel = '';
       if (item.warnLevel && !blocked) {
         const LEVEL_NAMES = { P: 'Principiantes', I: 'Intermedios', A: 'Avanzados' };
         const niveles = Array.isArray(item.levels) ? item.levels.map(L => LEVEL_NAMES[L]).filter(Boolean) : [];
-        let txt;
-        if (niveles.length === 0) txt = 'Solo si ya manejas la técnica del original';
-        else if (niveles.length === 1) txt = 'Recomendado para ' + niveles[0];
-        else if (niveles.length === 2) txt = 'Recomendado para ' + niveles.join(' y ');
-        else txt = 'Recomendado para ' + niveles.slice(0, -1).join(', ') + ' y ' + niveles[niveles.length - 1];
-        warnNote = `<div style="font-size:10px;color:#f59e0b;margin-top:4px;">⚠ ${txt}</div>`;
+        if (niveles.length === 0) nivel = 'Solo si ya manejas la técnica del original';
+        else if (niveles.length === 1) nivel = 'Recomendado para ' + niveles[0];
+        else nivel = 'Recomendado para ' + niveles.slice(0, -1).join(', ') + ' y ' + niveles[niveles.length - 1];
       }
-      const blockedNote = blocked
-        ? `<div style="font-size:10px;color:#ef4444;margin-top:4px;">🚫 Ya está en otro ejercicio de hoy</div>`
-        : '';
       // CAMBIO v14 (escoliosis: avisar, no bloquear): destino riesgoso para la condición del perfil →
       //   leyenda en rojo; se puede elegir "solo hoy" y "en mi rutina" igual que cualquier otro.
       const riskLbl = item.risky ? _riskLabelForRef(item.ref) : '';
-      const riskNote = riskLbl
-        ? `<div style="font-size:10px;color:#ef4444;margin-top:4px;">⚠️ ${_escHtml(riskLbl)}</div>`
-        : '';
+      const txt = `<span class="ees-op-txt"><span class="ees-op-nom">${_escHtml(item.name)}</span><span class="tarj-dato">${parecido}</span>`
+        + (nivel ? `<span class="tarj-dato ees-aviso">${_icon('info', 16)}<span>${nivel}</span></span>` : '')
+        + (riskLbl ? `<span class="tarj-dato par-riesgo">⚠️ ${_escHtml(riskLbl)}</span>` : '')
+        + (blocked ? '<span class="tarj-dato">Ya está en otro ejercicio de hoy</span>' : '') + '</span>';
+      if (blocked) return `<div class="ees-op ees-op-fuera">${txt}</div>`;
 
-      // Detalle del coach (solo visible al expandir)
-      let expandedDetail = '';
-      if (isActive && !blocked && item.note) {
-        expandedDetail = `
-          <div style="background:rgba(160,160,160,.06);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:11px;color:var(--t2);line-height:1.45;">
-            💡 ${_escHtml(item.note)}
-          </div>`;
-      }
+      const args = `'${_escAttr(slot.id)}','${_escAttr(item.ref)}'`;
+      const boton = `<button class="ees-op" onclick="onSwapItemClick(${args})" aria-expanded="${abierto}">${txt}<span class="forma-chev">${_icon('siguiente', 18)}</span></button>`;
+      if (!abierto) return boton;
 
-      // Botones de acción (solo si está expandido y no bloqueado)
-      let actions = '';
-      if (isActive && !blocked) {
-        const duringWorkout = _isDuringActiveWorkout();
-        const dayId = slot && slot.id ? _dayIdForSlotId(slot.id) : null;
-        const hoyBtn = `<button onclick="event.stopPropagation();onSwapPuntualClick('${_escAttr(slot.id)}','${_escAttr(item.ref)}')"
-          style="flex:1;background:var(--s2);border:1.5px solid var(--bd);border-radius:8px;padding:11px 8px;font-size:12px;font-weight:700;color:var(--t1);cursor:pointer;line-height:1.25;">Cambiar<br><span style="font-weight:600;font-size:11px;color:var(--t2);">solo hoy</span></button>`;
-        if (duringWorkout) {
-          actions = `
-            <div style="display:flex;gap:8px;margin-top:10px;">${hoyBtn}</div>
-            <div style="font-size:10px;color:var(--t3);text-align:center;margin-top:6px;">Para cambiarlo en tu rutina, hazlo antes de empezar a entrenar</div>
-          `;
-        } else {
-          // CAMBIO v16: relleno de acento → --acc-fill con letra --acc-on
-          const siempreBtn = `<button onclick="event.stopPropagation();onSwapPermanenteClick('${_escAttr(slot.id)}','${_escAttr(item.ref)}',${dayId !== null ? dayId : 'null'})"
-            style="flex:1;background:var(--acc-fill);border:none;border-radius:8px;padding:11px 8px;font-size:12px;font-weight:700;color:var(--acc-on);cursor:pointer;line-height:1.25;">Cambiar<br><span style="font-weight:600;font-size:11px;opacity:.85;">en mi rutina</span></button>`;
-          actions = `<div style="display:flex;gap:8px;margin-top:10px;">${hoyBtn}${siempreBtn}</div>`;
-        }
-      }
-
-      // Hint visual ">" en items no expandidos
-      const expandHint = (!isActive && !blocked)
-        ? `<span style="font-size:13px;color:var(--t3);flex-shrink:0;margin-left:6px;">›</span>`
-        : '';
-
-      const baseStyle = blocked
-        ? 'opacity:0.45;pointer-events:none;'
-        : 'cursor:pointer;';
-      const activeBorder = isActive ? 'border-color:var(--acc);background:rgba(245,158,11,.04);' : 'border-color:var(--bd);';
-      const tapHandler = blocked ? '' : `onclick="onSwapItemClick('${_escAttr(slot.id)}','${_escAttr(item.ref)}')"`;
-
-      return `
-        <div ${tapHandler} style="${baseStyle}background:var(--s2);border:1.5px solid;${activeBorder}border-radius:10px;padding:11px 13px;margin-bottom:8px;transition:border-color .15s,background .15s;">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <div style="flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escHtml(item.name)}</div>
-            ${expandHint}
-          </div>
-          <div style="font-size:11px;color:${matchColor};margin-top:3px;font-weight:600;line-height:1.3;">${matchText}</div>
-          ${warnNote}
-          ${riskNote}
-          ${blockedNote}
-          ${expandedDetail}
-          ${actions}
-        </div>`;
+      // Con un entreno en curso, «En mi rutina» no sale (_isDuringActiveWorkout): queda un solo botón, el principal.
+      const enCurso = _isDuringActiveWorkout();
+      const dayId = slot && slot.id ? _dayIdForSlotId(slot.id) : null;
+      const cambios = enCurso
+        ? `<div class="ees-cambios"><button class="btn-pri" onclick="onSwapPuntualClick(${args})">Cambiar solo hoy</button></div>
+           <p class="tarj-dato">Para cambiarlo en tu rutina, hazlo antes de empezar a entrenar.</p>`
+        : `<div class="ees-cambios"><button class="btn-sec" onclick="onSwapPuntualClick(${args})">Solo hoy</button><button class="btn-pri" onclick="onSwapPermanenteClick(${args},${dayId})">En mi rutina</button></div>`;
+      return `<div class="ees-abierta">${boton}<div class="ees-mas">${item.note ? `<p class="tarj-dato">${_escHtml(item.note)}</p>` : ''}${cambios}</div></div>`;
     }
 
     // CAMBIO P3B.2-13: encontrar dayId del slot en el perfil activo.
@@ -13294,6 +13489,9 @@ function _getPrevIdxFrom(d, fromIdx) {
       // Re-render solo de la sección (mantiene scroll y nota intactos)
       const ctx = _editSheetContext || 'workout';
       renderSwapSectionInSheet(slotId, ctx);
+      // CAMBIO v27: lo que se abre al final de la hoja queda a la vista, con sus botones
+      const abierta = document.querySelector('#ees-swap-list .ees-abierta');
+      if (abierta) abierta.scrollIntoView({ block: 'nearest' });
     }
 
     //   onSwapPuntualClick: tap en "Cambiar solo hoy". Muestra toast de confirmación.
@@ -13311,7 +13509,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       // CAMBIO v14: destino riesgoso para la condición del perfil → el toast lo dice.
       const riskLbl = _riskLabelForRef(ref);
       if (riskLbl) { _showSwapToast(_riskToastText(newName, riskLbl), 'warn'); return; }
-      _showSwapToast('✓ ' + newName + ' — solo para hoy', 'success');
+      _showSwapToast(newName + ': solo para hoy', 'success');
     }
 
     //   onSwapPermanenteClick: tap en "Cambiar en mi rutina" → showConfirm + toast al confirmar.
@@ -13333,7 +13531,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         `El historial de ${oldName} se guarda aparte (puedes recuperarlo deshaciendo el cambio).\n\n` +
         `La primera vez anota tu peso (empieza ligero para probar la técnica); desde ahí la app aprende de tus registros.` + // CAMBIO registros-2 (v12)
         (riskLbl ? `\n\n⚠️ ${riskLbl}.` : ''); // CAMBIO v14: aviso de riesgo en el confirm
-      showConfirm('🔄', 'Cambiar en mi rutina', body, 'Sí, cambiar', () => {
+      showConfirm('🔁', 'Cambiar en mi rutina', body, 'Sí, cambiar', () => {
         const ok = applySwapPermanente(slotId, ref, dayId);
         if (!ok) {
           showConfirm('⚠️', 'No se pudo aplicar', 'Intenta de nuevo.', 'Entendido', null);
@@ -13343,7 +13541,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         _swapExpandedRef = null;
         _rerenderAfterSwap();
         if (riskLbl) { _showSwapToast(_riskToastText(newName, riskLbl), 'warn'); return; } // CAMBIO v14
-        _showSwapToast('✓ ' + newName + ' — cambiado en tu rutina', 'success');
+        _showSwapToast(newName + ': cambiado en tu rutina', 'success');
       });
     }
 
@@ -13353,17 +13551,17 @@ function _getPrevIdxFrom(d, fromIdx) {
       const isPuntual = !!(S.sessionSwaps && S.sessionSwaps[slotId]);
       const arch = _getArchivedSwap(slotId);
       if (isPuntual) {
-        showConfirm('↩️', 'Deshacer cambio', 'El ejercicio original vuelve solo para hoy. Mañana sigue cambiado si lo cambiaste en tu rutina.', 'Deshacer', () => {
+        showConfirm('🔄', 'Deshacer cambio', 'El ejercicio original vuelve solo para hoy. Mañana sigue cambiado si lo cambiaste en tu rutina.', 'Deshacer', () => {
           const ok = revertSwapPuntual(slotId);
           if (!ok) return;
           closeExerciseEditSheet();
           _swapExpandedRef = null;
           _rerenderAfterSwap();
-          _showSwapToast('↩ Cambio deshecho', 'info');
+          _showSwapToast('Cambio deshecho', 'info');
         });
       } else if (arch) {
         const origName = (arch.fromRef && EX_CATALOG[arch.fromRef]) ? EX_CATALOG[arch.fromRef].name : 'el ejercicio original';
-        showConfirm('↩️', 'Deshacer cambio',
+        showConfirm('🔄', 'Deshacer cambio',
           `${origName} vuelve a tu rutina. El historial guardado vuelve a contar para sugerencias de peso.`,
           'Deshacer', () => {
             const dayId = _dayIdForSlotId(slotId);
@@ -13373,7 +13571,7 @@ function _getPrevIdxFrom(d, fromIdx) {
             closeExerciseEditSheet();
             _swapExpandedRef = null;
             _rerenderAfterSwap();
-            _showSwapToast('↩ ' + origName + ' restaurado', 'info');
+            _showSwapToast(origName + ' restaurado', 'info');
           });
       }
     }
@@ -13410,10 +13608,9 @@ function _getPrevIdxFrom(d, fromIdx) {
     function renderEquipmentSectionInSheet(exId, ctx) {
       const section = document.getElementById('ees-equipment-section');
       const list = document.getElementById('ees-equipment-list');
-      const footer = document.getElementById('ees-equipment-footer');
       if (!section || !list) return;
       // Reset
-      list.innerHTML = ''; footer.textContent = '';
+      list.innerHTML = '';
 
       // 1. Ocultar en warmup/cooldown/_activation:"auto" (igual que swaps)
       if (ctx === 'warmup' || ctx === 'cooldown') { section.style.display = 'none'; return; }
@@ -13435,43 +13632,19 @@ function _getPrevIdxFrom(d, fromIdx) {
         h += renderEquipmentItemHTML(v, slot, v.id === activeId);
       });
       list.innerHTML = h;
-      // CAMBIO v14: sin el pie "N equipos ocultos por tu condición" (ya no se oculta ninguno).
     }
 
-    // Item de variante — CAMBIO P4.3: diseño limpio tipo mockup (menos saturación).
-    //   Fila simple con borde; activa con borde acento + ✓. Sin fondos verdes ni texto extra
-    //   por defecto. La nota de efecto/unidad aparece en gris tenue solo en variantes NO activas.
+    // Un equipo de la lista. CAMBIO v27 (rediseño paso 7c): tarjeta del sistema; el activo lleva aro del acento y ✓ y no se toca. Lo que cambia
+    //   con el peso (P4.3) solo lo dicen los demás.
     function renderEquipmentItemHTML(variant, slot, isActive) {
-      const isDb = _variantIsDumbbell(variant);
-      // Sublínea informativa SOLO en variantes no activas (para no saturar la activa)
-      let sub = '';
-      if (!isActive) {
-        const bits = [];
-        bits.push(_variantEffectLabel(variant.factor));
-        if (isDb) bits.push('peso total entre las dos manos');
-        sub = `<div style="font-size:10px;color:var(--t3);margin-top:3px;line-height:1.35;">${_escHtml(bits.join(' · '))}</div>`;
-      }
+      const efecto = isActive ? '' : _variantEffectLabel(variant.factor) + (_variantIsDumbbell(variant) ? ' · peso total entre las dos manos' : '');
       // CAMBIO v14 (escoliosis: avisar, no bloquear): leyenda de riesgo SIEMPRE (también en la activa).
       const riskLbl = _riskLabelFor(variant);
-      const riskNote = riskLbl
-        ? `<div style="font-size:10px;color:#ef4444;margin-top:3px;line-height:1.35;">⚠️ ${_escHtml(riskLbl)}</div>`
-        : '';
-      const bd = isActive ? '1.5px solid var(--acc)' : '1px solid var(--bd)';
-      const nameColor = isActive ? 'var(--acc)' : 'var(--t1)';
-      const check = isActive
-        ? '<span style="color:var(--acc);font-weight:700;font-size:15px;flex-shrink:0;">✓</span>'
-        : '';
-      const onclick = isActive ? '' : `onclick="onEquipmentItemClick('${_escAttr(slot.id)}','${_escAttr(variant.id)}')"`;
-      const cursor = isActive ? 'default' : 'pointer';
-      return `
-        <div ${onclick} style="display:flex;align-items:center;gap:10px;background:var(--s2);border:${bd};border-radius:10px;padding:11px 13px;margin-bottom:7px;cursor:${cursor};">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:13px;font-weight:600;color:${nameColor};">${_escHtml(variant.name || variant.id)}</div>
-            ${sub}
-            ${riskNote}
-          </div>
-          ${check}
-        </div>`;
+      const txt = `<span class="ees-op-txt"><span class="ees-op-nom">${_escHtml(variant.name || variant.id)}</span>`
+        + (efecto ? `<span class="tarj-dato">${_escHtml(efecto)}</span>` : '')
+        + (riskLbl ? `<span class="tarj-dato par-riesgo">⚠️ ${_escHtml(riskLbl)}</span>` : '') + '</span>';
+      return isActive ? `<div class="ees-op actual" aria-current="true">${txt}${_icon('hecha', 20, 3)}</div>`
+        : `<button class="ees-op" onclick="onEquipmentItemClick('${_escAttr(slot.id)}','${_escAttr(variant.id)}')">${txt}</button>`;
     }
 
     // Tap en una variante (no activa) → aplica el switch.
@@ -13578,29 +13751,24 @@ function _getPrevIdxFrom(d, fromIdx) {
     // CAMBIO P3B.2-TOAST: helper para mostrar un mensaje breve confirmando que un swap se aplicó.
     //   Necesario porque en warmup/cooldown el nombre del ejercicio principal no está visible,
     //   y sin este toast el usuario no ve feedback al aplicar el cambio.
-    //   `tone` ∈ {'success','info','warn'} controla el color de fondo.
+    //   `tone` ∈ {'success','info','warn'}. CAMBIO v27 (rediseño paso 7c): decide el ícono; 'warn' (se eligió algo riesgoso) va además en rojo.
     let _swapToastTimer = null;
     function _showSwapToast(msg, tone) {
       const el = document.getElementById('swap-toast');
       if (!el) return;
-      const bg = (tone === 'info')
-        ? 'rgba(56,189,248,.95)'   // azul info (revert)
-        : (tone === 'warn')
-          ? 'rgba(239,68,68,.95)'  // CAMBIO v14: rojo warn (se eligió algo riesgoso para la condición)
-          : 'rgba(34,197,94,.95)'; // verde success (cambio aplicado)
-      el.style.background = bg;
-      el.textContent = msg;
-      el.style.display = 'block';
+      el.classList.toggle('toast-riesgo', tone === 'warn');
+      el.innerHTML = _icon(tone === 'warn' ? 'aviso' : tone === 'info' ? 'info' : 'hecha', 20) + `<span>${_escHtml(msg)}</span>`;
+      el.style.display = 'flex';
       // Forzar reflow para que la transición de entrada se vea
       void el.offsetWidth;
       el.style.opacity = '1';
       if (_swapToastTimer) clearTimeout(_swapToastTimer);
       _swapToastTimer = setTimeout(() => {
         el.style.opacity = '0';
-        setTimeout(() => { el.style.display = 'none'; }, 250);
+        // FIX v27: con el mismo timer, un aviso nuevo ya no se esconde por el final del anterior
+        _swapToastTimer = setTimeout(() => { el.style.display = 'none'; }, 250);
       }, 2600);
     }
-
 
     // ║                                                                        ║
     // ║  1. S.sessionSwaps añadido al estado; persistido en saveSession;       ║
@@ -13868,4 +14036,3 @@ function _getPrevIdxFrom(d, fromIdx) {
 </body>
 
 </html>
-<!-- prueba Claude Code 2026-06-19 -->
