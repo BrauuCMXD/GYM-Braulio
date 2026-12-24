@@ -166,19 +166,6 @@
       overscroll-behavior: contain;
     }
 
-    .hbar {
-      background: var(--s1);
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--bd);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
     /* CAMBIO v24 (rediseño paso 6): encabezado de una fila (44): ‹ y el título. Es el de Config y el que usarán las demás
        pantallas fuera del entreno; en las que se desplaza el body queda pegado arriba. */
     .cab {
@@ -202,6 +189,18 @@
       font-weight: 700;
     }
 
+    /* CAMBIO v26 (rediseño paso 7b): una pestaña no lleva ‹ y su título va a 16 del borde. A la derecha, el botón de la pantalla. */
+    .cab-tit:first-child {
+      padding-left: 12px;
+    }
+
+    .cab .btn-sec {
+      flex-shrink: 0;
+      width: auto;
+      margin: 4px 12px 4px 0;
+      padding: 0 14px;
+    }
+
     /* CAMBIO v25 (rediseño paso 7a): .cab con su avance debajo (cardio): los segmentos y la leyenda del entreno. */
     .cab-avance {
       flex-wrap: wrap;
@@ -210,15 +209,6 @@
     .cab-prog {
       flex: 0 0 100%;
       padding: 0 12px 4px;
-    }
-
-    .back-btn {
-      background: transparent;
-      border: none;
-      color: var(--t2);
-      padding: 4px 6px 4px 0;
-      font-size: 22px;
-      line-height: 1;
     }
 
     /* CAMBIO v18: el SVG de un ícono del HTML fijo no agrega el alto de una línea de texto. */
@@ -380,13 +370,6 @@
       background: var(--s2);
     }
 
-    .card {
-      background: var(--s1);
-      border: 1px solid var(--bd);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
     /* CAMBIO v19 (rediseño paso 2c): botones del sistema: principal (52 de alto) y secundario (44). */
     .btn-pri,
     .btn-sec {
@@ -480,7 +463,7 @@
     .cuerpo-nav {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 16px calc(var(--nav-h) + 16px);
+      padding: 12px 16px calc(var(--nav-h) + 16px);
     }
 
     #hist-list {
@@ -913,6 +896,11 @@
       display: none;
     }
 
+    /* CAMBIO v26: dos cifras: historial y detalle de un entreno. */
+    .cifras-2 {
+      grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    }
+
     .cifra {
       padding: 8px 12px;
     }
@@ -1193,7 +1181,8 @@
       .forma-chev,
       .btn-pri,
       .btn-sec,
-      .sem-dia {
+      .sem-dia,
+      .hist-fila {
         transition: none;
       }
     }
@@ -2110,12 +2099,6 @@
       color: var(--t3);
     }
 
-    .slb {
-      font-size: 10px;
-      color: var(--t3);
-      margin-top: 2px;
-    }
-
     /* CAMBIO v23 (rediseño paso 5): Inicio. Encabezado, tarjeta del ciclo (#prog-banner), «Siguiente» (#today-banner) y
        «Esta semana» (#day-grid), a 14 px. El hueco de la barra inferior lo pone .hueco-nav. */
     .ini {
@@ -2527,47 +2510,257 @@
       margin-top: 10px;
     }
 
-    /* History/PR */
-    .hist-row {
-      background: var(--s1);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
+    /* CAMBIO v26 (rediseño paso 7b): historial. Una fila tocable por entreno, en grupos con su fase como texto (.hist-fase). */
+    .hist-cifras {
+      margin: 12px 16px;
+    }
+
+    .hist-fase {
+      margin: 16px 0 8px;
+    }
+
+    .hist-fase:first-child {
+      margin-top: 0;
+    }
+
+    .hist-fila {
+      width: 100%;
+      min-height: 64px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--s1);
+      border: none;
+      border-radius: 14px;
+      text-align: left;
+      cursor: pointer;
       transition: transform .1s ease;
     }
 
-    .hist-row:active {
-      transform: scale(0.98);
+    .hist-fila + .hist-fila {
+      margin-top: 8px;
     }
 
-    /* CAMBIO G5-9: .hist-item apila el chip de fase ARRIBA y la fila debajo.
-       (Reemplaza el layout horizontal con barra vertical de G5-1.) */
-    .hist-item {
+    .hist-txt {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Nombre y volumen en la misma línea; si no caben, el volumen baja. */
+    .hist-cab {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 12px;
+    }
+
+    .hist-nombre {
+      flex: 1 1 110px;
+      min-width: 0;
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    /* Un dato y, si es parcial, su chip. */
+    .hist-dato {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+    }
+
+    .hist-fila .chip {
+      background: var(--s2);
+    }
+
+    /* «Borrar seleccionados», justo encima de la barra inferior; el JS la muestra con display block. Mide 65: ver .con-borrar. */
+    #hist-del-bar {
+      display: none;
+      position: fixed;
+      bottom: var(--nav-h);
+      left: 0;
+      right: 0;
+      z-index: 15;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      background: var(--s1);
+      border-top: 1px solid var(--bd);
+    }
+
+    .lista-vacia {
+      padding: 48px 16px;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t2);
+      text-align: center;
+    }
+
+    /* CAMBIO v26: detalle de un entreno guardado, a pantalla completa (showWorkoutDetail lo muestra con display flex). */
+    #workout-detail-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 650;
+      flex-direction: column;
+      max-width: 430px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    #workout-detail-modal .ss {
+      padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Título de 17 en una tarjeta: el ejercicio en el detalle y el mes en el calendario. */
+    .tarj-sub {
+      font-size: 17px;
+      line-height: 22px;
+      font-weight: 700;
+    }
+
+    /* Un renglón por serie: «1 · 45 kg × 10» y, a la derecha, su volumen. */
+    .wd-series {
+      margin-top: 6px;
+      list-style: none;
+    }
+
+    .wd-series li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    .wd-series li > :first-child span {
+      color: var(--t3);
+    }
+
+    /* CAMBIO v26: calendario. Cifras, panel de la semana, un mes por tarjeta y qué día es cada color, a 10 px. */
+    .cal {
       display: flex;
       flex-direction: column;
-      margin-bottom: 10px;
+      gap: 10px;
     }
-    .hist-item .hist-row {
+
+    .cal > * {
+      flex-shrink: 0;
       margin-bottom: 0;
     }
 
-    .pr-row {
-      background: var(--s1);
-      border-radius: 10px;
-      padding: 13px 16px;
-      margin-bottom: 8px;
-      border: 1px solid var(--bd);
+    .mes {
+      padding: 14px 12px;
+    }
+
+    .mes-dias {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .mes-sem {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--t3);
+    }
+
+    .mes-dia {
+      position: relative;
+      min-height: 44px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--t3);
+    }
+
+    /* Con ciclo iniciado se puede mantener pulsado (_attachMonthGridLongPress): sin seleccionar el número. */
+    .mes-dia[data-lp] {
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mes-dia.entrenado {
+      background: var(--s2);
+      font-weight: 700;
+      color: var(--t1);
+    }
+
+    /* El punto es el color del día (--day). */
+    .mes-dia.entrenado::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      background: var(--day);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22);
+    }
+
+    .mes-dia.hoy {
+      box-shadow: inset 0 0 0 2px var(--acc);
+    }
+
+    .cal-dias {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+      gap: 10px 8px;
+      list-style: none;
+    }
+
+    .cal-dias li {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--t2);
+    }
+
+    /* CAMBIO v26: panel «¿Qué llevo esta semana?» y menú para marcar un día: hojas del sistema (.capa y .hoja). */
+    #week-panel-modal {
+      z-index: 930;
+    }
+
+    #week-override-menu {
+      z-index: 940;
+    }
+
+    .wp-avance {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 0 12px;
+      border-bottom: 1px solid var(--bd);
+    }
+
+    .wp-regla {
+      padding-top: 12px;
+      border-top: 1px solid var(--bd);
     }
 
     .btn-pri:not([aria-disabled="true"]):not(:disabled):active,
     .btn-sec:not(:disabled):active,
-    .sem-dia:not(:disabled):active {
+    .sem-dia:not(:disabled):active,
+    .hist-fila:active {
       transform: scale(0.97);
     }
 
@@ -3352,6 +3545,18 @@
       cursor: pointer;
     }
 
+    /* CAMBIO v26: en el panel de la semana, la fila completa es un botón. */
+    button.cfg-dia {
+      width: 100%;
+      background: transparent;
+      border: none;
+      text-align: left;
+    }
+
+    .cfg-arrow > svg {
+      display: block;
+    }
+
     #dp-days-list {
       flex: 1 1 auto;
       min-height: 0;
@@ -3477,36 +3682,40 @@
     </div>
   </div>
 
-  <!-- CAMBIO G4-4: modal panel "¿Qué llevo esta semana?" — abierto desde la pantalla calendar.
-       Muestra los días configurados (active-days) con su estado en la semana en curso. Tap en un
-       día abre el mini-menú de override. -->
-  <div id="week-panel-modal"
-    style="display:none;position:fixed;inset:0;z-index:930;background:rgba(0,0,0,.92);flex-direction:column;align-items:center;justify-content:flex-start;padding:60px 16px 20px;overflow-y:auto;">
-    <div style="background:var(--s1);border-radius:18px;width:100%;max-width:380px;padding:20px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <div style="font-size:17px;font-weight:800;">📊 ¿Qué llevo esta semana?</div>
-        <button onclick="closeWeekPanel()" style="background:transparent;border:none;color:var(--t3);font-size:22px;cursor:pointer;padding:0 4px;line-height:1;">×</button>
+  <!-- PANEL «¿QUÉ LLEVO ESTA SEMANA?» (G4-4), desde el Calendario y el Inicio. Los días activos con su estado en la semana en curso; al tocar
+       uno se abre el menú de abajo. CAMBIO v26 (rediseño paso 7b): hoja del sistema; se cierra abajo. -->
+  <div id="week-panel-modal" class="capa capa-abajo" role="dialog" aria-modal="true" aria-labelledby="wp-tit">
+    <div class="hoja">
+      <div class="hoja-cab">
+        <h2 id="wp-tit" class="dlg-tit">¿Qué llevo esta semana?</h2>
+        <p id="wp-fase" class="tarj-dato"></p>
       </div>
-      <!-- Header con fase + progreso -->
-      <div id="wp-header" style="margin-bottom:14px;"></div>
-      <!-- Regla de conteo (siempre visible para que el usuario sepa qué cuenta) -->
-      <div id="wp-rule" style="font-size:11px;color:var(--t3);line-height:1.45;background:var(--s2);border-radius:8px;padding:10px 12px;margin-bottom:14px;"></div>
-      <!-- Lista de días del split -->
-      <div id="wp-days-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
-      <!-- Pie de panel -->
-      <div id="wp-footer" style="font-size:11px;color:var(--t3);text-align:center;margin-top:6px;"></div>
+      <div class="hoja-cuerpo">
+        <div id="wp-header" class="wp-avance"></div><!-- avance de la semana -->
+        <div id="wp-days-list"></div><!-- un botón por día -->
+        <div id="wp-rule" class="wp-regla"></div><!-- qué cuenta para avanzar -->
+      </div>
+      <div class="hoja-pie">
+        <button class="btn-sec" onclick="closeWeekPanel()">Cerrar</button>
+      </div>
     </div>
   </div>
 
-  <!-- CAMBIO G4-4: mini-menú para marcar un día como hecho/saltado/quitar marca.
-       Se abre desde tap en cualquier día del wp-days-list. -->
-  <div id="week-override-menu"
-    style="display:none;position:fixed;inset:0;z-index:940;background:rgba(0,0,0,.85);flex-direction:column;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:var(--s1);border-radius:16px;width:100%;max-width:320px;padding:20px;">
-      <div id="wom-title" style="font-size:16px;font-weight:800;text-align:center;margin-bottom:4px;"></div>
-      <div id="wom-sub" style="font-size:12px;color:var(--t3);text-align:center;margin-bottom:18px;"></div>
-      <div id="wom-actions" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <button onclick="closeWeekOverrideMenu()" style="margin-top:12px;width:100%;background:transparent;border:1px solid var(--bd);border-radius:10px;padding:11px;font-size:13px;color:var(--t2);cursor:pointer;">Cancelar</button>
+  <!-- MARCAR UN DÍA como hecho o saltado, o quitarle la marca (G4-4). Se abre desde el panel y al mantener pulsado el calendario.
+       CAMBIO v26: hoja con opciones de 64, como el menú de cardio; las llena openWeekOverrideMenu. -->
+  <div id="week-override-menu" class="capa capa-abajo" role="dialog" aria-modal="true" aria-labelledby="wom-title">
+    <div class="hoja">
+      <div class="hoja-cab sig-cab">
+        <span id="wom-disc" class="day-disc day-disc-lg" aria-hidden="true"></span>
+        <div class="sig-txt">
+          <h2 id="wom-title" class="dlg-tit"></h2>
+          <p id="wom-sub" class="tarj-dato"></p>
+        </div>
+      </div>
+      <div id="wom-actions" class="hoja-cuerpo cm-cuerpo"></div>
+      <div class="hoja-pie">
+        <button class="btn-sec" onclick="closeWeekOverrideMenu()">Cancelar</button>
+      </div>
     </div>
   </div>
 
@@ -3579,17 +3788,14 @@
 
 
   <!-- WORKOUT DETAIL MODAL -->
-  <div id="workout-detail-modal"
-    style="display:none;position:fixed;inset:0;background:var(--bg);z-index:650;overflow-y:auto;padding:0;">
-    <div
-      style="padding:16px;position:sticky;top:0;background:var(--bg);z-index:1;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;">
-      <button onclick="document.getElementById('workout-detail-modal').style.display='none'"
-        style="background:transparent;border:none;color:var(--t2);font-size:22px;padding:4px;">‹</button>
-      <span id="wd-title" style="font-size:15px;font-weight:700;"></span>
-      <button id="wd-delete-btn"
-        style="background:transparent;border:none;color:#ef4444;font-size:12px;font-weight:600;padding:4px 8px;">Borrar</button>
-    </div>
-    <div id="wd-body" style="padding:16px;"></div>
+  <!-- CAMBIO v26 (rediseño paso 7b): detalle de un entreno guardado, encima del Historial; lo llena showWorkoutDetail. -->
+  <div id="workout-detail-modal" role="dialog" aria-modal="true" aria-labelledby="wd-title">
+    <header class="cab">
+      <button class="ic-btn" onclick="document.getElementById('workout-detail-modal').style.display='none'" aria-label="Volver"><span data-icon="anterior" data-px="22"></span></button>
+      <h1 id="wd-title" class="cab-tit"></h1>
+      <button id="wd-delete-btn" class="btn-sec btn-peligro">Borrar</button>
+    </header>
+    <div id="wd-body" class="ss dia"></div>
   </div>
 
 
@@ -3995,37 +4201,36 @@
   </div>
 
   <!-- HISTORY -->
+  <!-- CAMBIO v26 (rediseño paso 7b): «Seleccionar» queda fijo arriba; las cifras y las filas las pinta renderHistory. -->
   <div id="screen-history" class="screen">
-    <div style="padding:20px 16px 8px;display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-size:22px;font-weight:800;">Historial</div>
-      <button id="hist-sel-btn" onclick="toggleHistorySelect()"
-        style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--t2);font-family:inherit;cursor:pointer;">Seleccionar</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 16px 12px;" id="hist-stats"></div>
-    <div class="cuerpo-nav" id="hist-list"></div>
-    <!-- CAMBIO v18: justo encima de la barra inferior (antes 56 px fijos) -->
-    <div id="hist-del-bar"
-      style="display:none;position:fixed;bottom:var(--nav-h);left:0;right:0;max-width:430px;margin:0 auto;background:var(--s1);border-top:1px solid var(--bd);padding:10px 16px;z-index:15;">
-      <button onclick="deleteSelectedWorkouts()"
-        style="width:100%;background:#ef4444;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:700;color:#fff;font-family:inherit;cursor:pointer;">🗑
-        Borrar seleccionados</button>
+    <header class="cab">
+      <h1 class="cab-tit">Historial</h1>
+      <button id="hist-sel-btn" class="btn-sec" onclick="toggleHistorySelect()">Seleccionar</button>
+    </header>
+    <div id="hist-stats" class="cifras cifras-2 hist-cifras"></div>
+    <div id="hist-list" class="cuerpo-nav"></div>
+    <div id="hist-del-bar">
+      <button class="btn-sec btn-peligro" onclick="deleteSelectedWorkouts()"><span data-icon="borrar" data-px="20"></span>Borrar seleccionados</button>
     </div>
   </div>
 
   <!-- PRs -->
+  <!-- CAMBIO v26 (rediseño paso 7b): Récords y Calendario con el encabezado de una fila. -->
   <div id="screen-prs" class="screen">
-    <div class="hbar"><button class="back-btn" onclick="switchTab('home')">‹</button>
-      <div style="font-size:17px;font-weight:700;">⭐ Récords Personales</div>
-    </div>
-    <div class="cuerpo-nav" id="prs-list"></div>
+    <header class="cab">
+      <button class="ic-btn" onclick="switchTab('home')" aria-label="Volver"><span data-icon="anterior" data-px="22"></span></button>
+      <h1 class="cab-tit">Récords personales</h1>
+    </header>
+    <div id="prs-list" class="cuerpo-nav"></div>
   </div>
 
   <!-- CALENDAR -->
   <div id="screen-calendar" class="screen">
-    <div class="hbar"><button class="back-btn" onclick="switchTab('home')">‹</button>
-      <div style="font-size:17px;font-weight:700;">📅 Calendario</div>
-    </div>
-    <div class="cuerpo-nav" id="cal-body"></div>
+    <header class="cab">
+      <button class="ic-btn" onclick="switchTab('home')" aria-label="Volver"><span data-icon="anterior" data-px="22"></span></button>
+      <h1 class="cab-tit">Calendario</h1>
+    </header>
+    <div id="cal-body" class="cuerpo-nav cal"></div>
   </div>
 
   <!-- ═══ CONFIGURACIÓN — CAMBIO v24 (rediseño paso 6) ══════════════════════════
@@ -5342,7 +5547,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v25', date: '23 dic 2026 · 20:26' }; // CAMBIO v25: rediseño paso 7a — día, cardio, fin del entreno y análisis
+    const APP_BUILD = { version: 'v26', date: '23 dic 2026 · 21:33' }; // CAMBIO v26: rediseño paso 7b — historial, detalle, calendario, semana y récords
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -6013,30 +6218,11 @@
     }
     function _isDeload() { return _currentPhaseKey() === 'dl'; }
 
-    // CAMBIO G5-2: info de fase a partir de su key ('acc'|'hyp'|'str'|'dl').
-    //   Deriva nombre y color de PHASES (fuente única). Nombres para el historial:
-    //   Acumulación / Hipertrofia / Fuerza / Deload (CAMBIO v16: antes «Descarga»; el resto de la
-    //   app dice «Deload» y PHASES ya no lleva emoji). Si la key es desconocida o falta
-    //   (entrenos viejos sin phase guardada) → null, y el render muestra "—" sin barra.
-    function _phaseInfoForKey(key) {
-      if (!key) return null;
-      const p = PHASES.find(x => x.key === key);
-      if (!p) return null;
-      const cleanNames = { acc: 'Acumulación', hyp: 'Hipertrofia', str: 'Fuerza', dl: 'Deload' }; // CAMBIO v16: «Deload», como en el resto de la app
-      return { key: p.key, name: cleanNames[p.key] || p.name, color: p.color };
-    }
-
-    // CAMBIO G5-9: prefijo del chip de fase en el historial. Decide entre semana del ciclo
-    //   y selección manual a partir de los campos guardados en cada entreno:
-    //   - h.phaseManual === true  → "SELECCIÓN MANUAL" (la fase se forzó desde Config; la semana
-    //                                del ciclo no representa esa fase).
-    //   - si hay h.week numérica  → "SEM N".
-    //   - si no hay nada útil     → '' (chip solo con el nombre de la fase).
-    //   Centralizado para que lista (renderHistory) y detalle (showWorkoutDetail) coincidan.
-    function _phaseChipPrefix(h) {
-      if (h && h.phaseManual) return 'SELECCIÓN MANUAL';
-      if (h && typeof h.week === 'number' && h.week > 0) return 'SEM ' + h.week;
-      return '';
+    // CAMBIO v26 (rediseño paso 7b): fase de un entreno guardado, en texto (historial y detalle): «Hipertrofia, semana 3» o, si estaba
+    //   elegida a mano, «Hipertrofia, elegida en Config» (la semana del ciclo no la representa). Registros viejos sin h.phase: ''.
+    function _faseTxt(h) {
+      const p = PHASES.find(x => x.key === h.phase);
+      return p ? p.name + (h.phaseManual ? ', elegida en Config' : h.week > 0 ? ', semana ' + h.week : '') : '';
     }
 
     // CAMBIO 1: detector de compuesto. Lee `compound:true` del JSON; si falta,
@@ -8592,10 +8778,13 @@ function _getPrevIdxFrom(d, fromIdx) {
       //   Se hace tras mostrar u ocultar la barra y en el frame siguiente para que el layout ya
       //   esté aplicado. Así el sticky/footer se ancla justo encima de la nav real.
       _syncNavHeight();
-      if (name === 'home') { renderHome(); window.scrollTo(0, 0); } // CAMBIO v23: abre desde arriba (el desplazamiento venía de Historial)
+      if (name === 'home') renderHome();
       if (name === 'history') renderHistory();
       if (name === 'prs') renderPRs();
       if (name === 'calendar') renderCalendar();
+      // CAMBIO v26 (rediseño paso 7b): las que se desplazan con el body abren desde arriba (v23: solo el Inicio); heredaban el desplazamiento de
+      //   la anterior. El detalle de un entreno va encima del Historial: al volver, la lista sigue donde estaba.
+      if (['home', 'history', 'prs', 'calendar'].includes(name)) window.scrollTo(0, 0);
       // CAMBIO v24 (rediseño paso 6): Config abre al día: la unidad también se cambia en la tabla de series.
       if (name === 'config') { loadConfigGrupo2(); _pintarDatos(); }
       // CAMBIO v25 (rediseño paso 7a): el día, el cardio y el análisis también abren desde arriba (heredaban el desplazamiento de la última vez).
@@ -8736,14 +8925,17 @@ function _getPrevIdxFrom(d, fromIdx) {
 
     let _histSelectMode = false;
     let _histSelected = new Set();
-    function toggleHistorySelect() {
-      _histSelectMode = !_histSelectMode;
-      _histSelected.clear();
+    // CAMBIO v26 (rediseño paso 7b): lo que cambia en la pantalla al entrar o salir de seleccionar: el botón, la barra de borrar y su espacio.
+    function _pintarSeleccion() {
       document.getElementById('hist-sel-btn').textContent = _histSelectMode ? 'Cancelar' : 'Seleccionar';
-      document.getElementById('hist-sel-btn').style.color = _histSelectMode ? '#ef4444' : 'var(--t2)';
       document.getElementById('hist-del-bar').style.display = _histSelectMode ? 'block' : 'none';
       document.getElementById('hist-list').classList.toggle('con-borrar', _histSelectMode); // CAMBIO v18: espacio para esa barra
       renderHistory();
+    }
+    function toggleHistorySelect() {
+      _histSelectMode = !_histSelectMode;
+      _histSelected.clear();
+      _pintarSeleccion();
     }
     function toggleHistoryItem(idx) {
       if (_histSelected.has(idx)) _histSelected.delete(idx);
@@ -8752,15 +8944,11 @@ function _getPrevIdxFrom(d, fromIdx) {
     }
     function deleteSelectedWorkouts() {
       if (_histSelected.size === 0) return;
-      showConfirm('🗑', '¿Borrar ' + _histSelected.size + ' entreno(s)?', 'Esta acción no se puede deshacer.', 'Sí, borrar', () => {
+      showConfirm('🗑', '¿Borrar ' + _plural(_histSelected.size, 'entreno') + '?', 'Esta acción no se puede deshacer.', 'Sí, borrar', () => {
         const sorted = [..._histSelected].sort((a, b) => b - a);
         sorted.forEach(i => history.splice(i, 1));
         save(); _histSelectMode = false; _histSelected.clear();
-        document.getElementById('hist-sel-btn').textContent = 'Seleccionar';
-        document.getElementById('hist-sel-btn').style.color = 'var(--t2)';
-        document.getElementById('hist-del-bar').style.display = 'none';
-        document.getElementById('hist-list').classList.remove('con-borrar'); // CAMBIO v18
-        renderHistory(); renderHome();
+        _pintarSeleccion(); renderHome();
       });
     }
 
@@ -11733,14 +11921,13 @@ function _getPrevIdxFrom(d, fromIdx) {
       S.equipmentMode = {};
     }
 
-    // CAMBIO parcial-5: píldora gris "PARCIAL · P%" para el historial y el detalle. h.partial marca
-    //   el registro, h.completionPct el %. Entrenos viejos/completos sin h.partial → '' (sin píldora).
-    //   Mismo patrón visual que el chip de fase (_phaseChipPrefix), en gris neutro.
+    // CAMBIO v26 (rediseño paso 7b): «Parcial · 82 %» en chip neutro, para el historial y el detalle. Completos y registros viejos (sin h.partial): ''.
     function _partialChipHtml(h) {
-      if (!h || !h.partial) return '';
-      const pct = (typeof h.completionPct === 'number') ? h.completionPct : 0;
-      return `<div style="display:inline-flex;align-items:center;background:var(--s2);border:1px solid var(--bd);border-radius:999px;padding:2px 10px;font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--t3);">PARCIAL · ${pct}%</div>`;
+      return h.partial ? `<span class="chip chip-neu">Parcial · ${h.completionPct || 0}\u00a0%</span>` : '';
     }
+    // CAMBIO v26: número y disco del día de un entreno guardado. En registros viejos sin dayId, el número sale de «DÍA 4».
+    function _numDia(h) { return h.dayId || String(h.dayNum || '').replace(/\D/g, ''); }
+    function _discoEntreno(h, tam) { return `<span class="day-disc ${tam}" style="--day:${h.dayColor || 'var(--bd2)'}">${_numDia(h)}</span>`; }
 
     // CAMBIO v25 (rediseño paso 7a): récords que salieron en este entreno, [nombre, peso, reps]: el del slot (pbs) es una serie de hoy y no
     //   estaba ya en otro entreno guardado (igualarlo no cuenta). `hoy` = id del entreno recién guardado. Solo lee.
@@ -11837,37 +12024,34 @@ function _getPrevIdxFrom(d, fromIdx) {
     }
     function goHome() { document.getElementById('done-sc').classList.remove('show'); switchTab('home'); }
 
+    // CAMBIO v26 (rediseño paso 7b): una serie guardada, en texto. esTiempo: el ejercicio se mide en segundos.
+    //   FIX v26: sin peso y sin tiempo (rueda abdominal) son reps; decía «12s». Lo guardado no cambia.
+    function _serieTxt(s, esTiempo) {
+      if (s.kind === 'amrap') return _plural(s.r, 'rep') + ' (AMRAP)'; // va primero: un AMRAP sin peso no es de tiempo
+      if (s.kind === 'timeAndWeight') return `${s.r}\u00a0s con ${s.w}\u00a0kg`; // FIX mancuernas-suma: el peso es la suma
+      if (s.w > 0) return `${s.w}\u00a0kg × ${s.r}`; // el peso de mancuernas se guarda total; por mano va bajo el nombre
+      return esTiempo ? s.r + '\u00a0s' : _plural(s.r, 'rep');
+    }
     function showWorkoutDetail(idx) {
       const h = history[idx]; if (!h) return;
-      const modal = document.getElementById('workout-detail-modal');
-      document.getElementById('wd-title').textContent = h.dayNum + ' — ' + h.dayName;
-      document.getElementById('wd-title').style.color = h.dayColor;
+      const modal = document.getElementById('workout-detail-modal'), body = document.getElementById('wd-body');
+      document.getElementById('wd-title').textContent = 'Día ' + _numDia(h);
       document.getElementById('wd-delete-btn').onclick = () => deleteWorkout(idx);
-      let html = `<div style="margin-bottom:16px;">
-    <div style="font-size:12px;color:var(--t3);">${h.date}</div>`;
-      // CAMBIO G5-6: chip de fase + semana en el detalle del entreno. Nombre completo en
-      //   español derivado de PHASES vía _phaseInfoForKey. Entrenos viejos sin h.phase: sin chip.
-      // CAMBIO parcial-5: chip de fase + píldora "PARCIAL · P%" en la misma fila (margin-top en el
-      //   wrapper). Sin partial, el resultado visual es idéntico al de antes (solo el chip de fase).
-      const _pinfoDetail = _phaseInfoForKey(h.phase);
-      let _chipsDetail = '';
-      if (_pinfoDetail) {
-        // CAMBIO G5-9: mismo criterio que la lista. Prefijo "SELECCIÓN MANUAL" o "Semana N".
-        const _pref = _phaseChipPrefix(h);
-        const _txt = (_pref ? _pref + ' · ' : '') + _pinfoDetail.name;
-        _chipsDetail += `<div style="display:inline-flex;align-items:center;gap:6px;background:${_pinfoDetail.color}1f;border:1px solid ${_pinfoDetail.color}44;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;color:${_pinfoDetail.color};">${_txt}</div>`;
-      }
-      _chipsDetail += _partialChipHtml(h);
-      if (_chipsDetail) {
-        html += `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;">${_chipsDetail}</div>`;
-      }
-      html += `
-    <div style="display:flex;gap:24px;margin-top:8px;">
-      <div><span style="font-size:20px;font-weight:800;color:${h.dayColor};">${h.elapsed}m</span><div style="font-size:10px;color:var(--t3);">TIEMPO</div></div>
-      <div><span style="font-size:20px;font-weight:800;color:${h.dayColor};">${fmtVolShort(h.totalVol)}</span><div style="font-size:10px;color:var(--t3);">VOLUMEN</div></div>
-    </div></div>`;
+      // CAMBIO v26 (rediseño paso 7b): el día con su disco, la fecha, la fase (_faseTxt), las dos cifras y una tarjeta por ejercicio.
+      let html = `<div class="sig-cab dia-cab">
+        ${_discoEntreno(h, 'day-disc-xl')}
+        <div class="sig-txt">
+          <h2 class="tarj-tit">${_escHtml(h.dayName)}</h2>
+          <p class="tarj-txt">${_escHtml(h.date)}</p>
+          <p class="tarj-nota hist-dato">${_faseTxt(h)}${_partialChipHtml(h)}</p>
+        </div>
+      </div>
+      <div class="cifras cifras-2">${_cifrasHtml([[h.elapsed + '\u00a0min', 'tiempo'], [fmtVolShort(h.totalVol), 'volumen']])}</div>`;
       if (h.exDetail && h.exDetail.length > 0) {
         h.exDetail.forEach(ex => {
+          // ¿Se mide en segundos? Lo dicen las reps del plan («45-60s»). Registros viejos sin slotId: por el nombre; si no aparece, segundos, como antes.
+          const slot = DAYS.flatMap(d => d.exercises || []).find(x => ex.slotId ? x.id === ex.slotId : _nombreEx(x) === ex.name);
+          const esTiempo = !slot || isTimeBased(slot);
           // CAMBIO P3B.2-HIST: agrupar series por su ref real (sets[].ref de P3B.1).
           //   Si todas las series tienen el mismo ref (o ninguno), 1 bloque con ese name.
           //   Si hay swap mid-session, varios bloques con el name correcto de cada uno.
@@ -11912,55 +12096,33 @@ function _getPrevIdxFrom(d, fromIdx) {
             });
           }
           groups.forEach(g => {
-            // CAMBIO P4.3b-HIST: marca discreta en texto (sin pills de color, sin saturar).
-            //   "· cambiado" si fue swap; "· {equipo}" si fue switch de equipo. En mancuernas,
-            //   el desglose por mano va SOLO en el título: "· Mancuernas (~37.5/mano)".
-            let tag = '';
-            if (g.isSwap) tag += ' · cambiado';
+            // Bajo el nombre, lo que no era del plan: «Cambiado» (swap) y el equipo; con par de mancuernas, el peso por mano de la primera serie.
+            const extra = g.isSwap ? ['Cambiado'] : [];
             if (g.isSwitch) {
-              let perHandTxt = '';
-              if (g.isDumbbell) {
-                const firstW = (g.sets.find(s => s && s.w > 0) || {}).w || 0;
-                if (firstW > 0) perHandTxt = ` (~${Math.round(firstW / 2 * 10) / 10}/mano)`;
-              }
-              tag += ` · ${g.equipName}${perHandTxt}`;
+              const kg = g.isDumbbell ? (g.sets.find(s => s && s.w > 0) || {}).w || 0 : 0;
+              extra.push(g.equipName + (kg > 0 ? ` (~${Math.round(kg / 2 * 10) / 10}\u00a0kg por mano)` : ''));
             }
-            const tagHtml = tag ? `<span style="font-weight:500;color:var(--t3);font-size:12px;">${_escHtml(tag)}</span>` : '';
-            html += `<div style="margin-bottom:14px;"><div style="font-size:14px;font-weight:700;margin-bottom:6px;border-left:3px solid ${h.dayColor};padding-left:10px;">${_escHtml(g.baseName)}${tagHtml}</div>`;
-            g.sets.forEach((s, i) => {
-              const vol = Math.round(s.w * s.r);
-              let display, volCol = '';
-              if (s.kind === 'amrap') {
-                // CAMBIO Grupo E (AMRAP): mostrar las reps logradas etiquetadas. Va primero para que
-                //   un AMRAP bodyweight (w=0) no caiga a la rama "Xs" de time-based.
-                display = s.r + ' reps (AMRAP)';
-              } else if (s.kind === 'timeAndWeight') {
-                display = s.r + 's · ' + s.w + ' kg'; // FIX mancuernas-suma
-              } else if (s.w > 0) {
-                // El peso de mancuernas se guarda TOTAL; el desglose por mano vive en el título.
-                display = s.w + ' kg × ' + s.r;
-                volCol = `<span style="color:var(--t3);">${vol} kg</span>`;
-              } else {
-                display = s.r + 's';
-              }
-              html += `<div style="display:flex;justify-content:space-between;padding:3px 0 3px 16px;font-size:13px;color:var(--t2);">
-          <span>${i + 1}. ${display}</span>
-          ${volCol}
-        </div>`;
-            });
-            html += `</div>`;
+            html += `<section class="card-lg">
+              <h3 class="tarj-sub">${_escHtml(g.baseName)}</h3>
+              ${extra.length ? `<p class="tarj-dato">${_escHtml(extra.join(' · '))}</p>` : ''}
+              <ol class="wd-series">${g.sets.map((s, i) => {
+                const vol = s.w > 0 && s.kind !== 'amrap' && s.kind !== 'timeAndWeight' ? `<span class="tarj-nota">${Math.round(s.w * s.r).toLocaleString('es-MX')}\u00a0kg</span>` : '';
+                return `<li><span><span>${i + 1} ·</span> ${_serieTxt(s, esTiempo)}</span>${vol}</li>`;
+              }).join('')}</ol>
+            </section>`;
           });
         });
       } else {
-        html += `<div style="font-size:13px;color:var(--t3);text-align:center;padding:20px;">Sin detalle de ejercicios (sesión anterior a la actualización)</div>`;
+        html += '<p class="lista-vacia">Sin detalle de ejercicios: este entreno es de una versión anterior de la app.</p>';
       }
-      document.getElementById('wd-body').innerHTML = html;
-      modal.style.display = 'block';
+      body.innerHTML = html;
+      modal.style.display = 'flex';
+      body.scrollTop = 0; // cada entreno abre desde arriba
     }
 
     function deleteWorkout(idx) {
       const h = history[idx]; if (!h) return;
-      showConfirm('🗑', '¿Borrar este entreno?', h.dayNum + ' — ' + h.dayName + ' (' + h.date + ')', 'Sí, borrar', () => {
+      showConfirm('🗑', '¿Borrar este entreno?', `Día ${_numDia(h)}, ${h.dayName}, del ${h.date}`, 'Sí, borrar', () => {
         history.splice(idx, 1); save();
         document.getElementById('workout-detail-modal').style.display = 'none';
         renderHome();
@@ -11985,72 +12147,50 @@ function _getPrevIdxFrom(d, fromIdx) {
       });
     }
 
-    // ═══ CALENDAR ═══════════════════════════════════════════════════════════════
+    // CAMBIO v26 (rediseño paso 7b): cifras, panel de la semana, un mes por tarjeta y qué día es cada color. Primero el mes en curso: con las
+    //   celdas de 44 y el anterior arriba, la semana de hoy quedaba fuera de la pantalla.
     function renderCalendar() {
       const body = document.getElementById('cal-body'); if (!body) return;
-      const now = new Date();
-      const year = now.getFullYear(), month = now.getMonth();
-      const trainedDates = new Set();
-      const trainedColors = {};
+      const now = new Date(), year = now.getFullYear(), month = now.getMonth();
+      // Fecha entrenada → color del día (el del entreno más nuevo de esa fecha).
+      const entrenado = {};
       history.forEach(h => {
         const d = new Date(h.id); // h.id is Date.now() timestamp
         const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-        trainedDates.add(key);
-        if (!trainedColors[key]) trainedColors[key] = h.dayColor || '#22c55e';
+        if (!entrenado[key]) entrenado[key] = h.dayColor || 'var(--bd2)';
       });
-      let html = '';
-      for (let mo = month - 1; mo <= month; mo++) {
-        const m = mo < 0 ? mo + 12 : mo;
-        const y = mo < 0 ? year - 1 : year;
-        html += buildMonthGrid(y, m, trainedDates, trainedColors, y === year && m === month);
-      }
-      const thisMonthCount = [...trainedDates].filter(k => { const p = k.split('-'); return parseInt(p[0]) === year && parseInt(p[1]) === (month + 1); }).length;
-      const streak = calcStreak();
-      // CAMBIO G4-5: botón de panel "¿Qué llevo esta semana?" arriba del calendario mensual.
-      //   Solo visible si hay un ciclo iniciado (CYCLE_START != null). Si no, mensaje guía corto.
-      // CAMBIO v16: relleno de acento → --acc-fill con letra --acc-on
-      const weekPanelBtn = CYCLE_START
-        ? `<button onclick="openWeekPanel()" style="width:100%;background:var(--acc-fill);color:var(--acc-on);border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px;">📊 ¿Qué llevo esta semana?</button>`
-        : `<div style="background:var(--s2);border:1px dashed var(--bd);border-radius:12px;padding:12px;font-size:12px;color:var(--t3);text-align:center;margin-bottom:14px;">Inicia un ciclo desde el inicio para ver tu progreso semanal aquí.</div>`;
-      html = weekPanelBtn + `<div style="display:flex;gap:10px;margin-bottom:16px;">
-    <div class="card" style="flex:1;text-align:center;"><div style="font-size:22px;font-weight:800;color:#22c55e;">${thisMonthCount}</div><div class="slb" style="margin-top:2px;">ESTE MES</div></div>
-    <div class="card" style="flex:1;text-align:center;"><div style="font-size:22px;font-weight:800;color:#f59e0b;">${streak}</div><div class="slb" style="margin-top:2px;">RACHA (semanas)</div></div>
-    <div class="card" style="flex:1;text-align:center;"><div style="font-size:22px;font-weight:800;color:#3b82f6;">${history.length}</div><div class="slb" style="margin-top:2px;">TOTAL</div></div>
-  </div>`+ html;
-      body.innerHTML = html;
+      const esteMes = Object.keys(entrenado).filter(k => k.startsWith(`${year}-${month + 1}-`)).length;
+      // CAMBIO G4-5: el panel "¿Qué llevo esta semana?" solo con un ciclo iniciado (CYCLE_START). Si no, mensaje guía corto.
+      body.innerHTML = `<div class="cifras">${_cifrasHtml([[esteMes, esteMes === 1 ? 'día este mes' : 'días este mes'], [calcStreak() + '\u00a0sem', 'racha'],
+          [history.length, history.length === 1 ? 'entreno' : 'entrenos']])}</div>
+        ${CYCLE_START ? '<button class="btn-pri" onclick="openWeekPanel()">¿Qué llevo esta semana?</button>'
+          : '<p class="card-sm tarj-dato">Inicia un ciclo en el Inicio para ver aquí tu progreso semanal.</p>'}
+        ${buildMonthGrid(year, month, entrenado)}
+        ${buildMonthGrid(month ? year : year - 1, (month + 11) % 12, entrenado)}
+        <section class="card-lg tarj">
+          <h2 class="tarj-etq">El color de cada día</h2>
+          <ul class="cal-dias">${DAYS.map(d => `<li><span class="day-disc day-disc-md" style="--day:${d.color}">${d.id}</span>${_escHtml(d.name)}</li>`).join('')}</ul>
+        </section>`;
       // CAMBIO G5-7: tras pintar el grid mensual, enganchar el long-press en las celdas.
       _attachMonthGridLongPress();
     }
 
-    function buildMonthGrid(year, month, trainedDates, trainedColors, isCurrent) {
-      const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-      const days = ['L', 'M', 'Mi', 'J', 'V', 'S', 'D'];
-      const first = new Date(year, month, 1);
-      const lastDay = new Date(year, month + 1, 0).getDate();
-      let startDay = (first.getDay() + 6) % 7; // Monday=0
-      const today = new Date(); const isToday = (d) => today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
-      let h = `<div class="card" style="margin-bottom:12px;${isCurrent ? 'border-color:var(--t3);' : ''}">
-    <div style="font-size:14px;font-weight:700;margin-bottom:10px;${isCurrent ? 'color:var(--t1);' : 'color:var(--t3);'}">${months[month]} ${year}</div>
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;">`;
-      days.forEach(d => { h += `<div style="font-size:10px;color:var(--t3);padding:4px 0;font-weight:600;">${d}</div>`; });
-      for (let i = 0; i < startDay; i++) h += '<div></div>';
-      for (let d = 1; d <= lastDay; d++) {
-        const key = year + '-' + (month + 1) + '-' + d;
-        const trained = trainedDates.has(key);
-        const color = trainedColors[key] || '#22c55e';
-        const todayBorder = isToday(d) ? 'border:1.5px solid var(--t1);' : '';
-        // CAMBIO G5-7: cada celda es "long-pressable". Solo tiene sentido si hay un ciclo activo
-        //   (el override de 7A vive dentro de un ciclo). Marcamos las celdas con data-lp="1" y
-        //   delegamos el long-press a _attachMonthGridLongPress (se engancha tras pintar el grid).
-        const lpAttr = CYCLE_START ? ' data-lp="1"' : '';
-        if (trained) {
-          h += `<div${lpAttr} style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin:auto;font-size:12px;font-weight:700;background:${color}33;color:${color};${todayBorder}${CYCLE_START ? 'cursor:pointer;' : ''}">${d}</div>`;
-        } else {
-          h += `<div${lpAttr} style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin:auto;font-size:12px;color:var(--t3);opacity:.5;${todayBorder}${CYCLE_START ? 'cursor:pointer;' : ''}">${d}</div>`;
-        }
-      }
-      h += '</div></div>';
-      return h;
+    // CAMBIO v26 (rediseño paso 7b): un mes en su tarjeta. Día entrenado: fondo, número en negrita y el punto de su color; hoy, aro del acento.
+    function buildMonthGrid(year, month, entrenado) {
+      const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const huecos = (new Date(year, month, 1).getDay() + 6) % 7; // Monday=0
+      const ultimo = new Date(year, month + 1, 0).getDate();
+      const hoy = new Date(), hoyDia = hoy.getFullYear() === year && hoy.getMonth() === month ? hoy.getDate() : 0;
+      // CAMBIO G5-7: las celdas se mantienen pulsadas (data-lp) solo con un ciclo activo: el override de 7A vive dentro de un ciclo.
+      const lp = CYCLE_START ? ' data-lp="1"' : '';
+      const celdas = Array.from({ length: ultimo }, (_, i) => {
+        const color = entrenado[`${year}-${month + 1}-${i + 1}`];
+        return `<div class="mes-dia${color ? ' entrenado' : ''}${i + 1 === hoyDia ? ' hoy' : ''}"${lp}${color ? ` style="--day:${color}"` : ''}>${i + 1}</div>`;
+      }).join('');
+      return `<section class="card-lg mes">
+        <h2 class="tarj-sub">${meses[month]} ${year}</h2>
+        <div class="mes-dias">${['L', 'M', 'Mi', 'J', 'V', 'S', 'D'].map(d => `<div class="mes-sem">${d}</div>`).join('')}${'<div></div>'.repeat(huecos)}${celdas}</div>
+      </section>`;
     }
 
     // CAMBIO G5-7: long-press (~500ms) en celdas del calendario mensual para abrir el override
@@ -12219,145 +12359,72 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (!modal) return;
       _renderWeekPanel();
       modal.style.display = 'flex';
+      modal.querySelector('.hoja-cuerpo').scrollTop = 0; // CAMBIO v26: abre desde arriba
     }
     function closeWeekPanel() {
       const modal = document.getElementById('week-panel-modal');
       if (modal) modal.style.display = 'none';
     }
+    // CAMBIO v26 (rediseño paso 7b): avance en segmentos, una fila de 56 por día (disco, nombre y estado) y, al final, qué cuenta.
     function _renderWeekPanel() {
+      const pon = (id, html) => { document.getElementById(id).innerHTML = html; };
       if (!CYCLE_START) {
         // Defensa: en teoría el botón ni aparece sin ciclo, pero por si acaso.
-        const elH = document.getElementById('wp-header');
-        if (elH) elH.innerHTML = '<div style="font-size:13px;color:var(--t3);">Inicia un ciclo desde el inicio para ver tu progreso semanal.</div>';
-        document.getElementById('wp-rule').style.display = 'none';
-        document.getElementById('wp-days-list').innerHTML = '';
-        document.getElementById('wp-footer').innerHTML = '';
+        pon('wp-fase', 'Inicia un ciclo en el Inicio para ver tu progreso semanal.');
+        ['wp-header', 'wp-days-list', 'wp-rule'].forEach(id => pon(id, ''));
         return;
       }
-      const ws = _buildWeekState();
-      const profile = getActiveProfile();
-      const phaseName = ws.phase.name;
-      const phaseColor = ws.phase.color;
-
-      // Header
-      const hEl = document.getElementById('wp-header');
-      hEl.innerHTML = `
-        <div style="background:${phaseColor}18;border:1px solid ${phaseColor}44;border-radius:12px;padding:12px 14px;">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:${phaseColor};margin-bottom:3px;">SEMANA ${ws.absWeek} DE 7 — ${phaseName.toUpperCase()}</div>
-          <div style="font-size:15px;font-weight:800;color:var(--t1);">${profile.name || 'Tu rutina'}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-            <div style="font-size:13px;color:var(--t2);">Progreso semanal</div>
-            <div style="font-size:18px;font-weight:800;color:${phaseColor};">${ws.done + ws.skipped} / ${ws.totalNeeded}</div>
-          </div>
-          <div style="height:6px;background:var(--bd);border-radius:6px;overflow:hidden;margin-top:6px;">
-            <div style="height:100%;background:${phaseColor};border-radius:6px;width:${Math.min(100, Math.round(((ws.done + ws.skipped) / ws.totalNeeded) * 100))}%;transition:width .3s;"></div>
-          </div>
-        </div>
-      `;
-
+      const ws = _buildWeekState(), avance = ws.done + ws.skipped;
+      pon('wp-fase', `${_escHtml(getActiveProfile().name || 'Tu rutina')} · ${ws.phase.name}, semana ${ws.absWeek} de 7`);
+      pon('wp-header', `<div class="tarj-fila"><span class="tarj-etq">Progreso semanal</span><span class="tarj-dato">${avance} de ${ws.totalNeeded} días</span></div>
+        <div class="ses-segs">${Array.from({ length: ws.totalNeeded }, (_, i) => `<span class="ses-seg${i < avance ? ' lleno' : ''}"></span>`).join('')}</div>
+        <p class="tarj-dato">${_plural(ws.done, 'hecho')}, ${_plural(ws.skipped, 'saltado')} y ${_plural(ws.pending, 'pendiente')}</p>`);
+      pon('wp-days-list', ws.configuredDayIds.map(id => {
+        const d = DAYS.find(x => x.id === id);
+        if (!d) return '';
+        const { state, source } = ws.perDay[id];
+        const txt = state === 'done' ? (source === 'session' ? 'Entrenado' : 'Marcado como hecho')
+          : state === 'skip' ? 'Saltado, no cuenta como entreno' : 'Pendiente';
+        return `<button class="cfg-dia" onclick="openWeekOverrideMenu(${id})">
+          <span class="day-disc day-disc-md" style="--day:${d.color}">${d.id}</span>
+          <span class="cfg-txt"><span class="cfg-row-label">${_escHtml(d.name)}</span><span class="cfg-row-sub">${txt}</span></span>
+          ${state === 'done' ? `<span class="hecho-ico">${_icon('hecha', 18, 3)}</span>` : ''}
+          <span class="cfg-arrow">${_icon('siguiente', 18)}</span>
+        </button>`;
+      }).join('') || '<p class="lista-vacia">No hay días activos. Elígelos en Config.</p>');
       // Regla de conteo (siempre visible para que el usuario sepa qué cuenta)
-      const ruleEl = document.getElementById('wp-rule');
-      ruleEl.style.display = 'block';
-      ruleEl.innerHTML = `
-        <div style="font-weight:700;color:var(--t2);margin-bottom:4px;">📐 Qué cuenta para avanzar la semana:</div>
-        <div>• Cada <b>entreno guardado</b> con "Terminar" cuenta como 1 día.</div>
-        <div>• Cada <b>día marcado como hecho o saltado</b> también cuenta como 1 día.</div>
-        <div>• Cuando completas ${ws.dpw} días, pasas a la siguiente semana del ciclo.</div>
-      `;
-
-      // Lista de días
-      const listEl = document.getElementById('wp-days-list');
-      let listHtml = '';
-      ws.configuredDayIds.forEach(id => {
-        const dayMeta = DAYS.find(d => d.id === id);
-        if (!dayMeta) return;
-        const st = ws.perDay[id].state;
-        const src = ws.perDay[id].source;
-        let icon, label, bg, fg, border;
-        if (st === 'done') {
-          icon = '✅';
-          label = src === 'session' ? 'Entrenado' : 'Marcado como hecho';
-          bg = '#22c55e1a'; fg = '#22c55e'; border = '#22c55e44';
-        } else if (st === 'skip') {
-          icon = '⏭️';
-          label = 'Saltado (no cuenta como entreno)';
-          bg = 'var(--s2)'; fg = 'var(--t3)'; border = 'var(--bd)';
-        } else {
-          icon = '⏳';
-          label = 'Pendiente';
-          bg = 'var(--s2)'; fg = 'var(--t2)'; border = 'var(--bd)';
-        }
-        listHtml += `
-          <button onclick="openWeekOverrideMenu(${id})" style="display:flex;align-items:center;gap:12px;background:${bg};border:1px solid ${border};border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;width:100%;">
-            <div style="font-size:22px;">${icon}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:700;color:var(--t1);">${dayMeta.num} — ${dayMeta.name}</div>
-              <div style="font-size:11px;color:${fg};margin-top:2px;">${label}</div>
-            </div>
-            <div style="font-size:12px;color:var(--t3);">›</div>
-          </button>
-        `;
-      });
-      if (!listHtml) {
-        listHtml = '<div style="font-size:12px;color:var(--t3);text-align:center;padding:14px;">No hay días configurados en active-days.</div>';
-      }
-      listEl.innerHTML = listHtml;
-
-      // Footer con totales
-      const footerEl = document.getElementById('wp-footer');
-      footerEl.innerHTML = `${ws.done} entrenado(s) · ${ws.skipped} saltado(s) · ${ws.pending} pendiente(s)`;
+      pon('wp-rule', `<h3 class="form-tit">Qué cuenta para avanzar la semana</h3>
+        <ul class="form-lista">
+          <li>Cada entreno guardado cuenta como 1 día.</li>
+          <li>Cada día marcado como hecho o saltado también cuenta como 1 día.</li>
+          <li>Al completar ${ws.dpw} días, pasas a la siguiente semana del ciclo.</li>
+        </ul>`);
     }
     // CAMBIO G4-7: mini-menú de override por día.
     let _womCurrentDayId = null;
+    // CAMBIO v26 (rediseño paso 7b): el día con su disco, su estado y cada opción con lo que hace. Los tres casos son los de siempre.
     function openWeekOverrideMenu(dayId) {
       _womCurrentDayId = dayId;
       const dayMeta = DAYS.find(d => d.id === dayId);
       if (!dayMeta) return;
       const ws = _buildWeekState();
       const cur = ws.perDay[dayId] || { state: 'pending', source: null };
-
-      document.getElementById('wom-title').textContent = `${dayMeta.num} — ${dayMeta.name}`;
-      let subText = '';
-      if (cur.state === 'done' && cur.source === 'session') subText = 'Ya está registrado como entrenado.';
-      else if (cur.state === 'done') subText = 'Marcado como hecho manualmente.';
-      else if (cur.state === 'skip') subText = 'Saltado (cuenta para avanzar, sin contarse como entreno).';
-      else subText = '¿Qué quieres hacer con este día?';
-      document.getElementById('wom-sub').textContent = subText;
-
-      const actionsEl = document.getElementById('wom-actions');
-      let actionsHtml = '';
-      // Caso 1: sesión real → no se puede modificar (hay que borrar desde Historial).
-      if (cur.source === 'session') {
-        actionsHtml = `
-          <div style="font-size:12px;color:var(--t2);background:var(--s2);border-radius:10px;padding:12px;text-align:center;line-height:1.45;">
-            Este día ya tiene un entreno guardado.<br>
-            Para revertirlo, bórralo desde Historial.
-          </div>
-        `;
-      } else if (cur.state === 'pending') {
+      const disco = document.getElementById('wom-disc');
+      disco.style.setProperty('--day', dayMeta.color); disco.textContent = dayMeta.id;
+      document.getElementById('wom-title').textContent = dayMeta.name;
+      document.getElementById('wom-sub').textContent = cur.source === 'session' ? 'Ya está registrado como entrenado'
+        : cur.state === 'done' ? 'Marcado como hecho'
+        : cur.state === 'skip' ? 'Saltado: avanza la semana sin contar como entreno' : '¿Qué quieres hacer con este día?';
+      const op = (accion, tit, txt) => `<button class="btn-sec cm-op" onclick="${accion}"><span class="cm-op-tit">${tit}</span><span class="tarj-dato">${txt}</span></button>`;
+      const hecho = tit => op(`setWeekOverride(${dayId}, 'done')`, tit, 'Cuenta como entreno de esta semana');
+      const saltar = tit => op(`setWeekOverride(${dayId}, 'skip')`, tit, 'Avanza la semana sin contar como entreno');
+      document.getElementById('wom-actions').innerHTML =
+        // Caso 1: sesión real → no se puede modificar (hay que borrar desde Historial).
+        cur.source === 'session' ? '<p class="tarj-txt">Este día ya tiene un entreno guardado. Para quitarlo, bórralo en Historial.</p>'
         // Caso 2: pendiente → opciones de marcar hecho o saltar.
-        actionsHtml = `
-          <button onclick="setWeekOverride(${dayId}, 'done')" style="display:flex;align-items:center;gap:10px;background:#22c55e22;border:1px solid #22c55e66;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;color:#22c55e;cursor:pointer;text-align:left;">
-            <span style="font-size:18px;">✅</span> Marcar como hecho
-          </button>
-          <button onclick="setWeekOverride(${dayId}, 'skip')" style="display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;text-align:left;">
-            <span style="font-size:18px;">⏭️</span> Saltar (no entreno hoy)
-          </button>
-        `;
-      } else {
+        : cur.state === 'pending' ? hecho('Marcar como hecho') + saltar('Saltar este día')
         // Caso 3: override activo (done/skip por usuario) → permitir quitar marca o cambiar.
-        const otherKind = cur.state === 'done' ? 'skip' : 'done';
-        const otherLabel = cur.state === 'done' ? '⏭️ Cambiar a saltado' : '✅ Cambiar a hecho';
-        actionsHtml = `
-          <button onclick="clearWeekOverride(${dayId})" style="display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;text-align:left;">
-            <span style="font-size:18px;">↩️</span> Quitar marca (volver a pendiente)
-          </button>
-          <button onclick="setWeekOverride(${dayId}, '${otherKind}')" style="display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;text-align:left;">
-            <span style="font-size:18px;">${otherKind === 'done' ? '✅' : '⏭️'}</span> ${otherLabel}
-          </button>
-        `;
-      }
-      actionsEl.innerHTML = actionsHtml;
+        : op(`clearWeekOverride(${dayId})`, 'Quitar la marca', 'El día vuelve a pendiente') + (cur.state === 'done' ? saltar('Cambiar a saltado') : hecho('Cambiar a hecho'));
       document.getElementById('week-override-menu').style.display = 'flex';
     }
     function closeWeekOverrideMenu() {
@@ -12376,8 +12443,8 @@ function _getPrevIdxFrom(d, fromIdx) {
       const key = `${csISO}-${absWeek}-${dayId}`;
       const titleText = kind === 'done' ? '¿Marcar como hecho?' : '¿Saltar este día?';
       const bodyText = kind === 'done'
-        ? `${dayMeta.num} — ${dayMeta.name} contará como entreno hecho para esta semana, aunque no esté guardado en historial.`
-        : `${dayMeta.num} — ${dayMeta.name} no contará como entreno (no suma para tu volumen), pero sí avanza la semana del ciclo.`;
+        ? `El día ${dayMeta.id}, ${dayMeta.name}, contará como entreno hecho esta semana, aunque no esté guardado en el Historial.`
+        : `El día ${dayMeta.id}, ${dayMeta.name}, no contará como entreno (no suma para tu volumen), pero sí avanza la semana del ciclo.`;
       // CAMBIO G4-18: cerrar el override-menu ANTES de mostrar el confirm. El confirm-modal
       //   (z-index 960) ahora va encima de los modales del panel, pero cerrar el menú evita
       //   apilar capas y deja el confirm limpio sobre el panel.
@@ -12411,7 +12478,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (keysToTry.length === 0) { closeWeekOverrideMenu(); return; }
       // CAMBIO G4-18: cerrar el override-menu antes del confirm (ver nota en setWeekOverride).
       closeWeekOverrideMenu();
-      showConfirm('↩️', '¿Quitar marca?', `${dayMeta.num} — ${dayMeta.name} volverá a estar pendiente.`, 'Sí, quitar', () => {
+      showConfirm('↩️', '¿Quitar marca?', `El día ${dayMeta.id}, ${dayMeta.name}, volverá a estar pendiente.`, 'Sí, quitar', () => {
         keysToTry.forEach(k => { delete all[k]; });
         _saveWeekOverrides(all);
         _renderWeekPanel();
@@ -12467,53 +12534,34 @@ function _getPrevIdxFrom(d, fromIdx) {
       showScreen('nutrition');
     }
 
-    // ═══ HISTORY & PRs ══════════════════════════════════════════════════════════
+    // CAMBIO v26 (rediseño paso 7b): una fila por entreno con el disco de su día. La fase es la guardada en cada registro (_faseTxt) y sale como
+    //   título de cada grupo seguido. Al seleccionar, la fila completa es su casilla.
     function renderHistory() {
       const tv = history.reduce((a, h) => a + (h.totalVol || 0), 0);
-      document.getElementById('hist-stats').innerHTML =
-        `<div class="card" style="text-align:center;"><div style="font-size:24px;font-weight:800;">${history.length}</div><div class="slb" style="margin-top:4px;">SESIONES</div></div>
-     <div class="card" style="text-align:center;"><div style="font-size:24px;font-weight:800;">${tv > 0 ? fmtVolShort(tv) : '—'}</div><div class="slb" style="margin-top:4px;">VOL. TOTAL</div></div>`;
-      if (history.length === 0) {
-        document.getElementById('hist-list').innerHTML = `<div style="color:var(--t3);text-align:center;padding:60px 0;font-size:15px;">Aún no hay entrenamientos</div>`;
-        return;
-      }
-      document.getElementById('hist-list').innerHTML = history.map((h, i) => {
-        const sel = _histSelected.has(i);
-        const checkHtml = _histSelectMode ? `<div onclick="event.stopPropagation();toggleHistoryItem(${i})" style="width:24px;height:24px;border-radius:6px;border:2px solid ${sel ? '#ef4444' : 'var(--bd)'};background:${sel ? '#ef4444' : 'transparent'};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:10px;cursor:pointer;font-size:12px;color:#fff;">${sel ? '✓' : ''}</div>` : '';
-        // CAMBIO G5-9: chip horizontal de fase ARRIBA de cada fila (reemplaza la barra vertical
-        //   de G5-1, que era poco legible rotada 90°). La fase real es la GUARDADA en cada
-        //   registro (h.phase) — así un bloque que abarque un cambio de fase muestra la fase
-        //   correcta por entrada. Color/nombre derivan de PHASES vía _phaseInfoForKey.
-        //   El prefijo lo decide _phaseChipPrefix: "SELECCIÓN MANUAL" si la fase fue forzada en
-        //   Config (h.phaseManual), o "SEM N" con la semana del ciclo. Entrenos viejos sin
-        //   h.phase → sin chip (retrocompat, no rompe el render).
-        const pinfo = _phaseInfoForKey(h.phase);
-        let chipHtml = '';
-        if (pinfo) {
-          const prefix = _phaseChipPrefix(h);
-          const txt = (prefix ? prefix + ' · ' : '') + pinfo.name.toUpperCase();
-          // CAMBIO parcial-5: la separación (margin-bottom) y el alineado pasan al wrapper de chips
-          //   de abajo, para que el chip de fase y la píldora PARCIAL convivan en la misma fila.
-          chipHtml = `<div style="display:inline-flex;align-items:center;background:${pinfo.color}1f;border:1px solid ${pinfo.color}44;border-radius:999px;padding:2px 10px;font-size:10px;font-weight:800;letter-spacing:.5px;color:${pinfo.color};">${txt}</div>`;
-        }
-        // CAMBIO parcial-5: píldora "PARCIAL · P%" junto al chip de fase (gris, mismo patrón).
-        const partialHtml = _partialChipHtml(h);
-        const chipsHtml = (chipHtml || partialHtml)
-          ? `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">${chipHtml}${partialHtml}</div>`
-          : '';
-        const rowHtml = `<div class="hist-row" style="border-left:3px solid ${h.dayColor || '#555'};cursor:pointer;" onclick="${_histSelectMode ? 'toggleHistoryItem(' + i + ')' : 'showWorkoutDetail(' + i + ')'}">
-      ${checkHtml}<div style="flex:1;"><div style="font-size:14px;font-weight:700;">${h.dayNum || ''} — ${h.dayName}</div><div style="font-size:12px;color:var(--t3);margin-top:2px;">${h.date}</div></div>
-      <div style="text-align:right;"><div style="color:${h.dayColor};font-size:17px;font-weight:800;">${fmtVolShort(h.totalVol)}</div><div style="font-size:12px;color:var(--t3);">${h.elapsed} min</div></div></div>`;
-        // CAMBIO G5-9: .hist-item ahora apila vertical: chips arriba + fila abajo.
-        return `<div class="hist-item">${chipsHtml}${rowHtml}</div>`;
+      document.getElementById('hist-stats').innerHTML = _cifrasHtml([[history.length, history.length === 1 ? 'entreno' : 'entrenos'], [tv > 0 ? fmtVolShort(tv) : '—', 'volumen total']]);
+      const lista = document.getElementById('hist-list');
+      if (history.length === 0) { lista.innerHTML = '<p class="lista-vacia">Aún no hay entrenos guardados.</p>'; return; }
+      const hayFases = history.some(h => _faseTxt(h));
+      let grupo = '';
+      lista.innerHTML = history.map((h, i) => {
+        const fase = hayFases ? _faseTxt(h) || 'Sin fase guardada' : '';
+        const titulo = fase !== grupo ? `<h2 class="tarj-etq hist-fase">${fase}</h2>` : '';
+        grupo = fase;
+        const fila = `${_discoEntreno(h, 'day-disc-lg')}<span class="hist-txt">
+            <span class="hist-cab"><span class="hist-nombre">${_escHtml(h.dayName)}</span><span class="fin-num">${fmtVolShort(h.totalVol)}</span></span>
+            <span class="tarj-dato hist-dato"><span>${_escHtml(h.date)} · ${h.elapsed}\u00a0min</span>${_partialChipHtml(h)}</span>
+          </span>`;
+        return titulo + (_histSelectMode
+          ? `<label class="hist-fila"><span class="casilla"><input type="checkbox" ${_histSelected.has(i) ? 'checked' : ''} onchange="toggleHistoryItem(${i})">${_icon('hecha', 18, 3)}</span>${fila}</label>`
+          : `<button class="hist-fila" onclick="showWorkoutDetail(${i})">${fila}</button>`);
       }).join('');
     }
+    // CAMBIO v26 (rediseño paso 7b): una sola tarjeta con las filas de .fin-lista: nombre y peso × reps. No hay fecha guardada del récord.
     function renderPRs() {
       const all = Object.values(pbs);
       document.getElementById('prs-list').innerHTML = all.length === 0
-        ? `<div style="color:var(--t3);text-align:center;padding:60px 0;font-size:15px;">Completa tu primer entreno para ver tus PRs</div>`
-        // CAMBIO v16: peso del PR en --acc (dorado fijo no se leía en tema claro)
-        : all.map(p => `<div class="pr-row"><div style="font-size:13px;color:var(--t2);flex:1;padding-right:12px;">${p.name}</div><div style="font-size:15px;font-weight:800;color:var(--acc);">${p.weight} kg × ${p.reps}</div></div>`).join('');
+        ? '<p class="lista-vacia">Completa tu primer entreno para ver tus récords.</p>'
+        : `<ul class="card-lg fin-lista">${all.map(p => `<li class="fin-fila"><span class="fin-ex">${_escHtml(String(p.name || '').replace('▸ CORE: ', ''))}</span><span class="fin-num">${p.weight}\u00a0kg × ${p.reps}</span></li>`).join('')}</ul>`;
     }
 
 
