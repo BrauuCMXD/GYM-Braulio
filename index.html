@@ -666,6 +666,13 @@
       justify-content: center;
       padding: 24px 16px;
       background: var(--velo);
+      touch-action: none; /* CAMBIO v28: arrastrar en la hoja o en lo oscuro ya no mueve la pantalla de atrás */
+    }
+
+    .hoja-cuerpo,
+    .dlg-txt,
+    #dp-days-list {
+      touch-action: pan-y;
     }
 
     .capa-abajo {
@@ -3468,6 +3475,12 @@
       html[data-letra="large"] #cfg-level-seg {
         grid-auto-flow: row;
       }
+
+      /* CAMBIO v28: «105 min» se salía de su tarjeta al terminar */
+      html[data-letra="large"] .fin-cifras .cifra-num {
+        font-size: 17px;
+        line-height: 22px;
+      }
     }
 
     /* Perfiles: una fila por perfil; el activo, sobre el tinte del acento y con ✓. El tinte sale 8 px de cada lado. */
@@ -5804,7 +5817,7 @@
     //   simple vista si el device cargó la versión nueva (si dice v6 → cargó lo nuevo).
     // ═══════════════════════════════════════════════════════════════════════════
     // CAMBIO parcial-6: subir versión por el guardado de entrenos parciales (fuerza refresco del SW).
-    const APP_BUILD = { version: 'v27', date: '23 dic 2026 · 21:58' }; // CAMBIO v27: rediseño paso 7c — hoja de edición, diálogos, avisos y limpieza
+    const APP_BUILD = { version: 'v28', date: '23 dic 2026 · 22:32' }; // CAMBIO v28: ajustes de la revisión de la entrega 2
 
     // CAMBIO versión/actualización: chequeo manual desde Config (o tap en la versión del
     //   home). Fuerza reg.update() y reporta: al día / descargando / hay nueva versión.
@@ -8071,7 +8084,7 @@ function exportarProgreso() {
       if (!prog.done || prog.done <= 0) { try { clearSession(); } catch (_) {} return; }
       const fechaStr = (function () { try { return new Date(d.ts).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }); } catch (_) { return ''; } })();
       const cuerpo = 'Día ' + _numDia(d) + (fechaStr ? ' · ' + fechaStr : '') + '\n' +
-        'Registraste ' + prog.done + ' de ' + prog.total + ' series (' + prog.pct + '\u00a0%) pero no terminaste el enfriamiento.';
+        'Registraste ' + prog.done + ' de ' + prog.total + ' series (' + prog.pct + '\u00a0%) pero no terminaste el enfriamiento.\n\nCon «Cancelar» se descarta.'; // CAMBIO v28: lo avisa
       showConfirm('💾', '¿Guardar este entreno?', cuerpo, 'Sí, guardar',
         () => {
           // Cargar S desde el estado persistido para que day()/resolveEx resuelvan el día y los swaps.
@@ -8125,7 +8138,7 @@ function exportarProgreso() {
             }
             restoreSession(d.phase);
           },
-          // CAMBIO parcial-3: al elegir "no continuar" (X / tap fuera / "Cancelar"), ya NO se
+          // CAMBIO parcial-3: al elegir "no continuar" ("Cancelar"), ya NO se
           //   descarta en silencio. Se quita el cardio-modal por si quedó visible y se ofrece
           //   guardar como parcial. _offerSavePendingSession descarta él mismo cuando no hay series
           //   registradas o cuando el usuario rechaza guardar (evita la sesión zombie del G4-13).
@@ -8688,7 +8701,8 @@ function exportarProgreso() {
     function _hojaSobreTeclado(ev) {
       const sheet = document.getElementById('exercise-edit-sheet'), nota = document.getElementById('ees-note-input'), vv = window.visualViewport;
       const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs-zoom')) || 1;
-      const tapado = sheet.getBoundingClientRect().bottom - vv.height; // lo que no se ve, arriba y abajo
+      // FIX v28: con offsetHeight y el zoom; getBoundingClientRect no contaba el zoom del body en Safari antes de iOS 26.4
+      const tapado = sheet.offsetHeight * zoom - vv.height; // lo que no se ve, arriba y abajo
       const conTeclado = vv.scale < 1.01 && tapado > 120;
       sheet.classList.toggle('con-teclado', conTeclado);
       sheet.style.padding = conTeclado ? `${vv.offsetTop / zoom}px 0 ${Math.max(0, tapado - vv.offsetTop) / zoom}px` : '';
@@ -8769,7 +8783,7 @@ function exportarProgreso() {
     // ═══ CUSTOM CONFIRM MODAL (iOS PWA safe) ════════════════════════════════════
     let _confirmCallback = null;
     let _confirmCancelCallback = null;
-    // CAMBIO 9: 6º arg opcional cancelCb. Si se cierra sin pulsar OK (X o tap fuera),
+    // CAMBIO 9: 6º arg opcional cancelCb. Si se cierra con «Cancelar»,
     //   se ejecuta cancelCb. Backward-compatible: las llamadas existentes con 5 args
     //   no cambian de comportamiento.
     // CAMBIO v27 (rediseño paso 7c): cada llamada sigue mandando su emoji y aquí sale su ícono de línea. Los de celebrar (💪) no están en la
@@ -8778,8 +8792,8 @@ function exportarProgreso() {
       '⚠': 'aviso', '🗑': 'borrar', '↩': 'anterior', '🔄': 'reiniciar', '🔁': 'cambiar', '✅': 'hecha', '⏭': 'siguiente', '▶': 'iniciar',
       '💾': 'datos', '⏳': 'datos', '👤': 'perfil', '🏃': 'reloj', 'ℹ': 'info', '🚧': 'info', '📋': 'info',
     };
-    // El botón de aceptar va en acento; en rojo (con su ícono) solo si borra, descarta o cancela un entreno: lo dice su propio texto.
-    const CONFIRM_PELIGRO = /^sí, cancelar$|\b(borrar|descartar)\b/i;
+    // El botón de aceptar va en acento; en rojo (con su ícono) solo si borra o descarta: lo dice su propio texto.
+    const CONFIRM_PELIGRO = /\b(borrar|descartar)\b/i;
     function showConfirm(icon, title, body, okLabel, cb, cancelCb) {
       _confirmCallback = cb;
       _confirmCancelCallback = cancelCb || null;
@@ -8802,7 +8816,7 @@ function exportarProgreso() {
     function confirmClose() {
       document.getElementById('confirm-modal').style.display = 'none';
       _confirmCallback = null;
-      // CAMBIO 9: si hay cancelCb registrado, ejecutarlo (se invoca desde X o tap fuera)
+      // CAMBIO 9: si hay cancelCb registrado, ejecutarlo («Cancelar»)
       if (_confirmCancelCallback) { _confirmCancelCallback(); _confirmCancelCallback = null; }
       if (_cardioBackCancelCb) { _cardioBackCancelCb(); }
     }
@@ -8811,7 +8825,7 @@ function exportarProgreso() {
     function confirmCancel() {
       // CAMBIO parcial-4: si el entreno tiene series registradas, ofrecer GUARDARLO como parcial
       //   antes de descartar. El descarte total pasa a un segundo confirm EXPLÍCITO. Regla dura:
-      //   cerrar cualquiera de estos modales con "Cancelar" (X / tap fuera) NUNCA descarta el
+      //   cerrar cualquiera de estos modales con "Cancelar" NUNCA descarta el
       //   entreno — a lo sumo abre el confirm de descarte, que a su vez exige un "Sí, descartar".
       let prog = { done: 0, total: 0, pct: 0 };
       try { prog = _workoutProgress(S.logged || {}, S.dayId); } catch (_) {}
@@ -8821,7 +8835,7 @@ function exportarProgreso() {
 
       if (!prog.done || prog.done <= 0) {
         // Sin progreso → comportamiento actual tal cual (un solo confirm de descarte).
-        showConfirm('⚠️', '¿Cancelar entrenamiento?', 'El progreso de esta sesión se perderá.', 'Sí, cancelar', _descartar);
+        showConfirm('⚠️', '¿Descartar el entrenamiento?', 'Aún no registras ninguna serie, así que no se guarda nada.', 'Sí, descartar', _descartar); // CAMBIO v28: antes, «Sí, cancelar» y «Cancelar»
         return;
       }
 
@@ -8846,7 +8860,7 @@ function exportarProgreso() {
             'Se perderá todo el progreso de esta sesión (' + _plural(prog.done, 'serie') + '). No se puede deshacer.',
             'Sí, descartar',
             _descartar,
-            // Cerrar este segundo modal (Cancelar / X / tap fuera) → volver al entrenamiento.
+            // Cerrar este segundo modal (Cancelar) → volver al entrenamiento.
             () => { try { showScreen('workout'); } catch (_) {} }
           );
         }
@@ -9057,6 +9071,9 @@ function _getPrevIdxFrom(d, fromIdx) {
       //   Se hace tras mostrar u ocultar la barra y en el frame siguiente para que el layout ya
       //   esté aplicado. Así el sticky/footer se ancla justo encima de la nav real.
       _syncNavHeight();
+      // FIX v28: la selección del Historial recuerda posiciones, no entrenos. Si seguía activa al salir y luego se guardaba otro entreno (o
+      //   cambiaba el perfil), «Borrar seleccionados» se llevaba el equivocado: al salir de ahí se cancela.
+      if (name !== 'history' && _histSelectMode) toggleHistorySelect();
       if (name === 'home') renderHome();
       if (name === 'history') renderHistory();
       if (name === 'prs') renderPRs();
@@ -9100,8 +9117,9 @@ function _getPrevIdxFrom(d, fromIdx) {
         const navVisible = bnav && getComputedStyle(bnav).display !== 'none';
         // Factor de zoom del body (--fs-zoom).
         const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs-zoom')) || 1;
-        // Altura real de la nav en px de PANTALLA (getBoundingClientRect ya refleja el zoom).
-        const navScreenPx = navVisible ? (Math.round(bnav.getBoundingClientRect().height) || 71) : 0;
+        // Altura real de la nav en px de PANTALLA. FIX v28: con offsetHeight, que da px de layout en todo Safari (getBoundingClientRect no
+        //   contaba el zoom del body antes de iOS 26.4).
+        const navScreenPx = navVisible ? (bnav.offsetHeight || 71) * zoom : 0;
         // RAÍZ DEL BUG DE ZOOM: las unidades de viewport (vh/svh/dvh) NO se escalan con el zoom del
         //   body, pero los px sí. Para que la pantalla de entreno, su padding-bottom y la nav vivan
         //   TODOS en el mismo espacio (el espacio pre-zoom, donde se interpretan los px del layout),
@@ -9489,6 +9507,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       S.sessionSwaps = {};
       S.equipmentMode = {}; // CAMBIO P4.1: limpiar cache de equipo (storage per-perfil persiste)
       S.newPR = false; S.restEndTs = null; S.dpAlerted = {};
+      S.prHoy = {}; // CAMBIO v28: slots con récord en este entreno (_recordsDeHoy). Solo en memoria: no se guarda
       _clearRestBanner(); // CAMBIO G2-19: sesión nueva arranca sin banner de descanso terminado
       requestWakeLock(); // Mantiene pantalla encendida si el usuario lo activó
       renderWarmup(); showScreen('warmup'); saveSession('warmup');
@@ -10776,7 +10795,7 @@ function _getPrevIdxFrom(d, fromIdx) {
         if (kg > 0) {
           if (!_isDeload()) S.workingWeights[exId] = kg; // CAMBIO peso-real-5: el deload no pisa tu peso de trabajo
           const pb = pbs[exId];
-          if (!pb || kg > pb.weight || (kg === pb.weight && reps > pb.reps)) { pbs[exId] = { weight: kg, reps, name: resolveEx(ex).name }; S.newPR = true; } // CAMBIO P1-FIX: name desde catálogo
+          if (!pb || kg > pb.weight || (kg === pb.weight && reps > pb.reps)) { pbs[exId] = { weight: kg, reps, name: resolveEx(ex).name }; S.newPR = true; if (S.prHoy) S.prHoy[exId] = true; } // CAMBIO P1-FIX: name desde catálogo
           save();
         }
         const allLogged = S.logged[exId];
@@ -11510,7 +11529,7 @@ function _getPrevIdxFrom(d, fromIdx) {
       if (kg > 0) {
         if (!_isDeload()) S.workingWeights[e.id] = kg; // CAMBIO peso-real-5: el deload no pisa tu peso de trabajo
         const pb = pbs[e.id];
-        if (!pb || kg > pb.weight || (kg === pb.weight && reps > pb.reps)) { pbs[e.id] = { weight: kg, reps, name: resolveEx(e).name }; S.newPR = true; } // CAMBIO P1-FIX: name desde catálogo
+        if (!pb || kg > pb.weight || (kg === pb.weight && reps > pb.reps)) { pbs[e.id] = { weight: kg, reps, name: resolveEx(e).name }; S.newPR = true; if (S.prHoy) S.prHoy[e.id] = true; } // CAMBIO P1-FIX: name desde catálogo
         save();
       }
       const allLogged = S.logged[e.id];
@@ -12197,13 +12216,15 @@ function _getPrevIdxFrom(d, fromIdx) {
     function _numDia(h) { return h.dayId || String(h.dayNum || '').replace(/\D/g, ''); }
     function _discoEntreno(h, tam) { return `<span class="day-disc ${tam}" style="--day:${h.dayColor || 'var(--bd2)'}">${_numDia(h)}</span>`; }
 
-    // CAMBIO v25 (rediseño paso 7a): récords que salieron en este entreno, [nombre, peso, reps]: el del slot (pbs) es una serie de hoy y no
-    //   estaba ya en otro entreno guardado (igualarlo no cuenta). `hoy` = id del entreno recién guardado. Solo lee.
+    // CAMBIO v25 (rediseño paso 7a): récords que salieron en este entreno, [nombre, peso, reps]: el del slot (pbs) es una serie de hoy.
+    //   FIX v28: que sea nuevo lo dice S.prHoy; igualar uno que ya no está en el historial (guarda 40) salía como nuevo. Si la app se recargó
+    //   a medio entreno no hay S.prHoy: se deduce del historial, como antes. `hoy` = id del entreno recién guardado. Solo lee.
     function _recordsDeHoy(d, hoy) {
       return d.exercises.filter(ex => {
         const pb = pbs[ex.id];
         return pb && (S.logged[ex.id] || []).some(s => s.weight === pb.weight && s.reps === pb.reps)
-          && !history.some(h => h.id !== hoy && (h.exDetail || []).some(x => x.slotId === ex.id && (x.sets || []).some(s => s.w === pb.weight && s.r === pb.reps)));
+          && (S.prHoy ? S.prHoy[ex.id]
+            : !history.some(h => h.id !== hoy && (h.exDetail || []).some(x => x.slotId === ex.id && (x.sets || []).some(s => s.w === pb.weight && s.r === pb.reps))));
       }).map(ex => [(pbs[ex.id].name || _nombreEx(ex)).replace('▸ CORE: ', ''), pbs[ex.id].weight, pbs[ex.id].reps]);
     }
     // «Mantén 30kg (prom. 12 reps)» → «Mantén 30 kg» y, debajo, «promedio 12 reps». El texto guardado (b5-…-recs) no cambia.
