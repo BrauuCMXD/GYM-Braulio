@@ -16,11 +16,13 @@ La app es un solo `index.html` sin build ni tests automáticos. Esta skill es la
 ## Cómo (desde la raíz del repo)
 1. `node tools/verificar.mjs` — siempre.
 2. `node tools/simular-peso.mjs` — además, si el cambio toca peso sugerido, 1RM, fases o deload, doble progresión, swaps, variantes de equipo, discos y barras, o el historial (`history`, `exHistory`, `_savedRecs`).
-3. Lee la última línea:
-   - `RESULTADO: OK …` → entrega y pega el resumen en tu reporte.
+3. `node .claude/skills/gym-verificar/flujo.mjs --base main` — además, si el cambio es visual o toca pantallas del entreno: corre 22 entrenos con clics reales en la versión base y en la tuya, y compara cada paso y lo que quedó guardado (unos 6 minutos; con `--solo hoja,braulio-1`, segundos). Requiere Playwright con Chromium: si no está, no lo instales y dilo en el reporte. Solo escribe en la carpeta temporal del sistema.
+4. Lee la última línea:
+   - `RESULTADO: OK …` (o `IGUAL` en `flujo.mjs`) → entrega y pega el resumen en tu reporte.
    - `RESULTADO: FALLA …` → corrígelo antes de entregar. Para saber si la falla ya estaba antes de tu cambio, corre el mismo script con `--ref HEAD` (revisa el último commit sin tocar tus archivos). Si ya estaba, repórtala como preexistente y no la arregles sin permiso.
 
 ## Reglas
+- `flujo.mjs` busca los botones por su `onclick` y por los ids de campos y filas: si cambias uno a propósito, actualízalo ahí en el mismo cambio.
 - Los scripts no escriben archivos ni usan red. No los cambies para que un chequeo pase.
 - Si una regla cambió de verdad (decisión de Braulio o del director), actualiza el chequeo en el mismo cambio y dilo en el reporte.
 - Si cambias el modelo de datos (campo o regla nueva), agrega su chequeo a `tools/verificar.mjs`.

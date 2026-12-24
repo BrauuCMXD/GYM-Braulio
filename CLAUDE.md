@@ -1,13 +1,13 @@
 # CLAUDE.md — Gym Braulio PWA
 
-> **Al día con v22** (2026-12-23). Verificado contra el código el 2026-10-24 y puesto al día con cada versión: las cifras se midieron en el archivo, no se copiaron de resúmenes. Ante cualquier duda **gana el código**.
+> **Al día con v28** (2026-12-23). Verificado contra el código el 2026-10-24 y puesto al día con cada versión: las cifras se midieron en el archivo, no se copiaron de resúmenes. Ante cualquier duda **gana el código**.
 > **Este archivo es PÚBLICO** (repo y GitHub Pages): solo reglas técnicas. Nada personal — medidas, salud, ubicación —; eso va en `CLAUDE.local.md`, que git ignora y Claude Code carga solo en sesiones locales. Los docs del director (`estado_actual.md`, `funciones.md`, `prompts_pendientes.md`, `backlog.md`) también son privados: en una sesión en la nube no existen; trabaja con el código y con este archivo.
 
 ## Proyecto
-HTML monolítico PWA (13,297 líneas, ~912 KB en v22). Vanilla JS/CSS/HTML, sin frameworks, sin backend, 100% offline.
+HTML monolítico PWA (14,059 líneas, ~895 KB en v28). Vanilla JS/CSS/HTML, sin frameworks, sin backend, 100% offline.
 **Deploy:** https://brauucmxd.github.io/GYM-Braulio/ | **Archivo:** `index.html`
-**Verificación:** skill `gym-verificar` (`.claude/skills/gym-verificar/`) + scripts en `tools/` (Node, sin dependencias, solo lectura): `node tools/verificar.mjs` y `node tools/simular-peso.mjs`.
-**Diseño:** skill `gym-diseno` (`.claude/skills/gym-diseno/`): sistema visual de la maqueta 4.2 aprobada — tokens por tema y acento, letra, tamaños para tocar, íconos, componentes, pantallas y orden del rediseño 4.3 (hechos los pasos 1 a 4, v16–v22; faltan Inicio, Config y las demás pantallas). Trae `capturas.mjs` (capturas a 390×844 con Playwright; si no está, no se instala).
+**Verificación:** skill `gym-verificar` (`.claude/skills/gym-verificar/`) + scripts en `tools/` (Node, sin dependencias, solo lectura): `node tools/verificar.mjs` y `node tools/simular-peso.mjs`. Si el cambio es visual o toca el entreno, además `node .claude/skills/gym-verificar/flujo.mjs --base <commit>`: 22 entrenos con clics reales, comparados paso a paso con otra versión (necesita Playwright).
+**Diseño:** skill `gym-diseno` (`.claude/skills/gym-diseno/`): sistema visual de la maqueta 4.2 aprobada — tokens por tema y acento, letra, tamaños para tocar, íconos, componentes, pantallas y orden del rediseño 4.3 (hechos los 7 pasos, v16–v28; faltan las imágenes de ejercicios). Trae `capturas.mjs` (capturas a 390×844 con Playwright; si no está, no se instala).
 
 ### Infraestructura PWA (G7)
 GitHub Pages en subcarpeta `/GYM-Braulio/` → rutas del SW/manifest **relativas** (`./`), nunca absolutas (`/`). `sw.js` (raíz del repo) estrategia **cache-first del app shell**: navegación sirve `./index.html` desde cache sin tocar red mientras exista; todo `fetch` de red en `.catch()` con fallback a `./index.html` cacheado (esto elimina la pantalla en blanco con red mala). Precache resiliente (shell requerido, resto best-effort). **Sin hot-swap:** sin `skipWaiting()`; el SW nuevo queda en espera y toma control en la próxima apertura limpia o vía `postMessage('SKIP_WAITING')` tras confirmación del usuario — nunca recarga si `hasActiveWorkout()`. El registro del SW + `<link rel="manifest">` viven en el HTML (bloque G7-4/G7-8). El SW usa Cache Storage (`gym-braulio-vN`, mismo número que `APP_BUILD.version`), NO localStorage — no interfiere con las keys `b5-*`.
@@ -102,7 +102,7 @@ Ortogonales (un ejercicio puede ser uno solo):
 - **`amrap: true` (Grupo E):** tipo "máximas reps". `renderSetTable` input de reps con placeholder "reps" (sin objetivo), sin peso si además `bodyweight`. `renderWorkout`: cifra «Máx.»; tarjeta de fase «Máximas reps (AMRAP)» sin peso (rama antes de deload). `toggleSet` persiste `kind:'amrap'`. **Excluido de `checkDoubleProgression`, `_maybeRecalcOrm` y `getSuggestedWeight` (guardas → false/null).** Ej: Lagartijas burnout (Día 5 Jimena, `5-5`).
 
 ### Historial en `showWorkoutDetail`
-4 modos por serie: `kind` `amrap` → "X reps (AMRAP)"; `timeAndWeight` → "Xs · Y kg" (suma); `w > 0` → "X kg × Y" + volumen; el resto → "Xs". **Agrupa series por `sets[].ref`** (P3B.2): si hubo swap mid-session, muestra bloques separados con el name correcto de cada ejercicio. Logs pre-3B.1 sin `ref` por serie → 1 bloque con `ex.name` (retrocompat).
+Cada serie la escribe `_serieTxt(s, esTiempo)` (v26): `kind` `amrap` → «X reps (AMRAP)»; `timeAndWeight` → «X s con Y kg» (suma); `w > 0` → «X kg × Y» + volumen; sin peso, «X s» si el ejercicio se mide en tiempo y «X reps» si no (antes siempre segundos). **Agrupa series por `sets[].ref`** (P3B.2): si hubo swap mid-session, muestra bloques separados con el name correcto de cada ejercicio. Logs pre-3B.1 sin `ref` por serie → 1 bloque con `ex.name` (retrocompat).
 
 ## Cuenta regresiva 3s reutilizable
 - Overlay `#countdown-overlay` (fixed full-screen, z-1000).
@@ -123,8 +123,8 @@ Cada ejercicio (principal, warmup, cooldown) puede tener una nota personal. Priv
 - Persistencia: `b5-{profileId}-notes` → `{ exId: "texto", ... }`.
 - ID de la nota = id corto del slot: `"1-1"` (workout), `"wu-{dayId}-{idx}"` (warmup), `"cd-{dayId}-{idx}"` (cooldown). **El catálogo no almacena notas.** Para `_activation:"auto"` el ID es del slot, no del ejercicio derivado dinámicamente.
 - UI: sheet unificado `exercise-edit-sheet` (reemplaza al antiguo `note-edit-sheet`). Lo abre todo el título en workout/warmup/cooldown y el encabezado de cada bloque del par SS (el lápiz no lleva `onclick`: el clic sube al contenedor). La nota sale en una tarjeta `.nota` encima de "Forma y errores", solo si hay (en el entreno, también el `tip` del coach: `_notaTxt`).
-- Sheet contiene 3 secciones, orden tras P4.3: **Cambiar equipo** (switch) → **Nota personal** (funcional) → **Cambiar ejercicio** (swaps).
-- **Sección "Nota personal" compactada (P3B.2):** textarea 60px (no 120px), sin subtítulo, sin botón "Cancelar" (la × del header cumple ese rol), botón "Guardar" pequeño no full-width.
+- Tres secciones: **Equipo** (switch) → **Nota** → **Cambiar ejercicio** (swaps). Abre siempre desde arriba; se cierra con ✕ o tocando fuera.
+- **Nota (v27):** el campo, «Guardar» y, si hay algo guardado, «Borrar nota». Con el teclado abierto, `_hojaSobreTeclado` (escucha `visualViewport`) ajusta la hoja a lo que se ve.
 - Borrar nota pasa por `showConfirm` (botón Borrar oculto si no hay nota guardada).
 - Funciones principales: `getNotes` `saveNotes` `getNoteForExercise` `setNoteForExercise` `resolveNoteForExercise` `openExerciseEditSheet(exId, opts)` + wrappers `ForWorkout`/`ForWarmup`/`ForCooldown`. `openNoteEditorFor(exId)` alias retrocompatible (necesario para onclick inline de supersets).
 
@@ -159,12 +159,12 @@ Cada serie en `S.logged[exId]` lleva `exRef = ref del catálogo activo`. `finish
 - `getSwapBadgeForSlot` lo usa para distinguir permanente "nuevo" (sin logs nuevos) vs "establecido" (no badge).
 
 ### UI activa (P3B.2)
-- Sección "🔄 Cambiar ejercicio" del sheet renderizada por `renderSwapSectionInSheet(exId, ctx)` al abrir. Sub-elementos: `#ees-swap-banner` (swap activo + ↩ Deshacer), `#ees-swap-warn` (deload), `#ees-swap-ss-note` (superset), `#ees-swap-list` (items), `#ees-swap-footer` (pendientes).
+- Sección «Cambiar ejercicio» del sheet renderizada por `renderSwapSectionInSheet(exId, ctx)` al abrir. Sub-elementos: `#ees-swap-banner` (swap activo + ↩ Deshacer), `#ees-swap-warn` (deload), `#ees-swap-ss-note` (superset), `#ees-swap-list` (items), `#ees-swap-footer` (pendientes).
 - Items con lenguaje natural sin jerga: "Mismo músculo, técnica casi igual" / "técnica distinta" / "Trabaja músculos parecidos" (en vez de %match). Niveles en palabras completas ("Recomendado para Intermedios y Avanzados") cuando no aplica al nivel del usuario.
-- 2 botones inline expandidos al tap: "Cambiar / solo hoy" (puntual) y "Cambiar / en mi rutina" (permanente, **oculto durante entreno activo** vía `_isDuringActiveWorkout()`). Sin modal extra.
+- Al tocar un ejercicio se abre con 2 botones: «Solo hoy» (puntual) y «En mi rutina» (permanente, **oculto durante entreno activo** vía `_isDuringActiveWorkout()`: ahí queda uno solo, «Cambiar solo hoy»).
 - Badges inline `#wo-swap-badge` y `#cd-swap-badge`: chips (`_badgeChipHtml`) en una fila bajo el nombre, poblados por `renderSwapBadgeInline(slotId, where)` desde `renderWorkout`/`renderCooldown`. En SS no salen: `renderSupersetWorkout` oculta todo `#wo-title`.
-- Toast `#swap-toast` (top:60px, fixed, z:1100, 2.6s auto-fade). Variantes `success` (verde), `info` (azul) y `warn` (rojo; v14: se eligió algo riesgoso para la condición del perfil). Necesario porque en warmup/cooldown el name del main no se ve.
-- Ocultaciones: sección oculta en warmup/cooldown/`_activation:"auto"`. Item bloqueado (`opacity 0.45`, sin tap) si `inAnotherSlot`.
+- Toast `#swap-toast` (fijo arriba, z:1100, 2.6 s). El tono decide el ícono: `success`, `info` y `warn` (en `--danger`; v14: se eligió algo riesgoso para la condición del perfil). Necesario porque en warmup/cooldown el name del main no se ve.
+- Ocultaciones: sección oculta en warmup/cooldown/`_activation:"auto"`. Item bloqueado (`.ees-op-fuera`, sin tap) si `inAnotherSlot`.
 - Estado local: `_swapExpandedRef` (ref del item expandido) se resetea al abrir el sheet, NO dentro de `renderSwapSectionInSheet` (el reset interno rompe el toggle).
 
 ### Coexistencia con reset dl→acc
@@ -187,7 +187,7 @@ _dumpSwapState()          // tabla legible del estado
 (El swap permanente hoy solo se accede por consola — el botón de UI se oculta en entreno activo, único punto de entrada al sheet hasta la pantalla Config futura.)
 
 ## Sistema de switch de variantes de equipo (Feature C / 1.5 — P4.1 lógica, UI en 4.2)
-**Mismo ejercicio, distinto equipo** (barra/Smith/máquina/mancuernas). Reemplaza a `BARBELL_EX` (toggle Libre↔Smith), generalizándolo. UI: "⚙️ Cambiar equipo" del `exercise-edit-sheet`.
+**Mismo ejercicio, distinto equipo** (barra/Smith/máquina/mancuernas). Reemplaza a `BARBELL_EX` (toggle Libre↔Smith), generalizándolo. UI: sección «Equipo» del `exercise-edit-sheet`.
 
 ### Campo `variants[]` (solo mains)
 Schema por variante: `{ id, name, factor, barWeight, tracking:'baseline'|'shared'|'separate', plateCalc:bool, default?:true }`
@@ -197,7 +197,7 @@ Schema por variante: `{ id, name, factor, barWeight, tracking:'baseline'|'shared
 - `barWeight`: base de la gráfica. `> 0` → barra/Smith (Smith: el peso configurado en Config) · `0` con `plateCalc:true` → **máquina de discos** (discos por lado, sin barra). Barras de v11: recta y Z = 10 · olímpica = 20 · trap bar = 25 (supuestos, por confirmar en el gym).
 - `default:true` en exactamente una variante.
 - **`form[]` / `errors[]` (opcionales, P4.4):** ficha técnica propia de la variante. Si existen, `resolveEx` los prefiere sobre la ficha base (vía `_applyVariantFicha`). Si no, la variante hereda `form`/`errors` del ejercicio. Solo afectan form/errors — `muscles`/`nameEn`/`img` siguen siendo del ejercicio. Poblados en 16 variantes de 4 mains que difieren de raíz (Press Banca, Press Inclinado ×2, Hip Thrust, Press Hombros). El resto hereda (cues casi idénticos no justifican ficha separada — regla del coach).
-- **v22 (medido):** **193 variantes en 89 mains** (89 baseline · 19 shared · 85 separate). **77 con discos:** 30 máquinas de discos (`barWeight:0`) · 28 de 10 kg (Smith y barras recta/Z) · 17 de 20 kg (olímpica) · 2 trap bar de 25. 16 con `unsafeFor` (desde v14 se muestran con leyenda de riesgo, no se ocultan).
+- **v28 (medido):** **193 variantes en 89 mains** (89 baseline · 19 shared · 85 separate). **77 con discos:** 30 máquinas de discos (`barWeight:0`) · 28 de 10 kg (Smith y barras recta/Z) · 17 de 20 kg (olímpica) · 2 trap bar de 25. 16 con `unsafeFor` (desde v14 se muestran con leyenda de riesgo, no se ocultan).
 
 ### Storage + resolución
 - **Key per-perfil:** `b5-{profileId}-equipment` → `{ slotId: variantId }`. Preferencia persistente, NO se borra al terminar entreno. `S.equipmentMode` es cache de sesión NO autoritativo.
@@ -261,7 +261,7 @@ Convive con el 1RM en vivo: las sugerencias usan `_liveE1RMFor`; el **guardado**
 - `nextDayId` considera overrides al calcular el siguiente día.
 - **Override manual:** `b5-{p}-week-overrides` → `{ "{cycleStartISO}-{absWeek}-{dayId}": "done"|"skip" }`. Permite marcar un día sin entrenar/guardar para que el ciclo no se atore. Se limpia en `startCycle`, `resetCycle`, `resetAllData`.
 - Panel "¿Qué llevo esta semana?" (pantalla calendario): fase actual, regla de conteo explícita, lista de días del split con estado hecho/saltado/pendiente.
-- Home: card unificada ciclo + progreso semanal (sin stats SESIONES/VOL/PRs).
+- Inicio (v23): tarjeta del ciclo, «Siguiente» (o «Hecho hoy») y la semana en casillas (`_semanaInicio`: la del ciclo o, sin ciclo, de lunes a domingo).
 
 ## Fase Deload + transición a Acumulación
 Lógica aplica a TODOS los perfiles. La fase vive en `_pkey('user-phase')`.
@@ -293,7 +293,8 @@ Set `COMPOUND_NAMES_EN` (47 entries) — fuente única de verdad por `nameEn`. `
 `_savePreDeloadSnapshot()` guarda `S.workingWeights ∪ pbs` en `_pkey('pre-deload-ww')` al ENTRAR a deload.
 
 ### showConfirm extendido
-Firma: `showConfirm(icon, title, body, okLabel, cb, cancelCb?)`. El 6º arg se ejecuta si el modal se cierra con X o tap fuera. Backward-compatible.
+Firma: `showConfirm(icon, title, body, okLabel, cb, cancelCb?)`. El 6º arg se ejecuta con «Cancelar»; no hay ✕ ni se cierra tocando fuera. El cuerpo respeta los `\n`.
+**v27:** `icon` sigue siendo un emoji, pero se pinta el ícono de línea que le toca en `CONFIRM_ICONOS` (el que no está ahí, como 💪, sale tal cual). El botón de aceptar va en rojo si su texto cumple `CONFIRM_PELIGRO` (borrar o descartar); si no, en acento.
 
 ## Usuario y dispositivo
 App personal de entrenamiento (perfiles Braulio y Jimena). Dispositivo objetivo: iPhone con Safari, PWA instalada, uso offline en el gym — pensar en una mano y pantalla chica. Medidas, salud y demás datos personales: en `CLAUDE.local.md` (privado).
@@ -334,7 +335,7 @@ Las restricciones de salud de cada perfil viven en `CLAUDE.local.md` (privado). 
 ### Riesgo por condición (v14)
 Decisión de producto (2026-10-24): lo que una condición del perfil desaconseja **se avisa, no se bloquea**. Una variante o destino de swap con `unsafeFor ∩ conditions` del perfil activo se muestra y se puede elegir, con la leyenda roja «⚠️ Riesgoso por <condición>». Sustituye al filtro de P4.2 / Lote 7 (ocultar y rechazar).
 - **Predicados** (siguen respondiendo "¿es seguro?"): `_variantAllowedForProfile(v)` y `_refIsSafeForProfile(ref)` (un ejercicio es riesgoso solo si TODAS sus variantes lo son; sin `variants[]` → seguro). Ya no sirven para ocultar ni rechazar.
-- **Texto:** `_riskLabelFor(variant)` → `''` o `"Riesgoso por <condición>"` (nombres `{ scoliosis: 'escoliosis' }`; otra condición → su clave; varias → "a, b y c") · `_riskLabelForRef(ref)` (etiqueta de su variante default) · `_riskToastText(name, label)` → "⚠️ <nombre> — riesgoso por …".
+- **Texto:** `_riskLabelFor(variant)` → `''` o `"Riesgoso por <condición>"` (nombres `{ scoliosis: 'escoliosis' }`; otra condición → su clave; varias → "a, b y c") · `_riskLabelForRef(ref)` (etiqueta de su variante default) · `_riskToastText(name, label)` → «<nombre>: riesgoso por …» (el aviso trae su ícono).
 - **Dónde se ve:** cada item de equipo (`renderEquipmentItemHTML`, también el activo) y de swap (`renderSwapItemHTML`); toast rojo `_showSwapToast(…, 'warn')` al elegir (equipo, "solo hoy", "en mi rutina") y una línea más en el confirm de "Cambiar en mi rutina"; en el entreno, el chip de `renderEquipmentBadgeInline` sale SIEMPRE en rojo si lo activo es riesgoso (con el nombre del equipo delante si además es elección no default); en supersets (sin badges), `_ssRiskNoteHtml(slot)` bajo el nombre de cada ejercicio del par.
 - **Nada riesgoso se activa solo:** `getActiveVariant` respeta la elección del usuario aunque sea riesgosa; sin elección → default si es segura → primera segura → default. `_cleanStaleRiskyEquipment()` (en `load()` y al cambiar de perfil, junto a `_migrateRenamedVariants`) borra UNA vez por perfil las elecciones riesgosas guardadas antes de v14 (P4.2-2 las ignoraba en silencio) y marca `risky-cleanup-v14`.
 - **Retornos:** `getAvailableVariantsForSlot` → `{variants: todas, active, risky: [ids], blocked: 0, noVariants: <2 en total}` · `applyVariantSwitch` → `+ risky` · `getAvailableSwapsForSlot` → cada item con `risky`, `blocked: 0`.
@@ -342,25 +343,25 @@ Decisión de producto (2026-10-24): lo que una condición del perfil desaconseja
 
 ## Estructura HTML
 ```
-modales: confirm-modal, info-revert-modal, detail-sheet, days-picker-modal, cardio-modal, week-panel-modal, done-sc, workout-detail-modal, exercise-edit-sheet
+modales: confirm-modal, info-revert-modal, detail-sheet, days-picker-modal, cardio-modal, week-panel-modal, week-override-menu, done-sc, workout-detail-modal, exercise-edit-sheet
 screens: home, day, warmup, workout, cooldown, cardio-protocol, nutrition ("Análisis de la sesión"), history, prs, calendar, config
 sheets: exercise-edit-sheet (incl. #ees-swap-section → #ees-swap-banner/-warn/-ss-note/-list/-footer)
-overlays: countdown-overlay (z-1000) · #swap-toast (fixed top:60px, z-1100, feedback de swap)
+overlays: countdown-overlay (z-1000) · #swap-toast (fijo arriba, z-1100, fuera de las pantallas)
 encabezado .ses-head, 2 filas (ids con prefijo wu-/wo-/cd-): -disc -lbl -timer · -prog (un segmento por ejercicio o paso) -cnt
 título: -title (-name y lápiz); en wo y cd, fila .ex-badges con -swap-badge y -equip-badge (ocultos por default) y #wo-pr-tag
 cuerpo: workout -meta (3 cifras) -suggestion -prev-rec -table-wrap -plates -hold-wrap · pasos -iso-tag -note -action -band-sub · en los 3, -muscles -notes-block -details
 bottom-nav: Historial|Entrenar|Config, del mismo alto en toda la app (visible durante entreno)
 sticky: .wo-sticky aloja #wo-next-wrap y #rest-inline (#wo-sticky, en workout), #wu-next o #cd-next
-config: cfg-sec-profile arriba de Apariencia (incluye selector de perfil + fila "Nivel de entrenamiento" P/I/A, Grupo 4)
+config (v24): 6 secciones cerradas al entrar, cfg-sec-profile (perfil activo, nivel, peso, grasa y objetivo) · -entreno · -timers · -apariencia · -datos (exportar, resetAllData = registros del perfil, confirmarReset = borrar todo) · -app
 ```
 
 ## CSS
 Variables (v16, paso 1 del rediseño):
-- Por tema: `--bg --s1 --s2 --bd --track --bdin --bd2 --t1 --t2 --t3 --danger`, en `:root` (valores del oscuro, para el primer pintado) y en `TEMAS`, que aplica `setTheme`.
-- Acento por tema, todas desde `_applyAccentVars(hex)` con la tabla `ACENTOS`: `--acc` (texto, íconos y bordes), `--acc-fill` (relleno), `--acc-on` (letra sobre el relleno), `--acc-rgb`, `--acc-tint` (fila actual y chips) y `--acc-bg` (= `--acc-tint`, nombre de v15).
-- Letra: `--font-text` (en `body`) y `--font-num`. `--warm` y `--cool` quedan de v15: ya solo los usa la pantalla del día. Alto: `--nav-h` (barra inferior) y `--app-vh`, de `_syncNavHeight`.
+- Por tema: `--bg --s1 --s2 --bd --track --bdin --bd2 --t1 --t2 --t3 --danger --danger-on` (v27: letra sobre un relleno rojo), en `:root` (valores del oscuro, para el primer pintado) y en `TEMAS`, que aplica `setTheme`.
+- Acento por tema, todas desde `_applyAccentVars(hex)` con la tabla `ACENTOS`: `--acc` (texto, íconos y bordes), `--acc-fill` (relleno), `--acc-on` (letra sobre el relleno) y `--acc-tint` (fila actual y chips).
+- Letra: `--font-text` (en `body`) y `--font-num`. `--velo` (v24): lo que oscurece la pantalla detrás de un diálogo o una hoja. Alto: `--nav-h` (barra inferior) y `--app-vh`, de `_syncNavHeight`.
 Sistema del rediseño (escala de letra, tamaños para tocar, íconos, componentes y orden de los pasos): skill `gym-diseno`.
-Clases clave: `.screen .hbar .ss .sf .card .bottom-nav .today-card .cfg-* .wo-sticky(.empty) .cuerpo-nav .hueco-nav` · sistema: `.btn-pri .btn-sec .ic-btn .chip .card-sm .card-lg .day-disc` · entreno: `.ses-* .ex-* .cifras .fase .st-* .discos .nota .forma .rest-* .timer .series .paso-* .par-*`
+Clases clave: `.screen .ss .bottom-nav .wo-sticky(.empty) .cab* .cuerpo-nav .hueco-nav` · sistema: `.btn-pri .btn-sec .btn-peligro .ic-btn .chip .card-sm .card-lg .tarj* .casilla .day-disc(-md -lg -xl) .cifras(-2) .fin-*` (nombre y dato) · diálogos y hojas (v24): `.capa(-abajo) .dialogo .dlg-* .hoja*` · pantallas (v23–v27): `.ini* .ciclo-* .sig-* .sem* .cfg-* .dia* .cm-* .cp-* .hist-* .wd-series .cal .mes* .wp-* .ees-* .toast .agua*` · entreno: `.ses-* .ex-* .cifras .fase .st-* .discos .nota .forma .rest-* .timer .series .paso-* .par-*`
 
 ## JS — funciones críticas (no romper)
 
@@ -369,11 +370,12 @@ Clases clave: `.screen .hbar .ss .sf .card .bottom-nav .today-card .cfg-* .wo-st
 - **Perfiles:** `getActiveProfileId` `_pkey` `getActiveProfile` `saveProfile` `_reloadProfileData` `switchProfile` `_loadProfileSection` `_onNewProfileClick` `setProfileLevel` `_syncProfileLevelSeg` · IIFE `_migrateLegacyKeys`
 - **Notas + sheet unificado:** `getNotes` `saveNotes` `getNoteForExercise` `setNoteForExercise` `resolveNoteForExercise` `openExerciseEditSheet(exId, opts)` + wrappers ForWorkout/ForWarmup/ForCooldown · acciones del sheet · `_refreshNoteUIFor` `_notaTxt` · alias retrocompat `openNoteEditorFor`
 - **Swaps lógica (P3B.1):** `getResolvedRefForSlot` `getAvailableSwapsForSlot` `applySwapPuntual` `applySwapPermanente` `revertSwapPuntual` `revertSwapPermanente` `getSwapBadgeForSlot` · riesgo (v14; antes filtro Lote 7) `_refIsSafeForProfile(ref)` (reusa `_variantAllowedForProfile`; true sin `variants[]`) `_riskLabelForRef(ref)` · internos `_archiveHistoryForSlot` `_getArchivedSwap` `_getAllArchivedSwaps` `_clearArchivedSwap` `_hasLogsWithRef` `_lastWeightForSlotRef` (sin llamadas desde v12) `_refForSlotInCurrentDays` · consola `_testSwap` `_testRevertSwap` `_dumpSwapState`
-- **Swaps UI (P3B.2):** `renderSwapSectionInSheet` `renderSwapItemHTML` `renderSwapBadgeInline` `_badgeChipHtml` `onSwapItemClick` `onSwapPuntualClick` `onSwapPermanenteClick` `onRevertSwapClick` `onSwapBadgeClick` `_showSwapToast` (tonos success/info/warn) `_riskToastText` `_activeSlotIsBarbell` `_isDuringActiveWorkout` `_swapColorForMatch` `_slotEntryFromExId` `_dayIdForSlotId` `_rerenderAfterSwap` `_escHtml` `_escAttr` · estado `_swapExpandedRef`
+- **Swaps UI (P3B.2):** `renderSwapSectionInSheet` `renderSwapItemHTML` `renderSwapBadgeInline` `_badgeChipHtml` `onSwapItemClick` `onSwapPuntualClick` `onSwapPermanenteClick` `onRevertSwapClick` `onSwapBadgeClick` `_showSwapToast` (tonos success/info/warn) `_riskToastText` `_activeSlotIsBarbell` `_isDuringActiveWorkout` `_slotEntryFromExId` `_dayIdForSlotId` `_rerenderAfterSwap` `_escHtml` `_escAttr` · estado `_swapExpandedRef`
 - **Switch de variantes (P4.1):** `getActiveVariant(slot)` `_activeVariantForEx(ex)` `_slotShowsPlates(slot)` `applyVariantSwitch(slotId, newVariantId)` · ficha por variante (P4.4) `_applyVariantFicha(resolvedObj, entry)` · storage `_getEquipmentMap` `_saveEquipmentMap` `_setEquipmentForSlot` · lectura segmentada `_lastWeightForVariant` `_hasLogsForVariant` (sin llamadas desde v12) · UI (P4.2) `getAvailableVariantsForSlot` `renderEquipmentSectionInSheet` `renderEquipmentItemHTML` `onEquipmentItemClick` `renderEquipmentBadgeInline` `_variantEffectLabel` `_variantAllowedForProfile` · riesgo (v14) `_riskLabelFor` `_ssRiskNoteHtml` `_cleanStaleRiskyEquipment` · consola `_testSwitchVariant` `_dumpVariantState` · DEPRECADOS `BARBELL_EX={}` `toggleBarType`(no-op) `_activeSlotIsBarbell`(alias→`_slotShowsPlates`) — ninguno tiene llamadas
 - **Nav:** `showScreen` `switchTab` `_marcarTab` `_syncNavHeight` `hasActiveWorkout` · IIFE `initWoStickyObserver`
 - **Workout:** `startWorkout→renderWarmup→renderWorkout→renderCooldown→finishWorkout` · pintado `_pintarEncabezado(pref,d,llenos,leyenda)` `_pintarEncabezadoEntreno` `_pintarPaso(pref,d,p,instruccion)` `_pintarBotonPaso(pref,listo)` `_pintarSiguiente(sig,aviso)` · desplazamiento (v22) `_subirAlCambiarEx` (el ejercicio nuevo abre desde arriba) `_aLaVista` (al empezar el descanso, la serie que sigue o «Iniciar» queda a la vista)
 - **Íconos y textos (v17–v21):** `_icon(nombre,px,trazo)` `_pintarIconos` · `_fmtReps` `_fmtNota` `_fmtReloj` `_musculosTxt` `_nombreEx` `_execChipHtml` `_metaTiempo`
+- **Pantallas (v23–v26):** Inicio `_tarjetaDiaHtml` `_casillaDiaHtml` `_semanaInicio` `_resumenDia` `_hechoTxt` `_focoTxt` · Config `_marcarOpcion` `_pintarMuestras` `_pintarDatos` · día `_filaExDiaHtml` `_pintarPasosDia` `_notaPaso` (compartida con `renderWarmup`) `_parDe` `_descansoTxt` `_focoAparte` `_inglesTxt` · final y cardio `_recordsDeHoy` (los deduce, no se guardan) `_recHtml` `_cifrasHtml` `_paintCardioInterval` `_intensidadTxt` · historial `_faseTxt` `_serieTxt` `_numDia` `_discoEntreno` `_pintarSeleccion` · textos `_plural` `_repsTxt`
 - **SuperSet/Biserie:** `getSupersetConfig` `getSupersetPartner` `renderSupersetWorkout(d,eA,eB,cfg)` `buildSSTable` `toggleSetSS` `startSSHold(exId,idx,prefix)` `adjustSSHold` `resetSSHold` `_ssHoldLoop` `_isSupersetReceiver` `_getNextIdxAfterSuperset` `_getPrevIdxFrom` `_getNextPendingIdx` `_restoreNormalWorkoutUI` · pintado `_rondaPar(a,b)` `_ssBloqueHtml` `_ssHeadHtml` `_ssSugHtml` `_seriesTxt`
 - **Plate calc en SS:** `_exNeedsPlates` `_ssActiveExForPlates` `_ssRenderPlates` `_renderPlateCalcFor` `_onSSWeightFocus` `_onSSWeightChange` (todas vía `_plateInfoFor`)
 - **Tipos de ejercicios:** `_totalSetsFor` `_sideLabelFor` `_stNumContent` `renderTimeAndWeightTable` `startTAWHold` `adjustTAWHold` `resetTAWHold` `_tawLoop` `undoTAWSet` `onTAWWeightChange` `onTAWTimeChange`
@@ -397,7 +399,7 @@ Clases clave: `.screen .hbar .ss .sf .card .bottom-nav .today-card .cfg-* .wo-st
 - **Reset acumulación:** `_savePreDeloadSnapshot` `_getPreDeloadSnapshot` `_referenceWeightFor` `_phaseResetPendingFor` `_markPhaseResetDoneFor` `_clearAllPhaseResetFlags`
 - **Compound multiusuario:** `_markCompoundExercises(daysArray)` · Set `COMPOUND_NAMES_EN`
 - **Cardio modal:** `_setupCardioModalForPhase`
-- **showConfirm extendido:** `showConfirm(icon, title, body, okLabel, cb, cancelCb?)` · variable global `_confirmCancelCallback`
+- **showConfirm extendido:** `showConfirm(icon, title, body, okLabel, cb, cancelCb?)` · `CONFIRM_ICONOS` `CONFIRM_PELIGRO` (v27) · variable global `_confirmCancelCallback`
 
 ## Supersets y Biseries (Braulio — 9 pares)
 
@@ -435,12 +437,13 @@ Compartido Día 2 y 4. Solo `{ type: "🏃 Cardio" }`. Intervalos LISS/HIIT desd
 `3-7↔6-6` Gemelos · `1-4↔4-1` P.Hombros · `1-7↔4-7` Ext OH · `2-6↔5-6` Bayesian · `2-1↔5-3` Jalón · `2-2↔5-2` Remo · `3-5↔6-2` RDL · `3-4↔6-5` Abducción · `5-9↔6-9` Side Plank
 
 ## BARBELL_EX (Braulio) — DEPRECADO en P4.1
-El toggle Libre↔Smith ahora lo cubren las variantes `barra-libre`+`smith` de cada main (campo `variants[]`). `BARBELL_EX = {}` (vacío) se conserva solo para retrocompat del merge de perfiles (`barbellEx: {}`); ya NO decide plate calc ni barra. `toggleBarType` es no-op. `_activeSlotIsBarbell` es alias delgado a `_slotShowsPlates`. Ninguno tiene llamadas. **Migración: 1-1 (Press Banca) y 6-1 (Hip Thrust) migrados vía sus variantes barra/smith. Ninguno sin migrar.** El toggle UI viejo (`#wo-bar-toggle`) sigue en el HTML, siempre oculto.
+El toggle Libre↔Smith ahora lo cubren las variantes `barra-libre`+`smith` de cada main (campo `variants[]`). `BARBELL_EX = {}` (vacío) se conserva solo para retrocompat del merge de perfiles (`barbellEx: {}`); ya NO decide plate calc ni barra. `toggleBarType` es no-op. `_activeSlotIsBarbell` es alias delgado a `_slotShowsPlates`. Ninguno tiene llamadas. **Migración: 1-1 (Press Banca) y 6-1 (Hip Thrust) migrados vía sus variantes barra/smith. Ninguno sin migrar.** El toggle viejo (`#wo-bar-toggle`) se borró en v27.
 
 ## Estado S
-**Persistente en sesión:** `dayId, phase, wuStep, cdStep, exIdx, logged, wStart, wkStart, wkEnd, workingWeights, restEndTs, restMinSecs, restOrigSecs, barType, sessionSwaps, equipmentMode`
+**Persistente en sesión:** `dayId, phase, wuStep, cdStep, exIdx, logged, wStart, wkStart, wkEnd, workingWeights, restEndTs, restMinSecs, restOrigSecs, sessionSwaps, equipmentMode`
 **`S.equipmentMode`** (P4.1) es cache de sesión NO autoritativo (la verdad vive en `b5-{p}-equipment`). NO se persiste en `saveSession` (el storage se relee fresco). Se resetea `= {}` junto a `S.sessionSwaps` en arranque/fin/cancel de entreno y switchProfile.
 **saveSession state:** persiste todos los anteriores excepto `phase` (separado en el wrapper) y `equipmentMode` (se relee del storage).
+**`S.prHoy`** (v28): slots que superaron su récord en este entreno, para el final (`_recordsDeHoy`). Solo en memoria: no se guarda y, tras recargar, se deduce del historial.
 **`S.phase` debe asignarse explícitamente** al transicionar a workout (`wuAdvance`, `restoreSession`, `closeCardioModal`, post-cardio).
 
 ## localStorage (per-perfil + globales + efímeras)
@@ -468,7 +471,7 @@ El toggle Libre↔Smith ahora lo cubren las variantes `barra-libre`+`smith` de c
 Braulio no la usaba. Se quitaron `FOOD_DB`, `DIET_MEALS`, `NUTR`, `NUTR_META`, `PROT_G_PER_KG`, la pantalla `diet`, `edit-sheet`, `swap-sheet`, la pestaña y 30 funciones (~970 líneas). Quedan: peso, grasa y objetivo del perfil, el recordatorio de agua y `showNutrition` como "Análisis de la sesión" (duración e incrementos sugeridos). `_purgeDietData` limpia lo guardado. No reintroducir sin decisión de Braulio.
 
 ## Datos en `<script>`
-`EX_CATALOG{201}` (134 main · 34 warmup · 33 cooldown; 193 variantes en 89 mains, 77 con discos; 16 variantes con `form`/`errors` propios, P4.4; 16 con `unsafeFor`; `execLabel` en los 134 mains, frases `execCue` solo en 51 — faltan las 83 altas de las tandas; 44 mains con `swaps[]` (115 destinos) y **0 refs colgando**) `CARDIO_PROTOCOL{1}` `DAYS[6]` (51 ejercicios: 7·10·9·7·9·9) `JIMENA_DAYS[6]` (32: 5·6·5·6·5·5) `ORM_DATA{26}` (solo `name` + `unit`, Braulio) `PHASES[4]` (acc sem 1-2 12-15 · hyp 3-5 8-10 · str 6 5-7 · dl 7 12-15 ligero — fuente única de periodización y de los %; nombres sin emoji desde v16: Acumulación, Hipertrofia, Fuerza y Deload) `PLATES[6]` (20·15·10·5·2.5·1.25) `BAND_SUBS{5}` `EX_SIBLINGS{9}` `TEMAS{2}` (11 tokens por tema, v16) `ACENTOS{5}` (por hex de `b5-accent`: `[texto, relleno, letra sobre el relleno]` en oscuro y en claro, v16) `ICONOS{25}` (19 de interfaz + 6 de `EXEC_LABELS`, v17) `UNIDAD_TXT{5}` (v17) `BARBELL_EX{0}` (deprecado) `PROFILES_DEFAULT{2}` (con `conditions[]` por perfil — valores y pendientes en `CLAUDE.local.md`; `level` editable vía Config) `COMPOUND_NAMES_EN{47}` (7 exclusiones permanentes del coach por `nameEn` exacto — ver «Identificación de compuestos») `APP_BUILD`. Flags de ejercicio: `amrap:true` (Grupo E), `repsOverride:{fase:reps}` (Grupo A), `needs1RM` (Jimena), `primaryMuscle` (los 134 mains; 14 `'core'`). *(Medido en v22 el 2026-12-23.)*
+`EX_CATALOG{201}` (134 main · 34 warmup · 33 cooldown; 193 variantes en 89 mains, 77 con discos; 16 variantes con `form`/`errors` propios, P4.4; 16 con `unsafeFor`; `execLabel` en los 134 mains, frases `execCue` solo en 51 — faltan las 83 altas de las tandas; 44 mains con `swaps[]` (115 destinos) y **0 refs colgando**) `CARDIO_PROTOCOL{1}` `DAYS[6]` (51 ejercicios: 7·10·9·7·9·9) `JIMENA_DAYS[6]` (32: 5·6·5·6·5·5) `ORM_DATA{26}` (solo `name` + `unit`, Braulio) `PHASES[4]` (acc sem 1-2 12-15 · hyp 3-5 8-10 · str 6 5-7 · dl 7 12-15 ligero — fuente única de periodización y de los %; nombres sin emoji desde v16: Acumulación, Hipertrofia, Fuerza y Deload) `PLATES[6]` (20·15·10·5·2.5·1.25) `BAND_SUBS{5}` `EX_SIBLINGS{9}` `TEMAS{2}` (12 tokens por tema) `ACENTOS{5}` (por hex de `b5-accent`: `[texto, relleno, letra sobre el relleno]` en oscuro y en claro, v16) `ICONOS{33}` (27 de interfaz + 6 de `EXEC_LABELS`) `UNIDAD_TXT{5}` (v17) `BARBELL_EX{0}` (deprecado) `PROFILES_DEFAULT{2}` (con `conditions[]` por perfil — valores y pendientes en `CLAUDE.local.md`; `level` editable vía Config) `COMPOUND_NAMES_EN{47}` (7 exclusiones permanentes del coach por `nameEn` exacto — ver «Identificación de compuestos») `APP_BUILD`. Flags de ejercicio: `amrap:true` (Grupo E), `repsOverride:{fase:reps}` (Grupo A), `needs1RM` (Jimena), `primaryMuscle` (los 134 mains; 14 `'core'`). *(Medido en v28 el 2026-12-23.)*
 
 ## NUNCA
 - Poner conteos de segundos por rep (tempo, pausas, apretones) en tip: o form[] — los segundos de apretón viven solo en execCue; isométricos/holds/respiraciones/descansos sí llevan segundos.
@@ -547,9 +550,11 @@ Braulio no la usaba. Se quitaron `FOOD_DB`, `DIET_MEALS`, `NUTR`, `NUTR_META`, `
 - **Recorrer `history` a mano para leer el historial de un slot** — usar `_recentSessionsFor` (más nueva primero, filtra ejercicio y equipo, `skipDeload`)
 - **Escribir datos personales en `CLAUDE.md`** (medidas, salud, ubicación, gym) — es PÚBLICO; van en `CLAUDE.local.md`
 - **`background: var(--acc)` con texto encima** — un relleno de acento con texto usa `--acc-fill` y letra `--acc-on` (v16); `--acc` es para texto, íconos, bordes y aros
+- **Medir con `getBoundingClientRect` algo que se convertirá a px de layout** — el body lleva `zoom` y Safari no lo contaba antes de iOS 26.4: usar `offsetHeight` (px de layout) y multiplicar por `--fs-zoom` si hacen falta px de pantalla (v28, `_syncNavHeight` y `_hojaSobreTeclado`)
+- **Dejar viva la selección del Historial al salir de ahí** — guarda posiciones, no entrenos: `showScreen` la cancela (v28) para no borrar el equivocado
 
 ## SIEMPRE
-- `showConfirm()` con 5 args (6º `cancelCb` opcional)
+- `showConfirm()` con 5 args (6º `cancelCb` opcional); un emoji nuevo se agrega a `CONFIRM_ICONOS`
 - `switchTab()` desde botones visibles (no `showScreen`)
 - Espacio de abajo con `var(--nav-h)` en pantallas con bottom nav (`.cuerpo-nav`, `.hueco-nav`) — nunca px fijos
 - `_pkey('user-phase')` en TODAS las funciones de fase
@@ -607,12 +612,12 @@ Braulio no la usaba. Se quitaron `FOOD_DB`, `DIET_MEALS`, `NUTR`, `NUTR_META`, `
 - **Recordar el peso por ejercicio + equipo:** `exHistory[slotId]` y `_savedRecs[slotId]` guardan `ref` y `variant`; "Anterior" y "Rec. anterior" solo se muestran si coinciden con lo activo
 - **`_progressStepFor(exId)`** como paso de progresión (5 con par de mancuernas, 2.5 el resto)
 - **`gym-verificar` antes de entregar** cualquier cambio a `index.html`, `sw.js` o `manifest.json` (`node tools/verificar.mjs`; `node tools/simular-peso.mjs` si tocaste el motor de peso, swaps, variantes o discos)
-- **Aplicar el acento con `_applyAccentVars(hex)`** (v15; por tema desde v16): con la fila de `ACENTOS` del hex (rosa si no está) y el tema activo pone `--acc`, `--acc-fill`, `--acc-on`, `--acc-rgb`, `--acc-tint` y `--acc-bg` juntos; `setTheme` y `setAccent` ya la llaman. Nunca poner `--acc` suelto.
+- **Aplicar el acento con `_applyAccentVars(hex)`** (v15; por tema desde v16): con la fila de `ACENTOS` del hex (rosa si no está) y el tema activo pone `--acc`, `--acc-fill`, `--acc-on` y `--acc-tint` juntos; `setTheme` y `setAccent` ya la llaman. Nunca poner `--acc` suelto.
 - **Skill `gym-diseno` antes de cualquier cambio visual** (CSS, clases, estilos, HTML o funciones que pintan pantallas): colores con tokens, letra de la escala, 44 px para tocar (el ✓ de serie, 48).
 - **Íconos solo con `_icon(nombre)` o, en el HTML fijo, `data-icon`** — fuente única `ICONOS`; ni SVG sueltos ni emojis de interfaz
 - **Un solo timer grande:** lo arma `_timerHtml(o)` y cada tic lo mueve `_moverTimer(id, secs, total)`. Aparte, solo la fila con tiempo del superset (`_ssHoldLoop`)
 - **Botones de avance solo con su helper:** `#wo-next-btn` con `_pintarSiguiente`; `#wu-next` y `#cd-next` con `_pintarBotonPaso`
-- **Color del día (`d.color`) solo en `.day-disc`** — lo que se toca o marca avance va en acento (lo que queda en Inicio, día y diálogos se va en los pasos 5 a 7)
+- **Color del día (`d.color`) solo en `.day-disc`** (y el punto del calendario, `.mes-dia`) — lo que se toca o marca avance va en acento
 
 ## Optimización de tokens
 - Con **Claude Code** el ejecutor lee el HTML de su carpeta (ya NO se pega en el prompt). Las pistas de abajo sirven para **acotar el prompt** (en qué enfocar a Code) y como mapa del director.
