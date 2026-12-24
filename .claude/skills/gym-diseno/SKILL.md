@@ -45,7 +45,7 @@ Lo que esta skill no define (una pantalla sin diseño, un componente nuevo) no l
 1. Lee en `pantallas.md` la parte del paso y abre sus capturas en `maqueta/`.
 2. Ubica en `index.html` el HTML de la pantalla y las funciones que la pintan. Anota los `id` y las clases que lee el JS.
 3. Rehaz la presentación con los tokens y componentes de `sistema.md`. Si algo de la maqueta no existe en la app (o al revés), no lo inventes ni lo borres: repórtalo.
-4. Recorre los estados de la pantalla (lista en `pantallas.md`): con y sin datos, los dos perfiles, superset, lados (`sides:2`), AMRAP, peso corporal, peso más tiempo, descarga, descanso corriendo y terminado.
+4. Recorre los estados de la pantalla (lista en `pantallas.md`): con y sin datos, los dos perfiles, superset, lados (`sides:2`), AMRAP, peso corporal, peso más tiempo, deload, descanso corriendo y terminado.
 5. Verifica (abajo) y sube `APP_BUILD.version` y `CACHE_NAME` juntos.
 
 ## Verificar
