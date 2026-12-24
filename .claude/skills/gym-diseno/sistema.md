@@ -19,9 +19,10 @@ Viven en `:root` (con los valores del tema oscuro, para el primer pintado) y en 
 | `--t2` | `#b8b8b8` | `#454a52` | Texto secundario: 7.9:1 y 7.1:1. |
 | `--t3` | `#8c8c8c` | `#5f646c` | Etiquetas, «Anterior» y ayudas: 4.7:1 y 4.8:1. |
 | `--danger` | `#f87171` | `#b91c1c` | Error, riesgo y borrar: 5.7:1 y 5.2:1. |
+| `--danger-on` | `#000000` | `#ffffff` | Letra sobre un relleno de `--danger`: 7.6:1 y 6.5:1. |
 
 - Valores de v15, para reconocerlos: oscuro `--bg #0f0f0f`, `--s1 #1a1a1a`, `--s2 #222222`, `--bd #2e2e2e`, `--t1 #f0f0f0`, `--t2 #b0b0b0`, `--t3 #808080`. Claro: `#f5f5f5`, `#ffffff`, `#e8e8e8`, `#d0d0d0`, `#1a1a1a`, `#555555`, `#888888`.
-- `--warm` y `--cool` no forman parte del sistema. No los uses en lo nuevo: desde v21 solo los usa la pantalla del día y se van con ella.
+- `--velo` (`rgba(0, 0, 0, .7)`, igual en los dos temas): lo que oscurece la pantalla detrás de un diálogo o una hoja (`.capa`).
 - `color-scheme: dark` o `light` según el tema, para que los controles nativos sigan el tema.
 
 ## 2. Acento
@@ -33,9 +34,7 @@ Viven en `:root` (con los valores del tema oscuro, para el primer pintado) y en 
 | `--acc` | Texto, íconos, bordes y aros del acento: ✓ actual, pestaña activa, chips, aro del descanso, segmentos de progreso. |
 | `--acc-fill` | Relleno del botón principal y del ✓ hecho. |
 | `--acc-on` | Letra o ícono encima de `--acc-fill`. |
-| `--acc-rgb` | `r,g,b` del hex guardado. |
-| `--acc-tint` | `rgba(var(--acc-rgb), .16)` en oscuro y `.10` en claro: fila actual y fondo de chips («kg», «Sigue»). |
-| `--acc-bg` | Nombre de v15 (`.08`). Que valga lo mismo que `--acc-tint` mientras tenga usos. |
+| `--acc-tint` | El hex guardado, al .16 en oscuro y al .10 en claro: fila actual y fondo de chips («kg», «Sigue»). |
 
 ```js
 // Tonos del acento por tema: [texto e íconos, relleno, letra sobre el relleno]. La clave es el hex de b5-accent.
@@ -64,11 +63,11 @@ const ACENTOS = {
 | Disco | Número | Dónde |
 |---|---|---|
 | 22 | 12 (excepción a la escala) | Encabezado del entreno, calentamiento y enfriamiento |
-| 24 | 13 | Cuadrícula de la semana |
-| 44 | 20 | Tarjeta «Siguiente» |
-| 48 | 22 | Donde el día sea protagonista |
+| 24 (`.day-disc-md`) | 13 | Casillas y filas de la semana, colores del calendario |
+| 44 (`.day-disc-lg`) | 20 | Tarjeta «Siguiente» e historial |
+| 48 (`.day-disc-xl`) | 22 | Donde el día sea protagonista: su pantalla, el detalle y el final |
 
-- El disco es lo único que lleva el color del día (regla 5 de la skill).
+- El disco es lo único que lleva el color del día (regla 5 de la skill), con el punto de 8 de los días entrenados en el calendario.
 
 ## 4. Letra
 
@@ -190,7 +189,23 @@ function _pintarIconos(raiz = document) {
 
 ## 8. Componentes
 
-Los nombres de clase son sugeridos; los de los pasos 1 a 4 ya están en el `<style>`. Si ya existe una clase con ese papel (`.st-row`, `.rest-inline`, `.bottom-nav`…), reúsala y cambia sus valores.
+Las clases ya están en el `<style>`: reúsalas.
+
+### Encabezado simple
+- `.cab`: fijo arriba, con fondo `--bg` y borde inferior de 1 px `--bd`. Lleva ‹ volver (`.ic-btn`) si hay a dónde, el título en 17/22 700 (`.cab-tit`) y, si hace falta, un `.btn-sec` a la derecha.
+- Debajo, `.cuerpo-nav`: el contenido, con 12 arriba, 16 a los lados y abajo el alto de la barra inferior.
+
+### Tarjetas y listas
+- `.tarj`: tarjeta grande en columna, con 12 de separación. Sus textos: `.tarj-tit` (22/28 700), `.tarj-sub` (17/22 700), `.tarj-txt` (15/20 `--t2`), `.tarj-etq` (13/18 600 `--t3`), `.tarj-dato` (13/18 `--t2`) y `.tarj-nota` (13/18 `--t3`).
+- `.fin-lista` con `.fin-fila`: el nombre a la izquierda (`.fin-ex`, 15/20) y el dato a la derecha (`.fin-dato` o `.fin-num`, en num 17/22).
+- `.casilla`: 28×28 con radio 8, dentro de una fila que se toca completa. Marcada: `--acc-fill` con ✓ en `--acc-on`.
+- `.lista-vacia`: el texto cuando no hay nada que mostrar.
+
+### Diálogos y hojas
+- `.capa` (fondo `--velo`) con un `.dialogo` al centro (hasta 360 de ancho, `--s1`, radio 16) o, con `.capa-abajo`, una `.hoja` pegada abajo (hasta 430 de ancho y 90 % de alto).
+- Con una abierta, la pantalla de atrás no se mueve (`touch-action`): si algo nuevo se desplaza adentro, dale `pan-y`.
+- La hoja tiene `.hoja-cab`, `.hoja-cuerpo` (lo único que se desplaza; abre desde arriba) y `.hoja-pie`, con el botón de cerrar.
+- `.btn-peligro`: letra `--danger` en un botón que borra.
 
 ### Botones
 - **Botón principal** (`.btn-pri`):
