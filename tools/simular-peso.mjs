@@ -359,11 +359,11 @@ escenario('Escoliosis: avisar, no bloquear (v14) · perfil Braulio, conditions [
     }
     return { slots, malos };
   };
-  const espVar = { '1-4': 2, '4-1': 2, '3-5': 4, '6-2': 4, '6-3': 2 };
-  const espSwap = { '1-4': 1, '4-1': 1, '3-1': 1, '3-7': 1, '6-6': 1, '3-5': 4, '6-2': 4 };
+  const espVar = { '1-4': 2, '4-1': 2, '3-5': 4, '6-11': 4, '6-3': 2 };
+  const espSwap = { '1-4': 1, '4-1': 1, '3-1': 1, '3-7': 1, '6-6': 1, '3-5': 4, '6-11': 4 };
   const rb = recorrido('braulio', espVar, espSwap);
   verdad(`Braulio, 6 días: blocked 0 y risky exacto en los ${rb.slots} slots`, rb.malos.length === 0,
-    rb.malos.join(' · ') || 'variantes 1-4/4-1 → 2, 3-5/6-2 → 4, 6-3 → 2 · swaps 1-4/4-1/3-1/3-7/6-6 → 1, 3-5/6-2 → 4');
+    rb.malos.join(' · ') || 'variantes 1-4/4-1 → 2, 3-5/6-11 → 4, 6-3 → 2 · swaps 1-4/4-1/3-1/3-7/6-6 → 1, 3-5/6-11 → 4');
 
   // e. Limpieza única: una elección riesgosa vieja (de v13) se borra una vez; la de v14 se respeta.
   const vieja = nuevaApp('braulio', { 'b5-braulio-equipment': JSON.stringify({ '1-4': 'smith-vertical' }) });

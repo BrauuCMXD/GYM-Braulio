@@ -116,7 +116,7 @@ const PASOS = [
   }],
   ['superset', () => {
     const d = day();
-    const idx = d.exercises.findIndex(e => e.id === '4-4');
+    const idx = d.exercises.findIndex(e => e.superset);
     if (idx >= 0) { S.exIdx = idx; renderWorkout(); }
     const ss = document.querySelector('#screen-workout .ss');
     if (ss) ss.scrollTop = 0;

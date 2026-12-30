@@ -481,6 +481,39 @@ if (!app) {
     M.ss = ss; M.bs = bs;
   }
 
+  // «Voy con prisa» (v29): `indispensable` solo va en ejercicios y solo como true. Braulio lleva marcas en todos sus días con
+  // ejercicios (al pegar una rutina nueva es fácil perderlas); los demás perfiles, en todos o en ninguno.
+  {
+    const malos = [];
+    M.prisa = Object.entries(perfiles).map(([pid, p]) => {
+      const n = (p.days || []).map((d) => {
+        for (const sec of ['warmup', 'cooldown']) (d[sec] || []).filter((e) => e && 'indispensable' in e).forEach((e) => malos.push(`${pid} día ${d.id}: marca en ${sec}`));
+        const con = (d.exercises || []).filter((e) => e && 'indispensable' in e);
+        con.filter((e) => e.indispensable !== true).forEach((e) => malos.push(`${pid} ${e.id}: indispensable ${JSON.stringify(e.indispensable)}`));
+        return con.length;
+      });
+      if (pid === 'braulio' || n.some(Boolean)) (p.days || []).forEach((d, k) => { if ((d.exercises || []).length && !n[k]) malos.push(`${pid} día ${d.id}: sin indispensables`); });
+      return `${pid} ${n.join('·')}`;
+    });
+    chequeo(malos, `indispensables por día (${M.prisa.join(' / ')})`, 'marcas de «Voy con prisa» con problemas');
+  }
+
+  // Serie extra de un lado (v29): `extra: { lado: 'D' | 'I', series: 1 o más }`, solo en ejercicios principales con peso.
+  {
+    const malos = [], con = [];
+    for (const [pid, p] of Object.entries(perfiles)) for (const d of p.days || []) {
+      for (const sec of ['warmup', 'cooldown']) (d[sec] || []).filter((e) => e && 'extra' in e).forEach(() => malos.push(`${pid} día ${d.id}: extra en ${sec}`));
+      for (const e of d.exercises || []) {
+        if (!e || !('extra' in e)) continue;
+        const x = e.extra || {}, ficha = cat[e._ref] || {};
+        con.push(`${pid} ${e.id}`);
+        if (!['D', 'I'].includes(x.lado) || !Number.isInteger(x.series) || x.series < 1) malos.push(`${pid} ${e.id}: extra ${JSON.stringify(e.extra)}`);
+        if (/^\d+(-\d+)?s$/.test(String(e.reps)) || e.timeAndWeight || e.bodyweight || ficha.bodyweight || ficha.execLabel === 'AGU') malos.push(`${pid} ${e.id}: extra en un ejercicio sin peso o de tiempo`);
+      }
+    }
+    chequeo(malos, `serie extra: ${con.length} ejercicios (${con.join(', ')})`, 'marcas de serie extra con problemas');
+  }
+
   // EX_SIBLINGS: simétrico y con slots que existen en el perfil.
   {
     const malos = [];
