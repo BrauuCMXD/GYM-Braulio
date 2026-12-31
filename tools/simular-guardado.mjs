@@ -225,7 +225,9 @@ escenario('¿Te dolió algo?', () => {
   igual('queda en el teléfono', JSON.parse(a.almacen.getItem('b5-braulio-hist'))[0].dolor['5-1'], [5, 'espalda baja']);
   a.q('goHome()'); igual('ya deja volver', a.q('_dolor'), null);
   const j = appEntreno('jimena'); j.q('(__empezar(1), __bloques(), __fin())');
-  igual('a Jimena no se le pregunta, y sus lados se guardan', [j.q('_dolor'), j.q('document.getElementById("done-volver").disabled'), j.j('history[0].exDetail.find((x) => x.slotId === "1-3").sets.map((s) => s.side).join("")')], [null, false, 'DIDIDI']);
+  igual('a Jimena también se le pregunta, y sus lados se guardan', [j.q('_dolor.paso'), j.q('document.getElementById("done-volver").disabled'), j.j('history[0].exDetail.find((x) => x.slotId === "1-3").sets.map((s) => s.side).join("")')], ['pregunta', true, 'DIDIDI']);
+  j.q('_responderDolor(false)');
+  igual('«Nada» se guarda y la deja volver', [j.j('history[0].dolor'), j.q('document.getElementById("done-volver").disabled')], [{}, false]);
 });
 
 // Export de prueba: cinco entrenos nuevos con todos los casos y uno de antes de v29.

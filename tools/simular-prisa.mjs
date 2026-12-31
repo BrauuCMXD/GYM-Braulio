@@ -20,6 +20,11 @@ const LISTA = {
   4: '4-2 4-3 4-5 4-7', 5: '5-1 5-3 5-10 5-6 5-11', 6: '6-10 6-7 6-11 6-3',
 };
 
+// Los de Jimena. El Día 5 es descanso.
+const LISTA_JIMENA = {
+  1: '1-6 1-1 1-4 1-5', 2: '2-1 2-2 2-3 2-7', 3: '3-6 3-2 3-7 3-8',
+  4: '4-2 4-5 4-4', 6: '6-1 6-3 6-4 6-5',
+};
 const conteo = { ok: 0, error: 0 };
 function verdad(txt, cond, detalle = '') {
   if (cond) { conteo.ok++; console.log('✅ ' + txt); } else { conteo.error++; console.log('❌ ' + txt + (detalle !== '' ? ` — ${detalle}` : '')); }
@@ -49,7 +54,9 @@ escenario('Qué ejercicios quedan', () => {
   for (const d in LISTA) { a.q(`openDay(${d})`); const completo = a.ids(); a.q('elegirPrisa(true)'); igual(`día ${d}`, a.ids(), LISTA[d]); a.q('elegirPrisa(false)'); verdad(`día ${d}: al regresar a «Completo» están todos`, a.ids() === completo); }
   verdad('cada día abre completo aunque el anterior quedara con prisa', a.q('(openDay(1), elegirPrisa(true), openDay(2), S.prisa)') === false);
   const j = nuevaApp('jimena');
-  for (let d = 1; d <= 6; d++) verdad(`Jimena, día ${d}: sin marcas no se ofrece y el día queda igual`, j.q(`(openDay(${d}), !_hayPrisa(_diaCompleto()) && _diaCorto(_diaCompleto()) === _diaCompleto())`));
+  for (const d in LISTA_JIMENA) { j.q(`(openDay(${d}), elegirPrisa(true))`); igual(`Jimena, día ${d}`, j.ids(), LISTA_JIMENA[d]); j.q('elegirPrisa(false)'); }
+  verdad('Jimena, día 5: es descanso y no se ofrece', j.q('(openDay(5), _diaCompleto().exercises.length === 0 && !_hayPrisa(_diaCompleto()))'));
+  verdad('un día sin marcas no se ofrece y queda igual', j.q('(DAYS.find((x) => x.id === 1).exercises.forEach((e) => delete e.indispensable), openDay(1), !_hayPrisa(_diaCompleto()) && _diaCorto(_diaCompleto()) === _diaCompleto())'));
 });
 
 escenario('Un par con uno solo va como ejercicio normal, con su descanso', () => {
